@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ff8fb1">
+<title>Luna's English Adventure · A1 Mega Lesson</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐱</text></svg>">
+<link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+<div class="topwrap">
+<header class="topbar">
+  <div class="brand"><span class="cat">🐱</span> Luna's English Adventure <span class="tag">A1 Mega Lesson</span></div>
+  <div class="hud">
+    <div class="pill" title="Stars you earned">⭐ <b id="starCount">0</b></div>
+    <button class="pill" id="soundBtn" title="Sound on/off">🔊</button>
+    <button class="pill" id="timerBtn" title="Focus timer">⏱ <span id="timerText">5:00</span></button>
+    <button class="pill" id="breakBtn" title="Brain break">🧘 Break</button>
+    <button class="pill" id="mapBtn" title="Lesson map">🗺 Map</button>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+</header>
+<nav class="menu" id="menu">
+  <a href="#welcome">🏠 Home</a>
+  <a href="#day">🌞 My Day</a>
+  <a href="#simple">✅ Present Simple</a>
+  <a href="#continuous">▶️ Present Continuous</a>
+  <a href="#adjectives">🎨 Adjectives</a>
+  <a href="#school">🎒 School</a>
+  <a href="#house">🏡 House</a>
+  <a href="#countries">🌍 Countries</a>
+  <a href="#hobbies">⭐ Hobbies</a>
+  <a href="#food">🍎 Food</a>
+  <a href="#animals">🐶 Animals</a>
+  <a href="#family">👨‍👩‍👧 Family</a>
+  <a href="#clothes">👕 Clothes</a>
+  <a href="#weather">🌦 Weather</a>
+  <a href="#transport">🚗 Transport</a>
+  <a href="#places">🏙 Town</a>
+  <a href="#feelings">😊 Feelings</a>
+  <a href="#numbers">🔢 Numbers</a>
+  <a href="#alphabet">🔤 Alphabet</a>
+  <a href="#classroom">🏫 Classroom</a>
+  <a href="#reading">📖 Reading</a>
+  <a href="#speaking">🗣 Speaking</a>
+  <a href="#roleplays">🎭 Role Plays</a>
+  <a href="#games">🎮 Games</a>
+  <a href="#ideabank">💡 Idea Bank</a>
+  <a href="#progress">📊 Progress</a>
+  <a href="#worksheet">🖨 Worksheet</a>
+  <a href="#review">🏆 Review</a>
+</nav>
+</div>
+<div class="modal" id="mapModal">
+  <div class="card" style="max-width:720px;text-align:left">
+    <h2 class="center">🗺 Lesson Map</h2>
+    <p class="center muted" style="margin-top:-.3rem">Tap a button to jump there. You can come back here anytime!</p>
+    <div class="map-grid">
+      <a href="#welcome" class="map-go">🏠 Home</a>
+      <div class="map-group">📚 Learn</div>
+      <a href="#day" class="map-go">🌞 My Day</a>
+      <a href="#simple" class="map-go">✅ Present Simple</a>
+      <a href="#continuous" class="map-go">▶️ Present Continuous</a>
+      <a href="#adjectives" class="map-go">🎨 Adjectives</a>
+      <a href="#school" class="map-go">🎒 School</a>
+      <a href="#house" class="map-go">🏡 House</a>
+      <a href="#countries" class="map-go">🌍 Countries</a>
+      <a href="#hobbies" class="map-go">⭐ Hobbies</a>
+      <a href="#food" class="map-go">🍎 Food</a>
+      <a href="#animals" class="map-go">🐶 Animals</a>
+      <a href="#family" class="map-go">👨‍👩‍👧 Family</a>
+      <a href="#clothes" class="map-go">👕 Clothes</a>
+      <a href="#weather" class="map-go">🌦 Weather</a>
+      <a href="#transport" class="map-go">🚗 Transport</a>
+      <a href="#places" class="map-go">🏙 Town</a>
+      <a href="#feelings" class="map-go">😊 Feelings</a>
+      <a href="#numbers" class="map-go">🔢 Numbers</a>
+      <a href="#alphabet" class="map-go">🔤 Alphabet</a>
+      <a href="#classroom" class="map-go">🏫 Classroom</a>
+      <div class="map-group">🎮 Practice</div>
+      <a href="#reading" class="map-go">📖 Reading</a>
+      <a href="#speaking" class="map-go">🗣 Speaking</a>
+      <a href="#roleplays" class="map-go">🎭 Role Plays</a>
+      <a href="#games" class="map-go">🎮 Game Zone</a>
+      <a href="#ideabank" class="map-go">💡 Idea Bank</a>
+      <a href="#progress" class="map-go">📊 Progress</a>
+      <a href="#worksheet" class="map-go">🖨 Worksheet</a>
+      <div class="map-group">🏆 Finish</div>
+      <a href="#review" class="map-go">🏆 Review & Certificate</a>
+    </div>
+    <div class="center" style="margin-top:.8rem"><button class="btn ghost" id="mapClose">✖ Close map</button></div>
+  </div>
+</div>
+<main>
+<section id="welcome" data-progress>
+  <h2>🏠 Welcome, Super Learner! <span class="tag">A1</span></h2>
+  <p>Hi! I'm <b>Luna</b> 🐱, your English buddy. This is a big, fun lesson made just for <b>you</b>: a 10-year-old star who is learning English.</p>
+  <div class="box tip">💡 <b>Made for your brain:</b> short steps, lots of choices, stars to collect ⭐, brain breaks 🧘 and a map 🗺 to help you move around. You don't have to do everything at once!</div>
+  <h3>🎯 Today we will learn</h3>
+  <ul>
+    <li>🌞 <b>Daily activities</b> — wake up, go to school, do homework...</li>
+    <li>✅ <b>Present Simple</b> — <i>I play, she plays</i></li>
+    <li>▶️ <b>Present Continuous</b> — <i>I am playing</i></li>
+    <li>🎨 <b>Adjectives</b> — big, small, happy, fast...</li>
+    <li>🎒 <b>School objects</b> and 🏡 <b>house objects</b></li>
+    <li>🌍 <b>Countries</b> and ⭐ <b>hobbies</b></li>
+    <li>🍎 <b>Food</b>, 🐶 <b>animals</b>, 👨‍👩‍👧 <b>family</b> and 👕 <b>clothes</b></li>
+    <li>🌦 <b>Weather</b>, 🚗 <b>transport</b>, 🏙 <b>places</b> and 😊 <b>feelings</b></li>
+    <li>🔢 <b>Numbers, days and time</b> + 🎨 <b>colours</b></li>
+    <li>📖 <b>Reading</b>, 🗣 <b>speaking</b>, 🎭 <b>role plays</b>, 🎮 <b>games</b> and 💡 <b>idea bank</b></li>
+  </ul>
+  <div class="row">
+    <button class="btn" onclick="document.getElementById('day').scrollIntoView({behavior:'smooth'})">▶ Start the adventure</button>
+    <button class="btn alt" onclick="openMap()">🗺 Open lesson map</button>
+    <button class="btn ghost" onclick="openBreak()">🧘 Brain break</button>
+  </div>
+  <div class="box ideas"><b>💡 More ideas for this lesson</b><ul>
+    <li>🗣 <b>Talk about you:</b> tell Luna 3 things you do every day.</li>
+    <li>🎨 <b>Draw it:</b> draw your perfect school bag and label 5 things.</li>
+    <li>🎭 <b>Act it:</b> mime a daily activity and let someone guess it.</li>
+    <li>⭐ <b>Star goal:</b> try to collect 20 stars today!</li>
+  </ul></div>
+  <details>
+    <summary>📋 The prompt that made this lesson</summary>
+    <p class="muted">Create a fun, focus-friendly ESL lesson webpage for a 10-year-old A1-level girl who finds it hard to stay focused. Cover adjectives, present simple, present continuous, school objects, house objects, countries, hobbies and daily activities. Include grammar explanations, reading texts, vocabulary, speaking practice and lots of interactive exercises (quizzes, matching, sorting, sentence building, spelling). Keep activities short, use bright colours, stars and rewards, add brain breaks, and end with a review and a certificate.</p>
+  </details>
+</section><section id="day" data-progress>
+  <h2>🌞 My Day — Daily Activities</h2>
+  <p>First, learn what we do every day. Tap 🔊 to hear a word, then say it out loud.</p>
+  <div class="grid vocab" id="dayVocab"></div>
+  <div class="box rule">🧠 <b>Remember:</b> <span class="example">I <span class="hl">wake up</span> at seven.</span> For <b>he/she/it</b>, add <b>-s</b>: <span class="example">She <span class="hl">wakes up</span> at seven.</span></div>
+  <h3>🎮 Quick game: What is it?</h3>
+  <div id="dayQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🕐 <b>My day wheel:</b> draw a clock and write 4 things you do.</li>
+    <li>🎭 <b>Charades:</b> mime “brush my teeth” — your friend guesses!</li>
+    <li>📅 <b>Yesterday / today:</b> say 3 things you did yesterday.</li>
+    <li>🔊 <b>Listen and point:</b> someone reads a phrase, you point to the picture.</li>
+  </ul></div>
+</section>
+
+<section id="simple" data-progress>
+  <h2>✅ Present Simple</h2>
+  <div class="box rule">
+    <b>Use it for:</b> routines, habits and facts.<br>
+    <b>+</b> I/you/we/they <span class="hl">+ verb</span> · he/she/it <span class="hl">+ verb+s</span><br>
+    <b>−</b> I/you/we/they <span class="hl">don't + verb</span> · he/she/it <span class="hl">doesn't + verb</span><br>
+    <b>?</b> <span class="hl">Do</span> I/you/we/they ...? · <span class="hl">Does</span> he/she/it ...?
+  </div>
+  <h3>Examples (tap ▶ to listen)</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="She walks to school.">▶</button> She <b>walks</b> to school.</li>
+    <li><button class="btn small ghost speak" data-say="They play football.">▶</button> They <b>play</b> football.</li>
+    <li><button class="btn small ghost speak" data-say="He watches TV in the evening.">▶</button> He <b>watches</b> TV in the evening.</li>
+    <li><button class="btn small ghost speak" data-say="She doesn't like spiders.">▶</button> She <b>doesn't like</b> spiders.</li>
+    <li><button class="btn small ghost speak" data-say="Does he like pizza?">▶</button> <b>Does</b> he <b>like</b> pizza?</li>
+    <li><button class="btn small ghost speak" data-say="We go to school at eight.">▶</button> We <b>go</b> to school at eight.</li>
+  </ul>
+  <div class="box warn">✍️ <b>Spelling:</b> watch → watch<b>es</b>, go → go<b>es</b>, study → stud<b>ies</b>, play → play<b>s</b>.</div>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="simpleQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>📝 <b>Sentence train:</b> write 5 sentences about your family.</li>
+    <li>🎲 <b>Roll and say:</b> roll a dice, say a sentence with “he/she + verb”.</li>
+    <li>👂 <b>True or false:</b> a friend says a sentence — is it correct?</li>
+    <li>📣 <b>Interview:</b> ask a friend “Do you like...?” and write the answer.</li>
+  </ul></div>
+</section>
+
+<section id="continuous" data-progress>
+  <h2>▶️ Present Continuous</h2>
+  <div class="box rule">
+    <b>Use it for:</b> now, at the moment.<br>
+    <b>am / is / are + verb-ing</b><br>
+    I <span class="hl">am</span> reading · He/She/It <span class="hl">is</span> reading · You/We/They <span class="hl">are</span> reading
+  </div>
+  <div class="box warn">✍️ <b>Spelling:</b> run → runn<b>ing</b>, swim → swimm<b>ing</b>, dance → danc<b>ing</b> (drop the e), write → writ<b>ing</b>.</div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="I am drawing a cat.">▶</button> I <b>am drawing</b> a cat. 🐱</li>
+    <li><button class="btn small ghost speak" data-say="She is dancing.">▶</button> She <b>is dancing</b>. 💃</li>
+    <li><button class="btn small ghost speak" data-say="They are playing football.">▶</button> They <b>are playing</b> football. ⚽</li>
+    <li><button class="btn small ghost speak" data-say="We are not watching TV.">▶</button> We <b>are not</b> (aren't) watching TV. 📺</li>
+    <li><button class="btn small ghost speak" data-say="Is it raining?">▶</button> <b>Is</b> it <b>raining</b>? 🌧</li>
+  </ul>
+  <div class="box tip">⚖️ <b>Simple vs Continuous:</b> <i>I <b>usually play</b> football.</i> (routine) — <i>Now I <b>am playing</b> football.</i> (now)</div>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="contQuiz" class="quiz"></div>
+  <h3>🧩 Build a sentence</h3>
+  <div id="contBuilder"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>📸 <b>Freeze frame:</b> say “I am running!” and freeze like a statue.</li>
+    <li>🖼 <b>Picture talk:</b> look at a busy picture and say 3 “-ing” sentences.</li>
+    <li>🔁 <b>Change it:</b> turn “I play” into “I am playing now”.</li>
+    <li>🎤 <b>Now song:</b> sing “What are you doing?” with actions.</li>
+  </ul></div>
+</section>
+
+<section id="adjectives" data-progress>
+  <h2>🎨 Adjectives</h2>
+  <div class="box rule">
+    Adjectives describe <b>people, animals and things</b>.<br>
+    👉 Put them <b>before</b> the noun: <span class="example">a <span class="hl">big</span> dog</span><br>
+    👉 Or after <b>be</b>: <span class="example">The dog <span class="hl">is big</span>.</span>
+  </div>
+  <div class="grid" id="adjGrid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))"></div>
+  <h3>🎮 Match the opposites (10)</h3>
+  <div id="adjMatch"></div>
+  <h3>✏️ Choose the adjective (6 random questions)</h3>
+  <div id="adjQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🧸 <b>Describe your toy:</b> say 3 adjectives about your favourite toy.</li>
+    <li>🖍 <b>Colour and size:</b> draw a big red apple and a small green one.</li>
+    <li>👯 <b>Opposite game:</b> you say “hot”, your friend says “cold”.</li>
+    <li>🏫 <b>Classroom hunt:</b> find 5 things and describe them (“a long ruler”).</li>
+  </ul></div>
+  <h3>🎨 Colours</h3>
+  <div class="grid" id="colorGrid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))"></div>
+  <h3>✏️ Colour quiz (5 random questions)</h3>
+  <div id="colorQuiz" class="quiz"></div>
+</section>
+<section id="school" data-progress>
+  <h2>🎒 School Objects</h2>
+  <p>Things in your classroom and your bag. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="schoolVocab"></div>
+  <h3>🎮 School or house?</h3>
+  <p>Click a thing, then click the right box.</p>
+  <div id="schoolSort"></div>
+  <h3>✏️ Quick quiz (5 random questions)</h3>
+  <div id="schoolQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎒 <b>What's in my bag?</b> show your bag and name 5 things.</li>
+    <li>🖍 <b>Label it:</b> draw your desk and label 6 objects.</li>
+    <li>👆 <b>Point and say:</b> “This is a ruler. It is long.”</li>
+    <li>🧩 <b>Odd one out:</b> “pen, pencil, apple” — which is different? Why?</li>
+  </ul></div>
+</section>
+
+<section id="house" data-progress>
+  <h2>🏡 Things in My House</h2>
+  <p>Things at home. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="houseVocab"></div>
+  <h3>🎮 School 🏫 or House 🏡?</h3>
+  <div id="houseSort"></div>
+  <h3>✏️ Quick quiz (5 random questions)</h3>
+  <div id="houseQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🛏 <b>My dream room:</b> draw it and describe 4 things.</li>
+    <li>🚪 <b>Where is it?</b> “The lamp is on the desk.”</li>
+    <li>🧹 <b>Help at home:</b> say 3 things you do to help (“I clean my room”).</li>
+    <li>🔍 <b>I spy:</b> “I spy something soft and big” (the bed!).</li>
+  </ul></div>
+</section>
+
+<section id="countries" data-progress>
+  <h2>🌍 Countries & Nationalities</h2>
+  <div class="box rule">💬 We say: <span class="example">I live in <span class="hl">Spain</span>. I am <span class="hl">Spanish</span>.</span></div>
+  <div class="grid" id="countryGrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+  <h3>🎮 Match country → nationality (8)</h3>
+  <div id="countryMatch"></div>
+  <h3>✏️ Quick quiz (6 random questions)</h3>
+  <div id="countryQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🗺 <b>Flag match:</b> draw 5 flags and write the country.</li>
+    <li>✈️ <b>Dream trip:</b> “I want to go to Japan. I am Japanese? No — I am...”</li>
+    <li>🗣 <b>Say hello:</b> hello in 5 languages (hello, hola, bonjour...).</li>
+    <li>🌎 <b>Map talk:</b> point to a country and name its capital.</li>
+  </ul></div>
+</section>
+
+<section id="hobbies" data-progress>
+  <h2>⭐ Hobbies</h2>
+  <div class="grid vocab" id="hobbyVocab"></div>
+  <div class="box rule">💬 <b>I like + verb-ing:</b> <span class="example">I like <span class="hl">swimming</span>. · She likes <span class="hl">drawing</span>.</span></div>
+  <h3>🎮 Match the hobby (8)</h3>
+  <div id="hobbyMatch"></div>
+  <h3>✏️ Quick quiz (5 random questions)</h3>
+  <div id="hobbyQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎨 <b>Hobby poster:</b> make a poster “My favourite hobby is...”.</li>
+    <li>🎤 <b>Survey:</b> ask 3 friends “What is your hobby?” and write.</li>
+    <li>⚖️ <b>Like / don't like:</b> “I like cycling. I don't like cooking.”</li>
+    <li>🎭 <b>Mime it:</b> act your hobby, friends guess.</li>
+  </ul></div>
+</section><section id="reading" data-progress>
+  <h2>📖 Reading Time</h2>
+  <p>Read (or listen 🔊) and answer. Don't worry about every word — look for the big ideas!</p>
+  <div class="reading">
+    <h3>1 · Mia's Day 🌞 <span class="tag">Present Simple</span></h3>
+    <p>Mia is ten. She lives in London. She gets up at seven o'clock. She brushes her teeth and gets dressed. She has breakfast at half past seven. She goes to school at eight. She likes English and art. After school, she does her homework. She has dinner at six. She watches TV and then she goes to bed at nine.</p>
+    <button class="btn small ghost speak" data-say="Mia is ten. She lives in London. She gets up at seven o'clock. She brushes her teeth and gets dressed. She has breakfast at half past seven. She goes to school at eight. She likes English and art. After school, she does her homework. She has dinner at six. She watches TV and then she goes to bed at nine.">🔊 Listen</button>
+    <div id="read1Quiz" class="qa"></div>
+  </div>
+  <div class="reading">
+    <h3>2 · Look! It's Saturday ▶️ <span class="tag">Present Continuous</span></h3>
+    <p>It is Saturday morning. Mia's family is at home. Her dad is cooking breakfast. Her mum is reading a book. Her brother Tom is playing a game. Mia is drawing a picture of her cat. The cat is sleeping on the sofa. They are all happy.</p>
+    <button class="btn small ghost speak" data-say="It is Saturday morning. Mia's family is at home. Her dad is cooking breakfast. Her mum is reading a book. Her brother Tom is playing a game. Mia is drawing a picture of her cat. The cat is sleeping on the sofa. They are all happy.">🔊 Listen</button>
+    <div id="read2Quiz" class="qa"></div>
+  </div>
+  <div class="reading">
+    <h3>3 · My Bag and My Room 🎒🏡 <span class="tag">Vocabulary</span></h3>
+    <p>This is my school bag. It is blue and big. In my bag, I have a pencil, a ruler, an eraser and three books. My bag is heavy! This is my room. It is small but clean. My bed is under the window. My desk is next to the bed. A lamp is on the desk. I love my room.</p>
+    <button class="btn small ghost speak" data-say="This is my school bag. It is blue and big. In my bag, I have a pencil, a ruler, an eraser and three books. My bag is heavy! This is my room. It is small but clean. My bed is under the window. My desk is next to the bed. A lamp is on the desk. I love my room.">🔊 Listen</button>
+    <div id="read3Quiz" class="qa"></div>
+  </div>
+  <div class="reading">
+    <h3>4 · New Friend 🌍 <span class="tag">Countries & Adjectives</span></h3>
+    <p>Hello! My name is Leo. I am ten and I am from Spain. I am tall and funny. I like football and drawing. My friend Mia is from the UK. She is short and kind. She likes reading and swimming. We are different, but we are good friends!</p>
+    <button class="btn small ghost speak" data-say="Hello! My name is Leo. I am ten and I am from Spain. I am tall and funny. I like football and drawing. My friend Mia is from the UK. She is short and kind. She likes reading and swimming. We are different, but we are good friends!">🔊 Listen</button>
+    <div id="read4Quiz" class="qa"></div>
+  </div>
+  <div class="reading">
+    <h3>5 · Lunch Time 🍎 <span class="tag">Food</span></h3>
+    <p>It is lunch time. Mia is at school. She has a sandwich, an apple and a glass of milk. She likes the apple. It is red and sweet. She does not like the milk, but she drinks it. Her friend Leo has pasta and a banana. He is very hungry today!</p>
+    <button class="btn small ghost speak" data-say="It is lunch time. Mia is at school. She has a sandwich, an apple and a glass of milk. She likes the apple. It is red and sweet. She does not like the milk, but she drinks it. Her friend Leo has pasta and a banana. He is very hungry today!">🔊 Listen</button>
+    <div id="read5Quiz" class="qa"></div>
+  </div>
+  <div class="reading">
+    <h3>6 · My Pet 🐱 <span class="tag">Animals & Adjectives</span></h3>
+    <p>Mia has a pet cat. The cat is small and black. It has big green eyes. The cat likes to sleep on the sofa and play with a ball. Mia's friend has a dog. The dog is big and brown. It can run fast. Mia loves her cat very much.</p>
+    <button class="btn small ghost speak" data-say="Mia has a pet cat. The cat is small and black. It has big green eyes. The cat likes to sleep on the sofa and play with a ball. Mia's friend has a dog. The dog is big and brown. It can run fast. Mia loves her cat very much.">🔊 Listen</button>
+    <div id="read6Quiz" class="qa"></div>
+  </div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>📚 <b>Read aloud:</b> read a text to a toy or a pet.</li>
+    <li>❓ <b>Make a question:</b> write 2 questions about the text.</li>
+    <li>🖍 <b>Draw the story:</b> draw Mia's day in 3 pictures.</li>
+    <li>🔁 <b>Read again:</b> read faster the second time — beat your score!</li>
+  </ul></div>
+</section>
+
+<section id="speaking" data-progress>
+  <h2>🗣 Speaking Time</h2>
+  <p>Listen 🔊, then say it out loud! 🎤 Copy the sounds. When you say it, tap “I said it!”.</p>
+  <h3>Part 1 · Useful phrases</h3>
+  <div class="grid" id="speakList" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
+  <h3>Part 2 · Questions to practise (20)</h3>
+  <p class="muted">Answer out loud. There is a model answer to help you — but your answer can be different!</p>
+  <div id="speakQuestions"></div>
+  <h3>Part 3 · More questions (20)</h3>
+  <p class="muted">More things to say about food, animals, clothes, weather and more.</p>
+  <div id="speakQuestions2"></div>
+  <div class="box tip">🏅 <b>I can say:</b> <span id="speakScore">0</span> / <span id="speakTotal">0</span> phrases</div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>📱 <b>Record yourself:</b> say 3 sentences and listen.</li>
+    <li>👥 <b>Pair work:</b> ask and answer with a friend.</li>
+    <li>🎤 <b>Mini presentation:</b> talk about your day for 30 seconds.</li>
+    <li>🧠 <b>Think in English:</b> name 5 things you see right now.</li>
+  </ul></div>
+</section>
+
+<section id="roleplays" data-progress>
+  <h2>🎭 Role Plays</h2>
+  <p>Pretend with a friend, a parent or a toy! Read the scene, learn the phrases, then act it out. 🎬</p>
+  <div id="roleplayList"></div>
+  <h3>More role plays</h3>
+  <div id="roleplayList2"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🪪 <b>Name tag:</b> make a name tag for your character.</li>
+    <li>🎬 <b>Film it:</b> act and record your role play.</li>
+    <li>🔄 <b>Swap roles:</b> change who is who and play again.</li>
+    <li>🏆 <b>Best actor:</b> give a star to the best performance!</li>
+  </ul></div>
+</section><section id="games" data-progress>
+  <h2>🎮 Game Zone</h2>
+  <p>Ten fun games. Play in any order — earn lots of stars! ⭐</p>
+  <h3>1 · Word match 🔗 (8 pairs)</h3>
+  <div id="gameMatch"></div>
+  <h3>2 · Sentence builder 🧩 (5 sentences)</h3>
+  <div id="gameBuilder"></div>
+  <h3>3 · Spelling bee 🐝 (8 words)</h3>
+  <div id="gameSpell"></div>
+  <h3>4 · Odd one out 🧩</h3>
+  <div id="oddQuiz" class="quiz"></div>
+  <h3>5 · Mixed quiz 🎲 (8 random questions)</h3>
+  <div id="gameQuiz" class="quiz"></div>
+  <h3>6 · Question & answer match 🗣 (6 pairs)</h3>
+  <div id="gameQaMatch"></div>
+  <h3>7 · Put in order 🔢 (daily routine)</h3>
+  <div id="gameOrder"></div>
+  <h3>8 · True or false ✔ (6 questions)</h3>
+  <div id="gameTrue" class="quiz"></div>
+  <h3>9 · Word bank fill 🧠 (6 questions)</h3>
+  <div id="gameBank" class="quiz"></div>
+  <h3>10 · Food word match 🍎 (8 pairs)</h3>
+  <div id="gameMatch2"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🏃 <b>Run and write:</b> run to the board, write a word, run back.</li>
+    <li>🎴 <b>Make cards:</b> make your own word cards and play memory.</li>
+    <li>👂 <b>Listen and draw:</b> someone describes a thing, you draw it.</li>
+    <li>🏆 <b>Tournament:</b> play with a friend — who gets more stars?</li>
+  </ul></div>
+</section>
+
+<section id="review" data-progress>
+  <h2>🏆 Review & Certificate</h2>
+  <p>Answer 8 random questions. Get 6 or more to win your certificate! 🎉</p>
+  <div id="reviewQuiz" class="quiz"></div>
+  <div id="certArea"></div>
+</section>
+<section id="food" data-progress>
+  <h2>🍎 Food & Drink</h2>
+  <p>Things we eat and drink. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="foodVocab"></div>
+  <div class="box rule">💬 <b>I like / I don't like:</b> <span class="example">I <span class="hl">like</span> apples. · I <span class="hl">don't like</span> milk.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="foodQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🛒 <b>Shopping list:</b> write 5 foods you like.</li>
+    <li>🍽 <b>My plate:</b> draw your favourite meal and label it.</li>
+    <li>🎭 <b>Guess the food:</b> mime eating an apple — friends guess.</li>
+    <li>🔊 <b>Listen and point:</b> hear the word, point to the picture.</li>
+  </ul></div>
+</section>
+<section id="animals" data-progress>
+  <h2>🐶 Animals</h2>
+  <p>Animals at home and at the zoo. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="animalVocab"></div>
+  <div class="box rule">💬 <b>It has got:</b> <span class="example">The elephant <span class="hl">has got</span> a big nose.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="animalQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🐾 <b>Pet survey:</b> ask 3 friends about their pets.</li>
+    <li>🦁 <b>Animal sounds:</b> make the sound, friends guess.</li>
+    <li>🖍 <b>My zoo:</b> draw 4 animals and write their names.</li>
+    <li>📏 <b>Big / small:</b> order animals from small to big.</li>
+  </ul></div>
+</section>
+<section id="family" data-progress>
+  <h2>👨‍👩‍👧 Family & People</h2>
+  <p>People in your family and friends. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="familyVocab"></div>
+  <div class="box rule">💬 <b>Talk about your family:</b> <span class="example">I <span class="hl">have got</span> a sister. · My mum <span class="hl">is</span> kind.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="familyQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🌳 <b>Family tree:</b> draw your family and label it.</li>
+    <li>📸 <b>Show and tell:</b> describe a photo of your family.</li>
+    <li>❓ <b>Ask about family:</b> “Have you got a brother?”</li>
+    <li>🎭 <b>Who is it?</b> describe a person — friends guess.</li>
+  </ul></div>
+</section>
+<section id="clothes" data-progress>
+  <h2>👕 Clothes</h2>
+  <p>Things we wear. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="clothesVocab"></div>
+  <div class="box rule">💬 <b>I'm wearing:</b> <span class="example">I <span class="hl">am wearing</span> a T-shirt.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="clothesQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>👗 <b>Fashion show:</b> describe what you are wearing.</li>
+    <li>🌦 <b>Dress the weather:</b> “It is cold — I wear a coat.”</li>
+    <li>🎨 <b>Design it:</b> design a T-shirt and describe it.</li>
+    <li>🔍 <b>Colour hunt:</b> find 5 things with different colours.</li>
+  </ul></div>
+</section>
+<section id="weather" data-progress>
+  <h2>🌦 Weather & Seasons</h2>
+  <p>What's the weather like? Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="weatherVocab"></div>
+  <div class="box rule">💬 <b>It is / It's:</b> <span class="example"><span class="hl">It is</span> sunny. · <span class="hl">It's</span> cold today.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="weatherQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🌤 <b>Weather watcher:</b> say the weather for 3 days.</li>
+    <li>👕 <b>What to wear:</b> “It is rainy — I wear a coat.”</li>
+    <li>🖍 <b>Four seasons:</b> draw 4 trees — spring, summer, autumn, winter.</li>
+    <li>🎭 <b>Mime the weather:</b> act “windy”, friends guess.</li>
+  </ul></div>
+</section>
+<section id="transport" data-progress>
+  <h2>🚗 Transport</h2>
+  <p>Ways to travel. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="transportVocab"></div>
+  <div class="box rule">💬 <b>I go by ... :</b> <span class="example">I <span class="hl">go by</span> bus. · I <span class="hl">walk</span> to school.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="transportQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🛑 <b>Transport bingo:</b> spot 5 types on the way home.</li>
+    <li>✈️ <b>Dream trip:</b> “I go by plane to Spain.”</li>
+    <li>🚗 <b>Car colours:</b> count red, blue and white cars.</li>
+    <li>🎭 <b>Act it:</b> mime driving a bus — friends guess.</li>
+  </ul></div>
+</section>
+<section id="places" data-progress>
+  <h2>🏙 Places in Town</h2>
+  <p>Places you can go. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="placesVocab"></div>
+  <div class="box rule">💬 <b>There is / There are:</b> <span class="example"><span class="hl">There is</span> a park. · <span class="hl">There are</span> two shops.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="placesQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🗺 <b>My town:</b> draw your street and label 4 places.</li>
+    <li>🏪 <b>Where do you go?</b> “I go to the supermarket.”</li>
+    <li>🔢 <b>Map count:</b> how many shops are near your house?</li>
+    <li>🎭 <b>Guess the place:</b> “You can read books here.” (library)</li>
+  </ul></div>
+</section>
+<section id="feelings" data-progress>
+  <h2>😊 Feelings</h2>
+  <p>How do you feel? Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="feelingsVocab"></div>
+  <div class="box rule">💬 <b>I feel ... / I am ... :</b> <span class="example">I <span class="hl">am happy</span>. · I <span class="hl">feel tired</span>.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="feelingsQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎭 <b>Face game:</b> make a face — friends guess the feeling.</li>
+    <li>🎨 <b>Feeling wheel:</b> draw 6 faces with different feelings.</li>
+    <li>❓ <b>Ask a friend:</b> “How are you today?”</li>
+    <li>📖 <b>Story feelings:</b> “How does Mia feel? Happy / sad?”</li>
+  </ul></div>
+</section>
+<section id="numbers" data-progress>
+  <h2>🔢 Numbers, Days & Time</h2>
+  <h3>Numbers 1–10</h3>
+  <div class="grid vocab" id="numVocab"></div>
+  <h3>Days of the week</h3>
+  <div class="grid vocab" id="dayWeekVocab"></div>
+  <div class="box rule">💬 <b>Time:</b> <span class="example">It is <span class="hl">seven o'clock</span>. · I get up <span class="hl">at seven</span>.</span></div>
+  <h3>🎮 Quiz (6 random questions)</h3>
+  <div id="numQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🔢 <b>Number hunt:</b> find numbers 1–10 in your house.</li>
+    <li>📅 <b>Today is ... :</b> say the day and the date.</li>
+    <li>⏰ <b>My day times:</b> “I get up at seven.”</li>
+    <li>🎲 <b>Counting game:</b> count from 1 to 10 backwards.</li>
+  </ul></div>
+</section>
+<section id="ideabank" data-progress>
+  <h2>💡 Idea Bank</h2>
+  <p>30 quick ideas for parents and teachers. Pick one when the learner needs a change! 🎈</p>
+  <h3>🚀 Warm-ups</h3>
+  <ul>
+    <li>🗣 Say hello and ask “How are you?”</li>
+    <li>🔢 Count from 1 to 10 together.</li>
+    <li>🎵 Sing a short English song.</li>
+    <li>👂 Listen to 5 words and point to pictures.</li>
+    <li>🃏 Show 3 word cards and say them fast.</li>
+  </ul>
+  <h3>🧘 Quiet time</h3>
+  <ul>
+    <li>📖 Read a short text and draw one picture.</li>
+    <li>✏️ Write 5 words in a notebook.</li>
+    <li>🧩 Do a matching game.</li>
+    <li>🖍 Colour and label a picture.</li>
+    <li>🎧 Listen and circle the words you hear.</li>
+  </ul>
+  <h3>🏃 Movement</h3>
+  <ul>
+    <li>🎭 Mime an action — guess it!</li>
+    <li>🏃 Run and write a word on the board.</li>
+    <li>👆 Touch something big / small / red.</li>
+    <li>🦁 Walk like an animal.</li>
+    <li>⭐ Jump 5 times and count.</li>
+  </ul>
+  <h3>🎨 Creative</h3>
+  <ul>
+    <li>🖍 Draw your favourite food and label it.</li>
+    <li>🎒 Design your dream school bag.</li>
+    <li>🌳 Make a family tree with English names.</li>
+    <li>🏠 Build a room with paper and label it.</li>
+    <li>🎨 Make a poster “My favourite hobby”.</li>
+  </ul>
+  <h3>👥 Pair & group</h3>
+  <ul>
+    <li>🎭 Do a role play together.</li>
+    <li>❓ Ask and answer 5 questions.</li>
+    <li>🃏 Play a memory card game.</li>
+    <li>🎤 Teach each other a new word.</li>
+    <li>🏆 Play a quiz and count the stars.</li>
+  </ul>
+  <h3>🏆 Rewards</h3>
+  <ul>
+    <li>⭐ Give a star for every 5 correct answers.</li>
+    <li>🎉 Take a brain break after 15 minutes.</li>
+    <li>🏅 Give a certificate at the end.</li>
+    <li>🍎 Offer a small healthy snack.</li>
+    <li>🎵 Finish with a song or dance.</li>
+  </ul>
+</section>
+<section id="alphabet" data-progress>
+  <h2>🔤 The Alphabet</h2>
+  <p>Tap a letter to hear it and a word. Say it with me! 🗣</p>
+  <div class="grid" id="alphaGrid" style="grid-template-columns:repeat(auto-fill,minmax(100px,1fr))"></div>
+  <div class="box rule">💬 <b>Letters and sounds:</b> <span class="example"><span class="hl">A</span> is for <span class="hl">apple</span>. · <span class="hl">B</span> is for <span class="hl">book</span>.</span></div>
+  <h3>✏️ Alphabet quiz (5 random questions)</h3>
+  <div id="alphaQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎵 <b>Alphabet song:</b> sing A to Z together.</li>
+    <li>🔤 <b>Letter hunt:</b> find 5 letters in a book.</li>
+    <li>🖍 <b>Colour the letter:</b> draw and colour the letter A.</li>
+    <li>✍️ <b>Write it:</b> copy the letters in your best writing.</li>
+  </ul></div>
+</section>
+<section id="classroom" data-progress>
+  <h2>🏫 Classroom Language</h2>
+  <p>Useful phrases for class. Tap 🔊 and repeat!</p>
+  <div class="grid" id="classroomList" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))"></div>
+  <h3>✏️ Classroom quiz (6 random questions)</h3>
+  <div id="classroomQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎭 <b>Teacher and student:</b> act out the phrases.</li>
+    <li>🗣 <b>Pair practice:</b> one says the situation, one says the phrase.</li>
+    <li>🖍 <b>Poster:</b> make a classroom-language poster.</li>
+    <li>⭐ <b>Star chart:</b> give yourself a star for using a phrase.</li>
+  </ul></div>
+</section>
+<section id="progress" data-progress>
+  <h2>📊 My Progress</h2>
+  <p>See how much you have done! 🌟</p>
+  <div id="progressReport"></div>
+  <div class="row">
+    <button class="btn" id="printReport">🖨 Print my report</button>
+    <button class="btn ghost" id="refreshReport">🔄 Refresh</button>
+  </div>
+</section>
+<section id="worksheet" data-progress>
+  <h2>🖨 Print a Worksheet</h2>
+  <p>Choose a topic, then print a worksheet to practise with a pen! ✏️</p>
+  <div class="row" id="wsTopics"></div>
+  <div class="row">
+    <label class="muted">Number of questions:
+      <select id="wsCount" class="pill">
+        <option value="5">5</option>
+        <option value="10" selected>10</option>
+        <option value="15">15</option>
+      </select>
+    </label>
+    <button class="btn" id="wsGenerate">🧾 Generate worksheet</button>
+  </div>
+  <div id="wsOut"></div>
+</section>
+</main>
+<button id="toTop" title="Back to top">⬆</button>
+<footer>Made with 💜 for a super A1 learner · Luna's English Adventure<br><button class="btn small ghost" id="resetBtn">🔁 Reset stars & progress</button></footer>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

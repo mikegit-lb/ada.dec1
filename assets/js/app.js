@@ -1,0 +1,234 @@
+// ============================================================
+// app.js — engines, rendering and initialisation
+// ============================================================
+
+// ---------- helpers ----------
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// ---------- sound ----------
+let soundOn=store.get('lunaSound',true),actx;
+function tone(f,t=0,dur=.15,type='sine',vol=.14){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+t;o.start(s);g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+dur);o.stop(s+dur)}catch(e){}}
+const correctSnd=()=>{tone(523,0,.12);tone(659,.1,.12);tone(784,.2,.2)};
+const wrongSnd=()=>{tone(220,0,.2,'square',.07);tone(174,.12,.25,'square',.07)};
+const starSnd=()=>{tone(880,0,.1,'triangle');tone(1320,.08,.15,'triangle')};
+
+// ---------- speech ----------
+function speak(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('.speak');if(b){speak(b.dataset.say||b.textContent.replace(/🔊|▶/g,'').trim())}});
+
+// ---------- stars ----------
+let stars=store.get('lunaStars',0);
+function renderStars(){const el=$('#starCount');el.textContent=stars;el.classList.remove('star-pop');void el.offsetWidth;el.classList.add('star-pop')}
+function addStar(){stars++;store.set('lunaStars',stars);renderStars();starSnd();confetti(12)}
+
+// ---------- confetti ----------
+function confetti(n=30){const colors=['#ff8fb1','#a78bfa','#ffd166','#4fd1a0','#6cc4ff'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';const sz=6+Math.random()*8;d.style.width=sz+'px';d.style.height=sz+'px';d.style.left=Math.random()*100+'vw';d.style.background=colors[i%colors.length];d.style.animationDuration=(1.6+Math.random()*1.4)+'s';d.style.borderRadius=Math.random()>.5?'50%':'2px';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
+
+// ---------- progress ----------
+let done=new Set(store.get('lunaDone',[]));
+function renderProgress(){const secs=$$('[data-progress]');const pct=secs.length?done.size/secs.length*100:0;$('#progressBar').style.width=pct+'%'}
+function markDone(id){if(done.has(id))return;done.add(id);store.set('lunaDone',[...done]);renderProgress();const sec=document.getElementById(id);if(sec){const b=document.createElement('div');b.className='box tip';b.style.marginTop='.6rem';b.innerHTML='✅ <b>Section complete!</b> Great job!';sec.appendChild(b);confetti(20)}}
+
+// ---------- vocab renderers ----------
+function vocabGrid(id,items){const c=document.getElementById(id);c.innerHTML='';items.forEach(([em,w,ex])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji">${em}</span><div class="word">${w}</div><div class="ex">${ex}</div><button class="btn small ghost speak" data-say="${w}">🔊</button>`;c.appendChild(d)})}
+function countryGrid(items){const c=$('#countryGrid');c.innerHTML='';items.forEach(([flag,country,nat,capital])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji">${flag}</span><div class="word">${country}</div><div class="ex">${nat} · ${capital}</div><button class="btn small ghost speak" data-say="I live in ${country}. I am ${nat}.">🔊</button>`;c.appendChild(d)})}
+function adjGrid(items){const c=$('#adjGrid');c.innerHTML='';items.forEach(([w,em])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji">${em}</span><div class="word">${w}</div><button class="btn small ghost speak" data-say="${w}">🔊</button>`;c.appendChild(d)})}// ---------- quiz engine (random subset each round) ----------
+function quiz(containerId,pool,opts){opts=opts||{};const count=opts.count||Math.min(6,pool.length),onDone=opts.onDone;const c=document.getElementById(containerId);let data=[],i=0,score=0,answered=false;
+ function newRound(){data=shuffle([...pool]).slice(0,Math.min(count,pool.length));i=0;score=0;render()}
+ function render(){answered=false;const q=data[i];c.innerHTML=`<div class="q-meta">Question ${i+1} / ${data.length} · ⭐ ${score}</div><div class="q-text">${q.q}</div><div class="choices">${q.choices.map((ch,j)=>`<button class="choice" data-j="${j}">${ch}</button>`).join('')}</div><div class="feedback"></div><div class="row" style="margin-top:.5rem"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
+  $$('.choice',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const j=+b.dataset.j;const ok=j===q.a;$$('.choice',c).forEach((x,k)=>{if(k===q.a)x.classList.add('correct');if(k===j&&!ok)x.classList.add('wrong')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{f.className='feedback no';f.textContent='🙈 Not this time. The answer is: '+q.choices[q.a];wrongSnd()}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
+ function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Finish!</b> You got <b>${score}/${data.length}</b> and earned <b>${score} ⭐</b>.</div><div class="row"><button class="btn small ghost again">🔁 More questions</button></div>`;const a=$('.again',c);if(a)a.onclick=newRound;if(onDone)onDone(score,data.length)}
+ newRound()}
+
+// ---------- matching game ----------
+function match(containerId,pairs,onDone){const c=document.getElementById(containerId);let selL=null,selR=null,found=0;
+ const left=shuffle(pairs.map(p=>({a:p[0],b:p[1]}))),right=shuffle(pairs.map(p=>({a:p[0],b:p[1]})));
+ c.innerHTML=`<div class="match"><div class="col" id="mL"></div><div class="col" id="mR"></div></div><div class="feedback"></div>`;
+ const mL=$('#mL',c),mR=$('#mR',c);
+ left.forEach(p=>{const b=document.createElement('button');b.textContent=p.a;b.dataset.k=p.a+'|'+p.b;b.onclick=()=>{selL=b.dataset.k;$$('button',mL).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');check()};mL.appendChild(b)});
+ right.forEach(p=>{const b=document.createElement('button');b.textContent=p.b;b.dataset.k=p.a+'|'+p.b;b.onclick=()=>{selR=b.dataset.k;$$('button',mR).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');check()};mR.appendChild(b)});
+ function check(){if(selL===null||selR===null)return;const f=$('.feedback',c);
+  if(selL===selR){found++;addStar();$$('button',c).forEach(b=>{if(b.dataset.k===selL)b.classList.add('done')});f.className='feedback ok';f.textContent=`✅ ${found}/${pairs.length}`;selL=selR=null;
+   if(found===pairs.length){const d=document.createElement('div');d.className='box tip';d.innerHTML='🎉 <b>All matched!</b>';c.appendChild(d);if(onDone)onDone()}}
+  else{wrongSnd();f.className='feedback no';f.textContent='🙈 Try again!';$$('.sel',c).forEach(x=>{x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),350)});selL=selR=null;setTimeout(()=>$$('.sel',c).forEach(x=>x.classList.remove('sel')),350)}}}
+
+// ---------- sorting game ----------
+function sort(containerId,items,bins,onDone){const c=document.getElementById(containerId);let remaining=shuffle([...items]),sel=null;
+ c.innerHTML=`<div class="bank" id="sBank"></div><div class="sort-area">${bins.map(b=>`<div class="bin" data-bin="${b}"><h4>${b==='school'?'🏫 School':'🏡 House'}</h4><div class="items"></div></div>`).join('')}</div><div class="feedback"></div>`;
+ const bank=$('#sBank',c);
+ function drawBank(){bank.innerHTML='';remaining.forEach(it=>{const s=document.createElement('span');s.className='chip'+(sel===it?' sel':'');s.textContent=it.v;s.onclick=()=>{sel=(sel===it?null:it);drawBank()};bank.appendChild(s)})}
+ drawBank();
+ $$('.bin',c).forEach(bin=>bin.onclick=()=>{if(!sel)return;const f=$('.feedback',c);
+  if(sel.cat===bin.dataset.bin){remaining=remaining.filter(x=>x!==sel);addStar();bin.querySelector('.items').innerHTML+=`<span class="chip">${sel.v}</span>`;sel=null;drawBank();f.className='feedback ok';f.textContent=`✅ ${items.length-remaining.length}/${items.length}`;
+   if(!remaining.length){const d=document.createElement('div');d.className='box tip';d.innerHTML='🎉 <b>All sorted!</b>';c.appendChild(d);if(onDone)onDone()}}
+  else{wrongSnd();bin.classList.add('shake');setTimeout(()=>bin.classList.remove('shake'),350);f.className='feedback no';f.textContent='🙈 Is that in the right place?'}});
+}
+
+// ---------- sentence builder ----------
+function builder(containerId,sentences,onDone){const c=document.getElementById(containerId);let i=0;
+ function render(){const sent=sentences[i];let words=shuffle([...sent.words]);let slot=[];
+  c.innerHTML=`<div class="q-meta">Sentence ${i+1} / ${sentences.length} — click the words to build it</div><div class="slot" id="slot"></div><div class="bank" id="bank"></div><div class="row"><button class="btn small check">✔ Check</button><button class="btn small ghost clear">↺ Clear</button></div><div class="feedback"></div><div class="row"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
+  const slotEl=$('#slot',c),bankEl=$('#bank',c);
+  function draw(){slotEl.innerHTML='';slot.forEach((w,k)=>{const s=document.createElement('span');s.className='chip';s.textContent=w;s.onclick=()=>{slot.splice(k,1);words.push(w);draw()};slotEl.appendChild(s)});bankEl.innerHTML='';words.forEach((w,k)=>{const s=document.createElement('span');s.className='chip';s.textContent=w;s.onclick=()=>{words.splice(k,1);slot.push(w);draw()};bankEl.appendChild(s)})}
+  draw();
+  $('.clear',c).onclick=()=>{slot.length=0;words=shuffle([...sent.words]);draw()};
+  $('.check',c).onclick=()=>{const got=slot.join(' ').trim();const f=$('.feedback',c);
+   if(got===sent.text){addStar();f.className='feedback ok';f.textContent='🎉 Perfect!';$('.next',c).style.display='inline-block'}
+   else{wrongSnd();f.className='feedback no';f.textContent='🙈 Look again: '+sent.hint}};
+  $('.next',c).onclick=()=>{i++;if(i<sentences.length)render();else finish()};
+ }
+ function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Well done!</b> You built all the sentences. ⭐</div>`;if(onDone)onDone()}
+ render()}
+
+// ---------- spelling bee ----------
+function spell(containerId,items,onDone){const c=document.getElementById(containerId);let i=0,score=0;
+ function render(){const it=items[i];
+  c.innerHTML=`<div class="q-meta">Word ${i+1} / ${items.length}</div><div class="center"><span style="font-size:4rem">${it.em}</span><p class="muted">${it.hint}</p></div><div class="row" style="justify-content:center"><input id="spIn" class="choice" style="max-width:260px;text-align:center" placeholder="type the word" autocomplete="off"><button class="btn small check">✔</button></div><div class="feedback center"></div>`;
+  const inp=$('#spIn',c);inp.focus();
+  const go=()=>{const v=inp.value.trim().toLowerCase();const f=$('.feedback',c);
+   if(v===it.a.toLowerCase()){score++;addStar();inp.style.borderColor='var(--green)';f.className='feedback ok center';f.textContent='🎉 Correct!';setTimeout(next,900)}
+   else{wrongSnd();inp.style.borderColor='var(--red)';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),350);f.className='feedback no center';f.textContent='🙈 Try again!'}};
+  $('.check',c).onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+ }
+ function next(){i++;if(i<items.length)render();else{c.innerHTML=`<div class="box tip"><b>🏁 Spelling bee finish!</b> ${score}/${items.length} ⭐</div>`;if(onDone)onDone()}}
+ render()}// ---------- focus timer ----------
+let tLeft=300,tRun=false,tId=null;
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function renderT(){$('#timerText').textContent=fmt(tLeft)}
+function stopT(){tRun=false;clearInterval(tId);$('#timerBtn').style.background='#fff'}
+$('#timerBtn').onclick=()=>{if(tRun){stopT();return}if(tLeft<=0)tLeft=300;tRun=true;$('#timerBtn').style.background='#ffd7e6';tId=setInterval(()=>{tLeft--;renderT();if(tLeft<=0){stopT();tLeft=300;renderT();correctSnd();openBreak()}},1000)};
+
+// ---------- modals ----------
+function makeModal(id,html){const old=document.getElementById(id);if(old)old.remove();const d=document.createElement('div');d.className='modal';d.id=id;d.innerHTML=`<div class="card">${html}</div>`;document.body.appendChild(d);return d}
+const mapModal=$('#mapModal');
+function openMap(){mapModal.classList.add('show')}
+function closeMap(){mapModal.classList.remove('show')}
+$('#mapBtn').onclick=openMap;$('#mapClose').onclick=closeMap;
+$$('.map-go').forEach(a=>a.addEventListener('click',closeMap));
+mapModal.addEventListener('click',e=>{if(e.target===mapModal)closeMap()});
+
+let breakModal=makeModal('breakModal',`<div class="dance" id="breakEmoji">🧘</div><h2>Brain Break!</h2><p id="breakText">Stretch!</p><div class="timer-big" id="breakTime">0:30</div><div class="row" style="justify-content:center"><button class="btn ghost" id="breakAnother">🎲 Another idea</button><button class="btn" id="breakDone">✅ Done!</button></div>`);
+let breakTimer=null,breakLeft=0;
+function newBreak(idx){const b=BREAKS[idx===undefined?Math.floor(Math.random()*BREAKS.length):idx];breakLeft=b.t;$('#breakEmoji').textContent=b.em;$('#breakText').textContent=b.text;$('#breakTime').textContent=fmt(breakLeft);clearInterval(breakTimer);breakTimer=setInterval(()=>{breakLeft--;$('#breakTime').textContent=fmt(breakLeft);if(breakLeft<=0){clearInterval(breakTimer);correctSnd()}},1000)}
+function openBreak(){breakModal.classList.add('show');newBreak()}
+function closeBreak(){breakModal.classList.remove('show');clearInterval(breakTimer)}
+$('#breakAnother').onclick=()=>newBreak();
+$('#breakDone').onclick=closeBreak;
+$('#breakBtn').onclick=()=>openBreak();
+
+// ---------- certificate ----------
+function showCert(score,total){const name=(prompt('✍️ Write your name for the certificate:')||'Super Star').trim();const m=makeModal('certModal',`<div class="cert" id="certificate"><h2>🏆 Certificate of English</h2><p>This certificate is for</p><div style="font-size:1.6rem;font-weight:800;color:var(--purple-d)">${name}</div><p>for finishing the A1 adventure with <b>${stars} ⭐</b>!<br>Topics: adjectives · present simple · present continuous · school &amp; house · countries · hobbies · daily activities</p><p class="muted">Luna's English Adventure · ${new Date().toLocaleDateString()}</p></div><div class="row" style="justify-content:center;margin-top:.8rem"><button class="btn" id="printCert">🖨 Print</button><button class="btn ghost" id="closeCert">Close</button></div>`);m.classList.add('show');$('#printCert').onclick=()=>window.print();$('#closeCert').onclick=()=>m.classList.remove('show')}
+
+// ---------- speaking ----------
+function renderSpeaking(){const c=$('#speakList');c.innerHTML='';SPEAK_PHRASES.forEach(p=>{const d=document.createElement('div');d.className='card';d.style.textAlign='left';d.innerHTML=`<div class="example" style="margin-bottom:.4rem">${p}</div><div class="row"><button class="btn small ghost listen">🔊 Listen</button><button class="btn small alt said">🎤 I said it!</button></div>`;$('.listen',d).onclick=()=>speak(p);$('.said',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();$('#speakScore').textContent=+$('#speakScore').textContent+1;markDone('speaking');d.style.borderColor='var(--green)'};c.appendChild(d)});$('#speakTotal').textContent=SPEAK_PHRASES.length;
+ const q=$('#speakQuestions');q.innerHTML='';SPEAK_QS.forEach(item=>{const d=document.createElement('div');d.className='speak-q';d.innerHTML=`<div class="q">❓ ${item.q}</div><div class="a">💬 ${item.a}</div><div class="row"><button class="btn small ghost speak" data-say="${item.a}">🔊 Listen</button><button class="btn small alt said-q">🎤 I answered!</button></div>`;$('.said-q',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('speaking');d.style.borderColor='var(--green)'};q.appendChild(d)})}
+
+// ---------- role plays ----------
+function renderRoleplays(){const c=$('#roleplayList');c.innerHTML='';ROLEPLAYS.forEach(r=>{const d=document.createElement('div');d.className='roleplay';d.innerHTML=`<h3>${r.em} ${r.title}</h3><div class="scene"><b>Scene:</b> ${r.scene}<br><b>Roles:</b> ${r.roles}<br><b>Goal:</b> ${r.goal}</div><b>Useful phrases:</b><ul>${r.phrases.map(p=>`<li>${p}</li>`).join('')}</ul><div class="row"><button class="btn small ghost speak" data-say="${r.phrases.join(' ')}">🔊 Listen to phrases</button><button class="btn small alt rp-done">✅ We did it!</button></div>`;$('.rp-done',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('roleplays');d.style.borderColor='var(--green)'};c.appendChild(d)})}
+
+// ---------- friendly navigation ----------
+function secTitle(s){return s.querySelector('h2').textContent.replace(/\s+/g,' ').trim()}
+function addPageNav(){const secs=$$('main section');secs.forEach((s,i)=>{const nav=document.createElement('div');nav.className='pagenav';const p=secs[i-1],n=secs[i+1];nav.innerHTML=(p?`<a href="#${p.id}">◀ ${secTitle(p)}</a>`:'<span></span>')+`<a href="#welcome" class="map-link">🗺 Map</a>`+(n?`<a href="#${n.id}">▶ ${secTitle(n)}</a>`:'<span></span>');s.appendChild(nav)})}
+const toTop=$('#toTop');
+window.addEventListener('scroll',()=>toTop.classList.toggle('show',window.scrollY>400));
+toTop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+// ---------- init ----------
+function init(){renderStars();renderProgress();vocabGrid('dayVocab',DAY);vocabGrid('schoolVocab',SCHOOL);vocabGrid('houseVocab',HOUSE);countryGrid(COUNTRIES);adjGrid(ADJS);vocabGrid('hobbyVocab',HOBBIES);
+ quiz('dayQuiz',DAY_Q,{count:6,onDone:()=>markDone('day')});
+ quiz('simpleQuiz',SIMPLE_Q,{count:6,onDone:()=>markDone('simple')});
+ quiz('contQuiz',CONT_Q,{count:6,onDone:()=>markDone('continuous')});
+ quiz('adjQuiz',ADJ_Q,{count:6,onDone:()=>markDone('adjectives')});
+ quiz('schoolQuiz',SCHOOL_Q,{count:5,onDone:()=>markDone('school')});
+ quiz('houseQuiz',HOUSE_Q,{count:5,onDone:()=>markDone('house')});
+ quiz('countryQuiz',COUNTRY_Q,{count:6,onDone:()=>markDone('countries')});
+ quiz('hobbyQuiz',HOBBY_Q,{count:5,onDone:()=>markDone('hobbies')});
+ quiz('read1Quiz',READ1_Q,{count:4});
+ quiz('read2Quiz',READ2_Q,{count:4});
+ quiz('read3Quiz',READ3_Q,{count:4});
+ quiz('read4Quiz',READ4_Q,{count:4,onDone:()=>markDone('reading')});
+ quiz('oddQuiz',ODD_Q,{count:5,onDone:()=>markDone('games')});
+ quiz('gameQuiz',GAME_Q,{count:8,onDone:()=>markDone('games')});
+ quiz('reviewQuiz',REVIEW_Q,{count:8,onDone:(s,t)=>{markDone('review');const a=$('#certArea');if(s>=6){a.innerHTML=`<div class="box tip center"><h3>🎉 Wow! ${s}/${t}!</h3><p>You win the certificate!</p><button class="btn" id="getCert">🏆 Get my certificate</button></div>`;$('#getCert').onclick=()=>showCert(s,t)}else{a.innerHTML=`<div class="box warn center"><h3>💪 Good try! ${s}/${t}</h3><p>Review the games and try again — you can do it!</p></div>`}}});
+ builder('contBuilder',BUILDER_SENTS);
+ match('adjMatch',ADJ_PAIRS);
+ match('countryMatch',COUNTRY_PAIRS);
+ match('hobbyMatch',HOBBY_PAIRS);
+ sort('schoolSort',SCHOOL_SORT,['school','house']);
+ sort('houseSort',HOUSE_SORT,['school','house']);
+ match('gameMatch',GAME_PAIRS);
+ builder('gameBuilder',BUILDER_SENTS2);
+ spell('gameSpell',SPELL_ITEMS);
+ renderSpeaking();renderRoleplays();addPageNav();
+}
+$('#soundBtn').onclick=function(){soundOn=!soundOn;store.set('lunaSound',soundOn);this.textContent=soundOn?'🔊':'🔇'};
+$('#resetBtn').onclick=()=>{if(confirm('Reset all stars and progress?')){localStorage.removeItem('lunaStars');localStorage.removeItem('lunaDone');location.reload()}};
+document.addEventListener('DOMContentLoaded',init);
+
+// ================= MORE ENGINES =================
+const FOOD_PAIRS=[['apple','🍎'],['bread','🍞'],['milk','🥛'],['egg','🍳'],['rice','🍚'],['fish','🐟'],['banana','🍌'],['cake','🍰']];
+function colorGrid(items){const c=$('#colorGrid');c.innerHTML='';items.forEach(([w,em])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji">${em}</span><div class="word">${w}</div><button class="btn small ghost speak" data-say="${w}">🔊</button>`;c.appendChild(d)})}
+function trueFalse(containerId,pool,opts){opts=opts||{};const count=opts.count||Math.min(6,pool.length),onDone=opts.onDone;const c=document.getElementById(containerId);let data=[],i=0,score=0,answered=false;
+ function newRound(){data=shuffle([...pool]).slice(0,Math.min(count,pool.length));i=0;score=0;render()}
+ function render(){answered=false;const q=data[i];c.innerHTML=`<div class="q-meta">Question ${i+1} / ${data.length} · ⭐ ${score}</div><div class="q-text">${q.q}</div><div class="row"><button class="choice" data-v="true">✔ True</button><button class="choice" data-v="false">✖ False</button></div><div class="feedback"></div><div class="row" style="margin-top:.5rem"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
+  $$('.choice',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const v=b.dataset.v==='true';const ok=v===q.a;$$('.choice',c).forEach(x=>{const xv=x.dataset.v==='true';if(xv===q.a)x.classList.add('correct');else if(xv===v)x.classList.add('wrong')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{f.className='feedback no';f.textContent='🙈 The answer is: '+(q.a?'True':'False');wrongSnd()}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
+ function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Finish!</b> You got <b>${score}/${data.length}</b> and earned <b>${score} ⭐</b>.</div><button class="btn small ghost again">🔁 More questions</button>`;const a=$('.again',c);if(a)a.onclick=newRound;if(onDone)onDone(score,data.length)}
+ newRound()}
+function bank(containerId,pool,opts){opts=opts||{};const count=opts.count||Math.min(6,pool.length),onDone=opts.onDone;const c=document.getElementById(containerId);let data=[],i=0,score=0,answered=false;
+ function newRound(){data=shuffle([...pool]).slice(0,Math.min(count,pool.length));i=0;score=0;render()}
+ function render(){answered=false;const q=data[i];c.innerHTML=`<div class="q-meta">Question ${i+1} / ${data.length} · ⭐ ${score}</div><div class="q-text">${q.q}</div><div class="bank">${q.bank.map((w,k)=>`<span class="chip" data-k="${k}">${w}</span>`).join('')}</div><div class="feedback"></div><div class="row" style="margin-top:.5rem"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
+  $$('.chip',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const k=+b.dataset.k;const ok=k===q.a;$$('.chip',c).forEach((x,j)=>{if(j===q.a)x.classList.add('sel');else if(j===k)x.classList.add('shake')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{wrongSnd();f.className='feedback no';f.textContent='🙈 The answer is: '+q.bank[q.a]}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
+ function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Finish!</b> You got <b>${score}/${data.length}</b> and earned <b>${score} ⭐</b>.</div><button class="btn small ghost again">🔁 More questions</button>`;const a=$('.again',c);if(a)a.onclick=newRound;if(onDone)onDone(score,data.length)}
+ newRound()}
+function sequence(containerId,steps,onDone){const c=document.getElementById(containerId);let order=shuffle([...steps]),pos=0;
+ c.innerHTML=`<div class="q-meta">Click the steps in the right order · <span id="seqProg">0 / ${steps.length}</span></div><div class="bank" id="seqBank"></div><div class="slot" id="seqSlot" style="min-height:60px"></div><div class="feedback"></div>`;
+ const bankEl=$('#seqBank',c),slotEl=$('#seqSlot',c);
+ function draw(){bankEl.innerHTML='';order.forEach(s=>{const ch=document.createElement('span');ch.className='chip';ch.textContent=s;ch.onclick=()=>{if(s===steps[pos]){pos++;addStar();slotEl.innerHTML+=`<span class="chip">${s}</span>`;ch.remove();$('#seqProg',c).textContent=pos+' / '+steps.length;const f=$('.feedback',c);f.className='feedback ok';f.textContent='✅ Good!';if(pos===steps.length){f.textContent='🎉 All in order!';if(onDone)onDone()}}else{wrongSnd();const f=$('.feedback',c);f.className='feedback no';f.textContent='🙈 Not yet — try again!';ch.classList.add('shake');setTimeout(()=>ch.classList.remove('shake'),350)}};bankEl.appendChild(ch)})}
+ draw()}
+// ================= MORE RENDERERS =================
+function renderSpeak2(){const q=$('#speakQuestions2');q.innerHTML='';SPEAK_QS2.forEach(item=>{const d=document.createElement('div');d.className='speak-q';d.innerHTML=`<div class="q">❓ ${item.q}</div><div class="a">💬 ${item.a}</div><div class="row"><button class="btn small ghost speak" data-say="${item.a}">🔊 Listen</button><button class="btn small alt said-q2">🎤 I answered!</button></div>`;$('.said-q2',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('speaking');d.style.borderColor='var(--green)'};q.appendChild(d)})}
+function renderRoleplays2(){const c=$('#roleplayList2');c.innerHTML='';ROLEPLAYS2.forEach(r=>{const d=document.createElement('div');d.className='roleplay';d.innerHTML=`<h3>${r.em} ${r.title}</h3><div class="scene"><b>Scene:</b> ${r.scene}<br><b>Roles:</b> ${r.roles}<br><b>Goal:</b> ${r.goal}</div><b>Useful phrases:</b><ul>${r.phrases.map(p=>`<li>${p}</li>`).join('')}</ul><div class="row"><button class="btn small ghost speak" data-say="${r.phrases.join(' ')}">🔊 Listen to phrases</button><button class="btn small alt rp-done2">✅ We did it!</button></div>`;$('.rp-done2',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('roleplays');d.style.borderColor='var(--green)'};c.appendChild(d)})}
+function newBreak(idx){const b=ALL_BREAKS[idx===undefined?Math.floor(Math.random()*ALL_BREAKS.length):idx];breakLeft=b.t;$('#breakEmoji').textContent=b.em;$('#breakText').textContent=b.text;$('#breakTime').textContent=fmt(breakLeft);clearInterval(breakTimer);breakTimer=setInterval(()=>{breakLeft--;$('#breakTime').textContent=fmt(breakLeft);if(breakLeft<=0){clearInterval(breakTimer);correctSnd()}},1000)}
+function initMore(){
+ vocabGrid('foodVocab',FOOD);vocabGrid('animalVocab',ANIMALS);vocabGrid('familyVocab',FAMILY);vocabGrid('clothesVocab',CLOTHES);vocabGrid('weatherVocab',WEATHER);vocabGrid('transportVocab',TRANSPORT);vocabGrid('placesVocab',PLACES);vocabGrid('feelingsVocab',FEELINGS);vocabGrid('numVocab',NUM);vocabGrid('dayWeekVocab',DAYS);colorGrid(COLORS);
+ quiz('foodQuiz',FOOD_Q,{count:6,onDone:()=>markDone('food')});
+ quiz('animalQuiz',ANIMAL_Q,{count:6,onDone:()=>markDone('animals')});
+ quiz('familyQuiz',FAMILY_Q,{count:6,onDone:()=>markDone('family')});
+ quiz('clothesQuiz',CLOTHES_Q,{count:6,onDone:()=>markDone('clothes')});
+ quiz('weatherQuiz',WEATHER_Q,{count:6,onDone:()=>markDone('weather')});
+ quiz('transportQuiz',TRANSPORT_Q,{count:6,onDone:()=>markDone('transport')});
+ quiz('placesQuiz',PLACES_Q,{count:6,onDone:()=>markDone('places')});
+ quiz('feelingsQuiz',FEELINGS_Q,{count:6,onDone:()=>markDone('feelings')});
+ quiz('numQuiz',NUM_Q,{count:6,onDone:()=>markDone('numbers')});
+ quiz('colorQuiz',COLOR_Q,{count:5,onDone:()=>markDone('adjectives')});
+ quiz('alphaQuiz',ALPHABET_Q,{count:5,onDone:()=>markDone('alphabet')});
+ quiz('classroomQuiz',CLASSROOM_Q,{count:6,onDone:()=>markDone('classroom')});
+ quiz('read5Quiz',READ5_Q,{count:4});
+ quiz('read6Quiz',READ6_Q,{count:4,onDone:()=>markDone('reading')});
+ match('gameQaMatch',QA_PAIRS);
+ sequence('gameOrder',ROUTINE,()=>markDone('games'));
+ trueFalse('gameTrue',TRUE_Q,{count:6,onDone:()=>markDone('games')});
+ bank('gameBank',BANK_Q,{count:6,onDone:()=>markDone('games')});
+ match('gameMatch2',FOOD_PAIRS);
+ quiz('reviewQuiz',REVIEW_Q.concat(REVIEW2_Q),{count:8,onDone:(s,t)=>{markDone('review');const a=$('#certArea');if(s>=6){a.innerHTML=`<div class="box tip center"><h3>🎉 Wow! ${s}/${t}!</h3><p>You win the certificate!</p><button class="btn" id="getCert">🏆 Get my certificate</button></div>`;$('#getCert').onclick=()=>showCert(s,t)}else{a.innerHTML=`<div class="box warn center"><h3>💪 Good try! ${s}/${t}</h3><p>Review the games and try again — you can do it!</p></div>`}}});
+ renderSpeak2();renderRoleplays2();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();
+}
+// ---------- alphabet ----------
+function alphaGrid(items){const c=$('#alphaGrid');c.innerHTML='';items.forEach(([l,w,em])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji" style="font-size:2.4rem;font-weight:800">${l}</span><div class="word">${w}</div><button class="btn small ghost speak" data-say="${l} is for ${w}.">🔊</button>`;c.appendChild(d)})}
+// ---------- classroom phrases ----------
+function phraseGrid(id,items){const c=document.getElementById(id);c.innerHTML='';items.forEach(([em,p])=>{const d=document.createElement('div');d.className='card';d.style.textAlign='left';d.innerHTML=`<div class="example" style="margin-bottom:.35rem"><span style="font-size:1.4rem">${em}</span> ${p}</div><button class="btn small ghost speak" data-say="${p}">🔊</button>`;c.appendChild(d)})}
+// ---------- progress report ----------
+function renderProgress(){const c=$('#progressReport');if(!c)return;const secs=$$('main section');const total=secs.length;const doneN=done.size;const pct=Math.round(doneN/total*100);const doneList=[...done].map(id=>{const s=document.getElementById(id);return s?secTitle(s):''}).filter(Boolean);const phrases=$('#speakScore').textContent+' / '+$('#speakTotal').textContent;c.innerHTML=`<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div class="card"><div class="emoji">⭐</div><div class="word">${stars}</div><div class="ex">stars</div></div><div class="card"><div class="emoji">✅</div><div class="word">${doneN}/${total}</div><div class="ex">sections done</div></div><div class="card"><div class="emoji">🗣</div><div class="word">${phrases}</div><div class="ex">phrases said</div></div><div class="card"><div class="emoji">📊</div><div class="word">${pct}%</div><div class="ex">of the lesson</div></div></div><div class="box rule" style="margin-top:.8rem"><b>Sections done:</b> ${doneList.length?doneList.join(' · '):'Nothing yet — start the adventure! 🚀'}</div>`}
+function printReport(){renderProgress();const html=$('#progressReport').innerHTML;const m=makeModal('reportModal',`<div id="reportCert"><h2>📊 My Progress</h2>${html}</div><div class="row" style="justify-content:center;margin-top:.8rem"><button class="btn" id="reportPrint">🖨 Print</button><button class="btn ghost" id="reportClose">Close</button></div>`);m.classList.add('show');$('#reportPrint').onclick=()=>window.print();$('#reportClose').onclick=()=>m.classList.remove('show')}
+// ---------- worksheet ----------
+let wsTopic='mixed';
+function buildWsTopics(){const c=$('#wsTopics');if(!c)return;c.innerHTML='';Object.entries(WORKSHEET_TOPICS).forEach(([k,t])=>{const b=document.createElement('button');b.className='btn small'+(k===wsTopic?'':' ghost');b.textContent=t.label;b.onclick=()=>{wsTopic=k;buildWsTopics()};c.appendChild(b)})}
+function generateWorksheet(){const t=WORKSHEET_TOPICS[wsTopic];if(!t)return;const n=Math.min(parseInt($('#wsCount').value,10)||10,t.pool.length);const qs=shuffle([...t.pool]).slice(0,n);const nm=(prompt('✍️ Name for the worksheet (optional):')||'').trim();const m=makeModal('wsModal',`<div id="worksheetCert"><h2>🖨 English Worksheet</h2><p class="muted">${t.label}</p><p><b>Name:</b> ${nm||'____________'} &nbsp;&nbsp; <b>Date:</b> ____________</p><ol>${qs.map(q=>`<li>${q.q}<br><span class="muted">${q.choices.join(' &nbsp;·&nbsp; ')}</span></li>`).join('')}</ol><h3>Answer key</h3><ol>${qs.map(q=>`<li>${q.choices[q.a]}</li>`).join('')}</ol></div><div class="row" style="justify-content:center;margin-top:.8rem"><button class="btn" id="wsPrint">🖨 Print</button><button class="btn ghost" id="wsClose">Close</button></div>`);m.classList.add('show');$('#wsPrint').onclick=()=>window.print();$('#wsClose').onclick=()=>m.classList.remove('show')}
+// ---------- wire up new buttons ----------
+const _pr=$('#printReport');if(_pr)_pr.onclick=printReport;
+const _rf=$('#refreshReport');if(_rf)_rf.onclick=renderProgress;
+const _wg=$('#wsGenerate');if(_wg)_wg.onclick=generateWorksheet;
+document.addEventListener('DOMContentLoaded',initMore);
