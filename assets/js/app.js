@@ -30,7 +30,7 @@ function confetti(n=30){const colors=['#ff8fb1','#a78bfa','#ffd166','#4fd1a0','#
 // ---------- progress ----------
 let done=new Set(store.get('lunaDone',[]));
 function renderProgress(){const secs=$$('[data-progress]');const pct=secs.length?done.size/secs.length*100:0;$('#progressBar').style.width=pct+'%'}
-function markDone(id){if(done.has(id))return;done.add(id);store.set('lunaDone',[...done]);renderProgress();const sec=document.getElementById(id);if(sec){const b=document.createElement('div');b.className='box tip';b.style.marginTop='.6rem';b.innerHTML='✅ <b>Section complete!</b> Great job!';sec.appendChild(b);confetti(20)}}
+function markDone(id){if(done.has(id))return;done.add(id);store.set('lunaDone',[...done]);renderProgress();const sec=document.getElementById(id);if(sec){const b=document.createElement('div');b.className='box tip';b.style.marginTop='.6rem';b.innerHTML='✅ <b>Section complete!</b> Great job!';sec.appendChild(b);confetti(20)}if(typeof renderModLabels==='function')renderModLabels();if(typeof renderModuleGrid==='function')renderModuleGrid()}
 
 // ---------- vocab renderers ----------
 function vocabGrid(id,items){const c=document.getElementById(id);c.innerHTML='';items.forEach(([em,w,ex])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji">${em}</span><div class="word">${w}</div><div class="ex">${ex}</div><button class="btn small ghost speak" data-say="${w}">🔊</button>`;c.appendChild(d)})}
@@ -131,7 +131,7 @@ function renderRoleplays(){const c=$('#roleplayList');c.innerHTML='';ROLEPLAYS.f
 
 // ---------- friendly navigation ----------
 function secTitle(s){return s.querySelector('h2').textContent.replace(/\s+/g,' ').trim()}
-function addPageNav(){const secs=$$('main section');secs.forEach((s,i)=>{const nav=document.createElement('div');nav.className='pagenav';const p=secs[i-1],n=secs[i+1];nav.innerHTML=(p?`<a href="#${p.id}">◀ ${secTitle(p)}</a>`:'<span></span>')+`<a href="#welcome" class="map-link">🗺 Map</a>`+(n?`<a href="#${n.id}">▶ ${secTitle(n)}</a>`:'<span></span>');s.appendChild(nav)})}
+function addPageNav(){const secs=$$('main section').filter(s=>s.id!=='welcome'&&s.id!=='coursemap');secs.forEach((s,i)=>{const nav=document.createElement('div');nav.className='pagenav';const p=secs[i-1],n=secs[i+1];nav.innerHTML=(p?`<a href="#${p.id}">◀ ${secTitle(p)}</a>`:'<span></span>')+`<a href="#welcome" class="map-link">🗺 Map</a>`+(n?`<a href="#${n.id}">▶ ${secTitle(n)}</a>`:'<span></span>');s.appendChild(nav)})}
 const toTop=$('#toTop');
 window.addEventListener('scroll',()=>toTop.classList.toggle('show',window.scrollY>400));
 toTop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
@@ -194,6 +194,7 @@ function renderRoleplays2(){const c=$('#roleplayList2');c.innerHTML='';ROLEPLAYS
 function newBreak(idx){const b=ALL_BREAKS[idx===undefined?Math.floor(Math.random()*ALL_BREAKS.length):idx];breakLeft=b.t;$('#breakEmoji').textContent=b.em;$('#breakText').textContent=b.text;$('#breakTime').textContent=fmt(breakLeft);clearInterval(breakTimer);breakTimer=setInterval(()=>{breakLeft--;$('#breakTime').textContent=fmt(breakLeft);if(breakLeft<=0){clearInterval(breakTimer);correctSnd()}},1000)}
 function initMore(){
  vocabGrid('foodVocab',FOOD);vocabGrid('animalVocab',ANIMALS);vocabGrid('familyVocab',FAMILY);vocabGrid('clothesVocab',CLOTHES);vocabGrid('weatherVocab',WEATHER);vocabGrid('transportVocab',TRANSPORT);vocabGrid('placesVocab',PLACES);vocabGrid('feelingsVocab',FEELINGS);vocabGrid('numVocab',NUM);vocabGrid('dayWeekVocab',DAYS);colorGrid(COLORS);
+ vocabGrid('subjectsVocab',SUBJECTS);vocabGrid('sportsVocab',SPORTS);vocabGrid('musicartVocab',MUSICART);vocabGrid('travelVocab',TRAVEL);vocabGrid('natureVocab',NATURE);vocabGrid('shoppingVocab',SHOPPING);vocabGrid('bodyVocab',BODY);vocabGrid('festivalsVocab',FESTIVALS);vocabGrid('technologyVocab',TECHNOLOGY);
  quiz('foodQuiz',FOOD_Q,{count:6,onDone:()=>markDone('food')});
  quiz('animalQuiz',ANIMAL_Q,{count:6,onDone:()=>markDone('animals')});
  quiz('familyQuiz',FAMILY_Q,{count:6,onDone:()=>markDone('family')});
@@ -206,6 +207,15 @@ function initMore(){
  quiz('colorQuiz',COLOR_Q,{count:5,onDone:()=>markDone('adjectives')});
  quiz('alphaQuiz',ALPHABET_Q,{count:5,onDone:()=>markDone('alphabet')});
  quiz('classroomQuiz',CLASSROOM_Q,{count:6,onDone:()=>markDone('classroom')});
+ quiz('subjectsQuiz',SUBJECTS_Q,{count:6,onDone:()=>markDone('subjects')});
+ quiz('sportsQuiz',SPORTS_Q,{count:6,onDone:()=>markDone('sports')});
+ quiz('musicartQuiz',MUSICART_Q,{count:6,onDone:()=>markDone('musicart')});
+ quiz('travelQuiz',TRAVEL_Q,{count:6,onDone:()=>markDone('travel')});
+ quiz('natureQuiz',NATURE_Q,{count:6,onDone:()=>markDone('nature')});
+ quiz('shoppingQuiz',SHOPPING_Q,{count:6,onDone:()=>markDone('shopping')});
+ quiz('bodyQuiz',BODY_Q,{count:6,onDone:()=>markDone('body')});
+ quiz('festivalsQuiz',FESTIVALS_Q,{count:6,onDone:()=>markDone('festivals')});
+ quiz('technologyQuiz',TECHNOLOGY_Q,{count:6,onDone:()=>markDone('technology')});
  quiz('read5Quiz',READ5_Q,{count:4});
  quiz('read6Quiz',READ6_Q,{count:4,onDone:()=>markDone('reading')});
  match('gameQaMatch',QA_PAIRS);
@@ -214,7 +224,7 @@ function initMore(){
  bank('gameBank',BANK_Q,{count:6,onDone:()=>markDone('games')});
  match('gameMatch2',FOOD_PAIRS);
  quiz('reviewQuiz',REVIEW_Q.concat(REVIEW2_Q),{count:8,onDone:(s,t)=>{markDone('review');const a=$('#certArea');if(s>=6){a.innerHTML=`<div class="box tip center"><h3>🎉 Wow! ${s}/${t}!</h3><p>You win the certificate!</p><button class="btn" id="getCert">🏆 Get my certificate</button></div>`;$('#getCert').onclick=()=>showCert(s,t)}else{a.innerHTML=`<div class="box warn center"><h3>💪 Good try! ${s}/${t}</h3><p>Review the games and try again — you can do it!</p></div>`}}});
- renderSpeak2();renderRoleplays2();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();
+ renderSpeak2();renderRoleplays2();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();renderModuleGrid();renderModLabels();renderStats();
 }
 // ---------- alphabet ----------
 function alphaGrid(items){const c=$('#alphaGrid');c.innerHTML='';items.forEach(([l,w,em])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji" style="font-size:2.4rem;font-weight:800">${l}</span><div class="word">${w}</div><button class="btn small ghost speak" data-say="${l} is for ${w}.">🔊</button>`;c.appendChild(d)})}
@@ -231,4 +241,25 @@ function generateWorksheet(){const t=WORKSHEET_TOPICS[wsTopic];if(!t)return;cons
 const _pr=$('#printReport');if(_pr)_pr.onclick=printReport;
 const _rf=$('#refreshReport');if(_rf)_rf.onclick=renderProgress;
 const _wg=$('#wsGenerate');if(_wg)_wg.onclick=generateWorksheet;
+// ================= COURSE PAGE =================
+const MODULES=[
+ {no:'Module 1',title:'Me & Everyday English',ids:['day','simple','continuous','adjectives']},
+ {no:'Module 2',title:'Home, School & Activities',ids:['school','house','subjects','sports','musicart']},
+ {no:'Module 3',title:'My World',ids:['countries','hobbies','food','animals','family','clothes','weather','transport','places','feelings','travel','nature','shopping','body','festivals','technology']},
+ {no:'Module 4',title:'Time, Letters & Classroom',ids:['numbers','alphabet','classroom']},
+ {no:'Module 5',title:'Practice & Fun',ids:['reading','speaking','roleplays','games','ideabank']},
+ {no:'Module 6',title:'Finish & Celebrate',ids:['progress','worksheet','review']}
+];
+const VOCAB_SETS=[DAY,SCHOOL,HOUSE,COUNTRIES,HOBBIES,ADJS,FOOD,ANIMALS,FAMILY,CLOTHES,WEATHER,TRANSPORT,PLACES,FEELINGS,NUM,DAYS,COLORS,SUBJECTS,SPORTS,MUSICART,TRAVEL,NATURE,SHOPPING,BODY,FESTIVALS,TECHNOLOGY,ALPHABET,CLASSROOM];
+const Q_SETS=[DAY_Q,SIMPLE_Q,CONT_Q,ADJ_Q,SCHOOL_Q,HOUSE_Q,COUNTRY_Q,HOBBY_Q,READ1_Q,READ2_Q,READ3_Q,READ4_Q,GAME_Q,ODD_Q,REVIEW_Q,REVIEW2_Q,FOOD_Q,ANIMAL_Q,FAMILY_Q,CLOTHES_Q,WEATHER_Q,TRANSPORT_Q,PLACES_Q,FEELINGS_Q,NUM_Q,COLOR_Q,READ5_Q,READ6_Q,ALPHABET_Q,CLASSROOM_Q,SUBJECTS_Q,SPORTS_Q,MUSICART_Q,TRAVEL_Q,NATURE_Q,SHOPPING_Q,BODY_Q,FESTIVALS_Q,TECHNOLOGY_Q];
+function modProgress(ids){return {d:ids.filter(id=>done.has(id)).length,t:ids.length}}
+function renderModLabels(){MODULES.forEach((m,i)=>{const el=document.querySelector('[data-mod="m'+(i+1)+'"]');if(el){const p=modProgress(m.ids);el.textContent=p.d+'/'+p.t}})}
+function renderModuleGrid(){const c=$('#moduleGrid');if(!c)return;c.innerHTML='';MODULES.forEach(m=>{const p=modProgress(m.ids);const topics=m.ids.map(id=>{const s=document.getElementById(id);return s?secTitle(s):''}).filter(Boolean);const card=document.createElement('div');card.className='mod-card';card.innerHTML=`<h3>${m.no} · ${m.title}</h3><p>${m.ids.length} topics: ${topics.slice(0,4).join(', ')}${topics.length>4?' …':''}</p><div class="bar"><i style="width:${Math.round(p.d/p.t*100)}%"></i></div><a class="go" href="#${m.ids[0]}">Start module ▶</a>`;c.appendChild(card)})}
+function renderDrawer(){const c=$('#drawerContent');if(!c)return;c.innerHTML='';MODULES.forEach(m=>{const p=modProgress(m.ids);const div=document.createElement('div');div.className='mod';div.innerHTML=`<b>${m.no} · ${m.title} <span class="muted">(${p.d}/${p.t})</span></b>`;m.ids.forEach(id=>{const s=document.getElementById(id);if(!s)return;const a=document.createElement('a');a.href='#'+id;if(done.has(id))a.className='done';a.innerHTML=`<span>${secTitle(s)}</span>`;a.onclick=closeDrawer;div.appendChild(a)});c.appendChild(div)})}
+function openDrawer(){renderDrawer();$('#courseDrawer').classList.add('show');$('#overlay').classList.add('show')}
+function closeDrawer(){$('#courseDrawer').classList.remove('show');$('#overlay').classList.remove('show')}
+function renderStats(){const w=VOCAB_SETS.reduce((a,x)=>a+x.length,0);const q=Q_SETS.reduce((a,x)=>a+x.length,0);const t=$$('main section').length;const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};set('statTopics',t);set('statWords',w);set('statQuestions',q);set('statStars',stars)}
+const _cb=$('#courseBtn');if(_cb)_cb.onclick=openDrawer;
+const _dc=$('#drawerClose');if(_dc)_dc.onclick=closeDrawer;
+const _ov=$('#overlay');if(_ov)_ov.onclick=closeDrawer;
 document.addEventListener('DOMContentLoaded',initMore);
