@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luna's English Adventure · A1 Mega Lesson</title>
+<style>
+:root{--pink:#ff8fb1;--pink-d:#e76a94;--purple:#a78bfa;--purple-d:#8b5cf6;--yellow:#ffd166;--green:#4fd1a0;--blue:#6cc4ff;--red:#ff7a7a;--ink:#2b2440;--muted:#6f6a85;--card:#fff;--bg1:#fff0f6;--bg2:#eef2ff;--shadow:0 6px 18px rgba(80,60,120,.12);--radius:18px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Trebuchet MS','Comic Sans MS','Segoe UI',sans-serif;color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2));min-height:100vh;line-height:1.55}
+h1,h2,h3{line-height:1.2}
+button{font-family:inherit;cursor:pointer}
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-bottom:2px solid #ffe3ee;padding:.5rem 1rem;display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between}
+.brand{font-size:1.15rem;font-weight:800;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.cat{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-6deg)}}
+.hud{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.pill{background:#fff;border:2px solid #ffd7e6;border-radius:999px;padding:.3rem .6rem;font-weight:700;box-shadow:var(--shadow);font-size:.88rem;cursor:pointer}
+.progress{height:8px;width:100%;background:#fff;border-radius:999px;overflow:hidden;margin-top:.3rem}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple));transition:width .4s}
+.menu{position:sticky;top:58px;z-index:40;display:flex;gap:.35rem;overflow-x:auto;padding:.45rem 1rem;background:rgba(255,255,255,.82);backdrop-filter:blur(6px)}
+.menu a{white-space:nowrap;text-decoration:none;color:var(--ink);background:#fff;border:2px solid #eee3ff;border-radius:999px;padding:.22rem .6rem;font-weight:700;font-size:.85rem}
+.menu a:hover{border-color:var(--purple);background:#f7f2ff}
+main{max-width:1000px;margin:0 auto;padding:1rem}
+section{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem 1.1rem 1.3rem;margin:1rem 0;border:2px solid #fff}
+section h2{margin-top:0;display:flex;align-items:center;gap:.5rem;font-size:1.4rem;flex-wrap:wrap}
+.tag{font-size:.7rem;background:var(--purple);color:#fff;border-radius:999px;padding:.15rem .5rem;font-weight:700}
+.grid{display:grid;gap:.6rem}
+.grid.vocab{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.card{background:#fff;border:2px solid #f1e8ff;border-radius:14px;padding:.6rem;text-align:center;box-shadow:var(--shadow)}
+.card .emoji{font-size:2rem;display:block}
+.card .word{font-weight:800;margin:.15rem 0}
+.card .ex{font-size:.8rem;color:var(--muted)}
+.card button{margin-top:.35rem}
+.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.btn{background:var(--pink);color:#fff;border:none;border-radius:14px;padding:.7rem 1.1rem;font-size:1rem;font-weight:800;box-shadow:var(--shadow);transition:transform .1s}
+.btn:hover{transform:translateY(-2px)}
+.btn.alt{background:var(--purple)}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid #e7dfff}
+.btn.small{padding:.35rem .7rem;font-size:.9rem;border-radius:10px}
+.center{text-align:center}
+.muted{color:var(--muted)}
+.box{border-radius:14px;padding:.75rem 1rem;margin:.7rem 0}
+.box.rule{background:#f3efff;border-left:6px solid var(--purple)}
+.box.tip{background:#e9fbf3;border-left:6px solid var(--green)}
+.box.warn{background:#fff6e0;border-left:6px solid var(--yellow)}
+.box.ideas{background:#fff8e8;border-left:6px solid var(--yellow)}
+.box.ideas ul{margin:.3rem 0 0;padding-left:1.2rem}
+.example{font-weight:700}
+.hl{background:#fff3bf;border-radius:6px;padding:0 .3rem}
+.quiz,.qa{margin-top:.6rem}
+.q-text{font-size:1.1rem;font-weight:800;margin-bottom:.6rem}
+.q-meta{color:var(--muted);font-weight:700;font-size:.85rem;margin-bottom:.3rem}
+.choices{display:grid;gap:.5rem}
+.choice{text-align:left;background:#fff;border:2px solid #e7dfff;border-radius:12px;padding:.7rem 1rem;font-size:1rem;font-weight:700;font-family:inherit}
+.choice:hover{border-color:var(--purple)}
+.choice.correct{background:#dcfcec;border-color:var(--green)}
+.choice.wrong{background:#ffe3e3;border-color:var(--red)}
+.feedback{margin-top:.6rem;font-weight:800;min-height:1.4rem}
+.feedback.ok{color:#0f9d6b}
+.feedback.no{color:#d64545}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.match .col{display:grid;gap:.5rem}
+.match button{background:#fff;border:2px solid #e7dfff;border-radius:12px;padding:.7rem;font-weight:800;font-size:1rem}
+.match button.sel{border-color:var(--pink);background:#fff0f6}
+.match button.done{background:#dcfcec;border-color:var(--green);opacity:.6;pointer-events:none}
+.bank{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0;min-height:20px}
+.chip{display:inline-block;background:#fff;border:2px solid #e7dfff;border-radius:999px;padding:.3rem .7rem;margin:.1rem;font-weight:800;cursor:pointer}
+.chip.sel{border-color:var(--pink);background:#fff0f6}
+.slot{min-height:52px;border:3px dashed #d9ccff;border-radius:12px;padding:.5rem;background:#fbf9ff;display:flex;flex-wrap:wrap;gap:.4rem}
+.sort-area{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:.6rem}
+.bin{border:3px dashed #d9ccff;border-radius:14px;padding:.6rem;min-height:100px;background:#fbf9ff}
+.bin h4{margin:.1rem 0 .4rem}
+.reading{background:#fbf8ff;border:2px solid #f1e8ff;border-radius:14px;padding:1rem;margin:.7rem 0}
+.reading p{margin:.4rem 0}
+.modal{position:fixed;inset:0;background:rgba(43,36,64,.55);display:none;align-items:center;justify-content:center;z-index:100;padding:1rem}
+.modal.show{display:flex}
+.modal .card{max-width:560px;width:100%;background:#fff;border-radius:20px;padding:1.2rem;text-align:center;box-shadow:var(--shadow);max-height:90vh;overflow:auto}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.55rem;text-align:left}
+.map-grid a{display:block;text-align:center;background:#fff;border:2px solid #e7dfff;border-radius:14px;padding:.7rem .5rem;text-decoration:none;color:var(--ink);font-weight:800;box-shadow:var(--shadow)}
+.map-grid a:hover{border-color:var(--pink);background:#fff5f9}
+.map-group{grid-column:1/-1;font-weight:800;color:var(--purple-d);margin-top:.35rem}
+.dance{font-size:4rem;animation:bob 1s ease-in-out infinite}
+.timer-big{font-size:2.4rem;font-weight:800}
+.star-pop{display:inline-block;animation:pop .5s}
+@keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.4)}100%{transform:scale(1)}}
+.confetti{position:fixed;top:-12px;z-index:200;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+.shake{animation:shake .3s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+details{background:#fff;border:2px solid #f1e8ff;border-radius:14px;padding:.55rem .8rem;margin:.6rem 0}
+details summary{font-weight:800;cursor:pointer}
+.cert{border:4px dashed var(--purple);border-radius:16px;padding:1rem;background:#fffdf5;text-align:center}
+.cert h2{margin:0}
+.pagenav{display:flex;justify-content:space-between;gap:.5rem;margin-top:1rem;border-top:2px dashed #f0e6ff;padding-top:.8rem}
+.pagenav a{text-decoration:none;font-weight:800;color:var(--purple-d)}
+.pagenav a:hover{text-decoration:underline}
+#toTop{position:fixed;right:14px;bottom:14px;z-index:60;background:var(--purple);color:#fff;border:none;border-radius:50%;width:46px;height:46px;font-size:1.2rem;box-shadow:var(--shadow);display:none}
+#toTop.show{display:block}
+.speak-q{background:#f4f0ff;border:2px solid #e7dfff;border-radius:14px;padding:.8rem;margin:.6rem 0}
+.speak-q .q{font-weight:800}
+.speak-q .a{color:var(--muted);font-style:italic;margin:.2rem 0 .4rem}
+.roleplay{background:#fff;border:2px solid #e7dfff;border-radius:16px;padding:1rem;margin:.7rem 0;box-shadow:var(--shadow)}
+.roleplay h3{margin-top:0}
+.roleplay .scene{background:#f3efff;border-radius:10px;padding:.5rem .7rem;margin:.4rem 0}
+.roleplay ul{margin:.3rem 0;padding-left:1.2rem}
+footer{text-align:center;padding:1rem;color:var(--muted);font-weight:700}
+footer button{margin-top:.3rem}
+@media (max-width:640px){.match,.sort-area{grid-template-columns:1fr}.menu{top:54px}}
+@media print{body{background:#fff}.topbar,.menu,footer,section,header,nav,button,.pill,.hud,.row,.pagenav,#toTop{display:none!important}.modal{display:block!important;position:static;background:none;padding:0}.modal .card{box-shadow:none;border:none;max-width:100%}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="cat">🐱</span> Luna's English Adventure <span class="tag">A1 Mega Lesson</span></div>
+  <div class="hud">
+    <div class="pill" title="Stars you earned">⭐ <b id="starCount">0</b></div>
+    <button class="pill" id="soundBtn" title="Sound on/off">🔊</button>
+    <button class="pill" id="timerBtn" title="Focus timer">⏱ <span id="timerText">5:00</span></button>
+    <button class="pill" id="breakBtn" title="Brain break">🧘 Break</button>
+    <button class="pill" id="mapBtn" title="Lesson map">🗺 Map</button>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+</header>
+<nav class="menu" id="menu">
+  <a href="#welcome">🏠 Home</a>
+  <a href="#day">🌞 My Day</a>
+  <a href="#simple">✅ Present Simple</a>
+  <a href="#continuous">▶️ Present Continuous</a>
+  <a href="#adjectives">🎨 Adjectives</a>
+  <a href="#school">🎒 School</a>
+  <a href="#house">🏡 House</a>
+  <a href="#countries">🌍 Countries</a>
+  <a href="#hobbies">⭐ Hobbies</a>
+  <a href="#food">🍎 Food</a>
+  <a href="#animals">🐶 Animals</a>
+  <a href="#family">👨‍👩‍👧 Family</a>
+  <a href="#clothes">👕 Clothes</a>
+  <a href="#weather">🌦 Weather</a>
+  <a href="#transport">🚗 Transport</a>
+  <a href="#places">🏙 Town</a>
+  <a href="#feelings">😊 Feelings</a>
+  <a href="#numbers">🔢 Numbers</a>
+  <a href="#reading">📖 Reading</a>
+  <a href="#speaking">🗣 Speaking</a>
+  <a href="#roleplays">🎭 Role Plays</a>
+  <a href="#games">🎮 Games</a>
+  <a href="#ideabank">💡 Idea Bank</a>
+  <a href="#review">🏆 Review</a>
+</nav>
+<div class="modal" id="mapModal">
+  <div class="card" style="max-width:720px;text-align:left">
+    <h2 class="center">🗺 Lesson Map</h2>
+    <p class="center muted" style="margin-top:-.3rem">Tap a button to jump there. You can come back here anytime!</p>
+    <div class="map-grid">
+      <a href="#welcome" class="map-go">🏠 Home</a>
+      <div class="map-group">📚 Learn</div>
+      <a href="#day" class="map-go">🌞 My Day</a>
+      <a href="#simple" class="map-go">✅ Present Simple</a>
+      <a href="#continuous" class="map-go">▶️ Present Continuous</a>
+      <a href="#adjectives" class="map-go">🎨 Adjectives</a>
+      <a href="#school" class="map-go">🎒 School</a>
+      <a href="#house" class="map-go">🏡 House</a>
+      <a href="#countries" class="map-go">🌍 Countries</a>
+      <a href="#hobbies" class="map-go">⭐ Hobbies</a>
+      <a href="#food" class="map-go">🍎 Food</a>
+      <a href="#animals" class="map-go">🐶 Animals</a>
+      <a href="#family" class="map-go">👨‍👩‍👧 Family</a>
+      <a href="#clothes" class="map-go">👕 Clothes</a>
+      <a href="#weather" class="map-go">🌦 Weather</a>
+      <a href="#transport" class="map-go">🚗 Transport</a>
+      <a href="#places" class="map-go">🏙 Town</a>
+      <a href="#feelings" class="map-go">😊 Feelings</a>
+      <a href="#numbers" class="map-go">🔢 Numbers</a>
+      <div class="map-group">🎮 Practice</div>
+      <a href="#reading" class="map-go">📖 Reading</a>
+      <a href="#speaking" class="map-go">🗣 Speaking</a>
+      <a href="#roleplays" class="map-go">🎭 Role Plays</a>
+      <a href="#games" class="map-go">🎮 Game Zone</a>
+      <a href="#ideabank" class="map-go">💡 Idea Bank</a>
+      <div class="map-group">🏆 Finish</div>
+      <a href="#review" class="map-go">🏆 Review & Certificate</a>
+    </div>
+    <div class="center" style="margin-top:.8rem"><button class="btn ghost" id="mapClose">✖ Close map</button></div>
+  </div>
+</div>
+<main>
+<section id="welcome" data-progress>
+  <h2>🏠 Welcome, Super Learner! <span class="tag">A1</span></h2>
+  <p>Hi! I'm <b>Luna</b> 🐱, your English buddy. This is a big, fun lesson made just for <b>you</b>: a 10-year-old star who is learning English.</p>
+  <div class="box tip">💡 <b>Made for your brain:</b> short steps, lots of choices, stars to collect ⭐, brain breaks 🧘 and a map 🗺 to help you move around. You don't have to do everything at once!</div>
+  <h3>🎯 Today we will learn</h3>
+  <ul>
+    <li>🌞 <b>Daily activities</b> — wake up, go to school, do homework...</li>
+    <li>✅ <b>Present Simple</b> — <i>I play, she plays</i></li>
+    <li>▶️ <b>Present Continuous</b> — <i>I am playing</i></li>
+    <li>🎨 <b>Adjectives</b> — big, small, happy, fast...</li>
+    <li>🎒 <b>School objects</b> and 🏡 <b>house objects</b></li>
+    <li>🌍 <b>Countries</b> and ⭐ <b>hobbies</b></li>
+    <li>🍎 <b>Food</b>, 🐶 <b>animals</b>, 👨‍👩‍👧 <b>family</b> and 👕 <b>clothes</b></li>
+    <li>🌦 <b>Weather</b>, 🚗 <b>transport</b>, 🏙 <b>places</b> and 😊 <b>feelings</b></li>
+    <li>🔢 <b>Numbers, days and time</b> + 🎨 <b>colours</b></li>
+    <li>📖 <b>Reading</b>, 🗣 <b>speaking</b>, 🎭 <b>role plays</b>, 🎮 <b>games</b> and 💡 <b>idea bank</b></li>
+  </ul>
+  <div class="row">
+    <button class="btn" onclick="document.getElementById('day').scrollIntoView({behavior:'smooth'})">▶ Start the adventure</button>
+    <button class="btn alt" onclick="openMap()">🗺 Open lesson map</button>
+    <button class="btn ghost" onclick="openBreak()">🧘 Brain break</button>
+  </div>
+  <div class="box ideas"><b>💡 More ideas for this lesson</b><ul>
+    <li>🗣 <b>Talk about you:</b> tell Luna 3 things you do every day.</li>
+    <li>🎨 <b>Draw it:</b> draw your perfect school bag and label 5 things.</li>
+    <li>🎭 <b>Act it:</b> mime a daily activity and let someone guess it.</li>
+    <li>⭐ <b>Star goal:</b> try to collect 20 stars today!</li>
+  </ul></div>
+  <details>
+    <summary>📋 The prompt that made this lesson</summary>
+    <p class="muted">Create a fun, focus-friendly ESL lesson webpage for a 10-year-old A1-level girl who finds it hard to stay focused. Cover adjectives, present simple, present continuous, school objects, house objects, countries, hobbies and daily activities. Include grammar explanations, reading texts, vocabulary, speaking practice and lots of interactive exercises (quizzes, matching, sorting, sentence building, spelling). Keep activities short, use bright colours, stars and rewards, add brain breaks, and end with a review and a certificate.</p>
+  </details>
+</section><section id="day" data-progress>
+  <h2>🌞 My Day — Daily Activities</h2>
+  <p>First, learn what we do every day. Tap 🔊 to hear a word, then say it out loud.</p>
+  <div class="grid vocab" id="dayVocab"></div>
+  <div class="box rule">🧠 <b>Remember:</b> <span class="example">I <span class="hl">wake up</span> at seven.</span> For <b>he/she/it</b>, add <b>-s</b>: <span class="example">She <span class="hl">wakes up</span> at seven.</span></div>
+  <h3>🎮 Quick game: What is it?</h3>
+  <div id="dayQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🕐 <b>My day wheel:</b> draw a clock and write 4 things you do.</li>
+    <li>🎭 <b>Charades:</b> mime “brush my teeth” — your friend guesses!</li>
+    <li>📅 <b>Yesterday / today:</b> say 3 things you did yesterday.</li>
+    <li>🔊 <b>Listen and point:</b> someone reads a phrase, you point to the picture.</li>
+  </ul></div>
+</section>
+
+<section id="simple" data-progress>
+  <h2>✅ Present Simple</h2>
+  <div class="box rule">
+    <b>Use it for:</b> routines, habits and facts.<br>
+    <b>+</b> I/you/we/they <span class="hl">+ verb</span> · he/she/it <span class="hl">+ verb+s</span><br>
+    <b>−</b> I/you/we/they <span class="hl">don't + verb</span> · he/she/it <span class="hl">doesn't + verb</span><br>
+    <b>?</b> <span class="hl">Do</span> I/you/we/they ...? · <span class="hl">Does</span> he/she/it ...?
+  </div>
+  <h3>Examples (tap ▶ to listen)</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="She walks to school.">▶</button> She <b>walks</b> to school.</li>
+    <li><button class="btn small ghost speak" data-say="They play football.">▶</button> They <b>play</b> football.</li>
+    <li><button class="btn small ghost speak" data-say="He watches TV in the evening.">▶</button> He <b>watches</b> TV in the evening.</li>
+    <li><button class="btn small ghost speak" data-say="She doesn't like spiders.">▶</button> She <b>doesn't like</b> spiders.</li>
+    <li><button class="btn small ghost speak" data-say="Does he like pizza?">▶</button> <b>Does</b> he <b>like</b> pizza?</li>
+    <li><button class="btn small ghost speak" data-say="We go to school at eight.">▶</button> We <b>go</b> to school at eight.</li>
+  </ul>
+  <div class="box warn">✍️ <b>Spelling:</b> watch → watch<b>es</b>, go → go<b>es</b>, study → stud<b>ies</b>, play → play<b>s</b>.</div>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="simpleQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>📝 <b>Sentence train:</b> write 5 sentences about your family.</li>
+    <li>🎲 <b>Roll and say:</b> roll a dice, say a sentence with “he/she + verb”.</li>
+    <li>👂 <b>True or false:</b> a friend says a sentence — is it correct?</li>
+    <li>📣 <b>Interview:</b> ask a friend “Do you like...?” and write the answer.</li>
+  </ul></div>
+</section>
+
+<section id="continuous" data-progress>
+  <h2>▶️ Present Continuous</h2>
+  <div class="box rule">
+    <b>Use it for:</b> now, at the moment.<br>
+    <b>am / is / are + verb-ing</b><br>
+    I <span class="hl">am</span> reading · He/She/It <span class="hl">is</span> reading · You/We/They <span class="hl">are</span> reading
+  </div>
+  <div class="box warn">✍️ <b>Spelling:</b> run → runn<b>ing</b>, swim → swimm<b>ing</b>, dance → danc<b>ing</b> (drop the e), write → writ<b>ing</b>.</div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="I am drawing a cat.">▶</button> I <b>am drawing</b> a cat. 🐱</li>
+    <li><button class="btn small ghost speak" data-say="She is dancing.">▶</button> She <b>is dancing</b>. 💃</li>
+    <li><button class="btn small ghost speak" data-say="They are playing football.">▶</button> They <b>are playing</b> football. ⚽</li>
+    <li><button class="btn small ghost speak" data-say="We are not watching TV.">▶</button> We <b>are not</b> (aren't) watching TV. 📺</li>
+    <li><button class="btn small ghost speak" data-say="Is it raining?">▶</button> <b>Is</b> it <b>raining</b>? 🌧</li>
+  </ul>
+  <div class="box tip">⚖️ <b>Simple vs Continuous:</b> <i>I <b>usually play</b> football.</i> (routine) — <i>Now I <b>am playing</b> football.</i> (now)</div>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="contQuiz" class="quiz"></div>
+  <h3>🧩 Build a sentence</h3>
+  <div id="contBuilder"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>📸 <b>Freeze frame:</b> say “I am running!” and freeze like a statue.</li>
+    <li>🖼 <b>Picture talk:</b> look at a busy picture and say 3 “-ing” sentences.</li>
+    <li>🔁 <b>Change it:</b> turn “I play” into “I am playing now”.</li>
+    <li>🎤 <b>Now song:</b> sing “What are you doing?” with actions.</li>
+  </ul></div>
+</section>
+
+<section id="adjectives" data-progress>
+  <h2>🎨 Adjectives</h2>
+  <div class="box rule">
+    Adjectives describe <b>people, animals and things</b>.<br>
+    👉 Put them <b>before</b> the noun: <span class="example">a <span class="hl">big</span> dog</span><br>
+    👉 Or after <b>be</b>: <span class="example">The dog <span class="hl">is big</span>.</span>
+  </div>
+  <div class="grid" id="adjGrid" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr))"></div>
+  <h3>🎮 Match the opposites (10)</h3>
+  <div id="adjMatch"></div>
+  <h3>✏️ Choose the adjective (6 random questions)</h3>
+  <div id="adjQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🧸 <b>Describe your toy:</b> say 3 adjectives about your favourite toy.</li>
+    <li>🖍 <b>Colour and size:</b> draw a big red apple and a small green one.</li>
+    <li>👯 <b>Opposite game:</b> you say “hot”, your friend says “cold”.</li>
+    <li>🏫 <b>Classroom hunt:</b> find 5 things and describe them (“a long ruler”).</li>
+  </ul></div>
+  <h3>🎨 Colours</h3>
+  <div class="grid" id="colorGrid" style="grid-template-columns:repeat(auto-fill,minmax(110px,1fr))"></div>
+  <h3>✏️ Colour quiz (5 random questions)</h3>
+  <div id="colorQuiz" class="quiz"></div>
+</section>
+<section id="school" data-progress>
+  <h2>🎒 School Objects</h2>
+  <p>Things in your classroom and your bag. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="schoolVocab"></div>
+  <h3>🎮 School or house?</h3>
+  <p>Click a thing, then click the right box.</p>
+  <div id="schoolSort"></div>
+  <h3>✏️ Quick quiz (5 random questions)</h3>
+  <div id="schoolQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎒 <b>What's in my bag?</b> show your bag and name 5 things.</li>
+    <li>🖍 <b>Label it:</b> draw your desk and label 6 objects.</li>
+    <li>👆 <b>Point and say:</b> “This is a ruler. It is long.”</li>
+    <li>🧩 <b>Odd one out:</b> “pen, pencil, apple” — which is different? Why?</li>
+  </ul></div>
+</section>
+
+<section id="house" data-progress>
+  <h2>🏡 Things in My House</h2>
+  <p>Things at home. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="houseVocab"></div>
+  <h3>🎮 School 🏫 or House 🏡?</h3>
+  <div id="houseSort"></div>
+  <h3>✏️ Quick quiz (5 random questions)</h3>
+  <div id="houseQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🛏 <b>My dream room:</b> draw it and describe 4 things.</li>
+    <li>🚪 <b>Where is it?</b> “The lamp is on the desk.”</li>
+    <li>🧹 <b>Help at home:</b> say 3 things you do to help (“I clean my room”).</li>
+    <li>🔍 <b>I spy:</b> “I spy something soft and big” (the bed!).</li>
+  </ul></div>
+</section>
+
+<section id="countries" data-progress>
+  <h2>🌍 Countries & Nationalities</h2>
+  <div class="box rule">💬 We say: <span class="example">I live in <span class="hl">Spain</span>. I am <span class="hl">Spanish</span>.</span></div>
+  <div class="grid" id="countryGrid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"></div>
+  <h3>🎮 Match country → nationality (8)</h3>
+  <div id="countryMatch"></div>
+  <h3>✏️ Quick quiz (6 random questions)</h3>
+  <div id="countryQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🗺 <b>Flag match:</b> draw 5 flags and write the country.</li>
+    <li>✈️ <b>Dream trip:</b> “I want to go to Japan. I am Japanese? No — I am...”</li>
+    <li>🗣 <b>Say hello:</b> hello in 5 languages (hello, hola, bonjour...).</li>
+    <li>🌎 <b>Map talk:</b> point to a country and name its capital.</li>
+  </ul></div>
+</section>
+
+<section id="hobbies" data-progress>
+  <h2>⭐ Hobbies</h2>
+  <div class="grid vocab" id="hobbyVocab"></div>
+  <div class="box rule">💬 <b>I like + verb-ing:</b> <span class="example">I like <span class="hl">swimming</span>. · She likes <span class="hl">drawing</span>.</span></div>
+  <h3>🎮 Match the hobby (8)</h3>
+  <div id="hobbyMatch"></div>
+  <h3>✏️ Quick quiz (5 random questions)</h3>
+  <div id="hobbyQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎨 <b>Hobby poster:</b> make a poster “My favourite hobby is...”.</li>
+    <li>🎤 <b>Survey:</b> ask 3 friends “What is your hobby?” and write.</li>
+    <li>⚖️ <b>Like / don't like:</b> “I like cycling. I don't like cooking.”</li>
+    <li>🎭 <b>Mime it:</b> act your hobby, friends guess.</li>
+  </ul></div>
+</section><section id="reading" data-progress>
+  <h2>📖 Reading Time</h2>
+  <p>Read (or listen 🔊) and answer. Don't worry about every word — look for the big ideas!</p>
+  <div class="reading">
+    <h3>1 · Mia's Day 🌞 <span class="tag">Present Simple</span></h3>
+    <p>Mia is ten. She lives in London. She gets up at seven o'clock. She brushes her teeth and gets dressed. She has breakfast at half past seven. She goes to school at eight. She likes English and art. After school, she does her homework. She has dinner at six. She watches TV and then she goes to bed at nine.</p>
+    <button class="btn small ghost speak" data-say="Mia is ten. She lives in London. She gets up at seven o'clock. She brushes her teeth and gets dressed. She has breakfast at half past seven. She goes to school at eight. She likes English and art. After school, she does her homework. She has dinner at six. She watches TV and then she goes to bed at nine.">🔊 Listen</button>
+    <div id="read1Quiz" class="qa"></div>
+  </div>
+  <div class="reading">
+    <h3>2 · Look! It's Saturday ▶️ <span class="tag">Present Continuous</span></h3>
+    <p>It is Saturday morning. Mia's family is at home. Her dad is cooking breakfast. Her mum is reading a book. Her brother Tom is playing a game. Mia is drawing a picture of her cat. The cat is sleeping on the sofa. They are all happy.</p>
+    <button class="btn small ghost speak" data-say="It is Saturday morning. Mia's family is at home. Her dad is cooking breakfast. Her mum is reading a book. Her brother Tom is playing a game. Mia is drawing a picture of her cat. The cat is sleeping on the sofa. They are all happy.">🔊 Listen</button>
+    <div id="read2Quiz" class="qa"></div>
+  </div>
+  <div class="reading">
+    <h3>3 · My Bag and My Room 🎒🏡 <span class="tag">Vocabulary</span></h3>
+    <p>This is my school bag. It is blue and big. In my bag, I have a pencil, a ruler, an eraser and three books. My bag is heavy! This is my room. It is small but clean. My bed is under the window. My desk is next to the bed. A lamp is on the desk. I love my room.</p>
+    <button class="btn small ghost speak" data-say="This is my school bag. It is blue and big. In my bag, I have a pencil, a ruler, an eraser and three books. My bag is heavy! This is my room. It is small but clean. My bed is under the window. My desk is next to the bed. A lamp is on the desk. I love my room.">🔊 Listen</button>
+    <div id="read3Quiz" class="qa"></div>
+  </div>
+  <div class="reading">
+    <h3>4 · New Friend 🌍 <span class="tag">Countries & Adjectives</span></h3>
+    <p>Hello! My name is Leo. I am ten and I am from Spain. I am tall and funny. I like football and drawing. My friend Mia is from the UK. She is short and kind. She likes reading and swimming. We are different, but we are good friends!</p>
+    <button class="btn small ghost speak" data-say="Hello! My name is Leo. I am ten and I am from Spain. I am tall and funny. I like football and drawing. My friend Mia is from the UK. She is short and kind. She likes reading and swimming. We are different, but we are good friends!">🔊 Listen</button>
+    <div id="read4Quiz" class="qa"></div>
+  </div>
+  <div class="reading">
+    <h3>5 · Lunch Time 🍎 <span class="tag">Food</span></h3>
+    <p>It is lunch time. Mia is at school. She has a sandwich, an apple and a glass of milk. She likes the apple. It is red and sweet. She does not like the milk, but she drinks it. Her friend Leo has pasta and a banana. He is very hungry today!</p>
+    <button class="btn small ghost speak" data-say="It is lunch time. Mia is at school. She has a sandwich, an apple and a glass of milk. She likes the apple. It is red and sweet. She does not like the milk, but she drinks it. Her friend Leo has pasta and a banana. He is very hungry today!">🔊 Listen</button>
+    <div id="read5Quiz" class="qa"></div>
+  </div>
+  <div class="reading">
+    <h3>6 · My Pet 🐱 <span class="tag">Animals & Adjectives</span></h3>
+    <p>Mia has a pet cat. The cat is small and black. It has big green eyes. The cat likes to sleep on the sofa and play with a ball. Mia's friend has a dog. The dog is big and brown. It can run fast. Mia loves her cat very much.</p>
+    <button class="btn small ghost speak" data-say="Mia has a pet cat. The cat is small and black. It has big green eyes. The cat likes to sleep on the sofa and play with a ball. Mia's friend has a dog. The dog is big and brown. It can run fast. Mia loves her cat very much.">🔊 Listen</button>
+    <div id="read6Quiz" class="qa"></div>
+  </div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>📚 <b>Read aloud:</b> read a text to a toy or a pet.</li>
+    <li>❓ <b>Make a question:</b> write 2 questions about the text.</li>
+    <li>🖍 <b>Draw the story:</b> draw Mia's day in 3 pictures.</li>
+    <li>🔁 <b>Read again:</b> read faster the second time — beat your score!</li>
+  </ul></div>
+</section>
+
+<section id="speaking" data-progress>
+  <h2>🗣 Speaking Time</h2>
+  <p>Listen 🔊, then say it out loud! 🎤 Copy the sounds. When you say it, tap “I said it!”.</p>
+  <h3>Part 1 · Useful phrases</h3>
+  <div class="grid" id="speakList" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr))"></div>
+  <h3>Part 2 · Questions to practise (20)</h3>
+  <p class="muted">Answer out loud. There is a model answer to help you — but your answer can be different!</p>
+  <div id="speakQuestions"></div>
+  <h3>Part 3 · More questions (20)</h3>
+  <p class="muted">More things to say about food, animals, clothes, weather and more.</p>
+  <div id="speakQuestions2"></div>
+  <div class="box tip">🏅 <b>I can say:</b> <span id="speakScore">0</span> / <span id="speakTotal">0</span> phrases</div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>📱 <b>Record yourself:</b> say 3 sentences and listen.</li>
+    <li>👥 <b>Pair work:</b> ask and answer with a friend.</li>
+    <li>🎤 <b>Mini presentation:</b> talk about your day for 30 seconds.</li>
+    <li>🧠 <b>Think in English:</b> name 5 things you see right now.</li>
+  </ul></div>
+</section>
+
+<section id="roleplays" data-progress>
+  <h2>🎭 Role Plays</h2>
+  <p>Pretend with a friend, a parent or a toy! Read the scene, learn the phrases, then act it out. 🎬</p>
+  <div id="roleplayList"></div>
+  <h3>More role plays</h3>
+  <div id="roleplayList2"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🪪 <b>Name tag:</b> make a name tag for your character.</li>
+    <li>🎬 <b>Film it:</b> act and record your role play.</li>
+    <li>🔄 <b>Swap roles:</b> change who is who and play again.</li>
+    <li>🏆 <b>Best actor:</b> give a star to the best performance!</li>
+  </ul></div>
+</section><section id="games" data-progress>
+  <h2>🎮 Game Zone</h2>
+  <p>Ten fun games. Play in any order — earn lots of stars! ⭐</p>
+  <h3>1 · Word match 🔗 (8 pairs)</h3>
+  <div id="gameMatch"></div>
+  <h3>2 · Sentence builder 🧩 (5 sentences)</h3>
+  <div id="gameBuilder"></div>
+  <h3>3 · Spelling bee 🐝 (8 words)</h3>
+  <div id="gameSpell"></div>
+  <h3>4 · Odd one out 🧩</h3>
+  <div id="oddQuiz" class="quiz"></div>
+  <h3>5 · Mixed quiz 🎲 (8 random questions)</h3>
+  <div id="gameQuiz" class="quiz"></div>
+  <h3>6 · Question & answer match 🗣 (6 pairs)</h3>
+  <div id="gameQaMatch"></div>
+  <h3>7 · Put in order 🔢 (daily routine)</h3>
+  <div id="gameOrder"></div>
+  <h3>8 · True or false ✔ (6 questions)</h3>
+  <div id="gameTrue" class="quiz"></div>
+  <h3>9 · Word bank fill 🧠 (6 questions)</h3>
+  <div id="gameBank" class="quiz"></div>
+  <h3>10 · Food word match 🍎 (8 pairs)</h3>
+  <div id="gameMatch2"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🏃 <b>Run and write:</b> run to the board, write a word, run back.</li>
+    <li>🎴 <b>Make cards:</b> make your own word cards and play memory.</li>
+    <li>👂 <b>Listen and draw:</b> someone describes a thing, you draw it.</li>
+    <li>🏆 <b>Tournament:</b> play with a friend — who gets more stars?</li>
+  </ul></div>
+</section>
+
+<section id="review" data-progress>
+  <h2>🏆 Review & Certificate</h2>
+  <p>Answer 8 random questions. Get 6 or more to win your certificate! 🎉</p>
+  <div id="reviewQuiz" class="quiz"></div>
+  <div id="certArea"></div>
+</section>
+<section id="food" data-progress>
+  <h2>🍎 Food & Drink</h2>
+  <p>Things we eat and drink. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="foodVocab"></div>
+  <div class="box rule">💬 <b>I like / I don't like:</b> <span class="example">I <span class="hl">like</span> apples. · I <span class="hl">don't like</span> milk.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="foodQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🛒 <b>Shopping list:</b> write 5 foods you like.</li>
+    <li>🍽 <b>My plate:</b> draw your favourite meal and label it.</li>
+    <li>🎭 <b>Guess the food:</b> mime eating an apple — friends guess.</li>
+    <li>🔊 <b>Listen and point:</b> hear the word, point to the picture.</li>
+  </ul></div>
+</section>
+<section id="animals" data-progress>
+  <h2>🐶 Animals</h2>
+  <p>Animals at home and at the zoo. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="animalVocab"></div>
+  <div class="box rule">💬 <b>It has got:</b> <span class="example">The elephant <span class="hl">has got</span> a big nose.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="animalQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🐾 <b>Pet survey:</b> ask 3 friends about their pets.</li>
+    <li>🦁 <b>Animal sounds:</b> make the sound, friends guess.</li>
+    <li>🖍 <b>My zoo:</b> draw 4 animals and write their names.</li>
+    <li>📏 <b>Big / small:</b> order animals from small to big.</li>
+  </ul></div>
+</section>
+<section id="family" data-progress>
+  <h2>👨‍👩‍👧 Family & People</h2>
+  <p>People in your family and friends. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="familyVocab"></div>
+  <div class="box rule">💬 <b>Talk about your family:</b> <span class="example">I <span class="hl">have got</span> a sister. · My mum <span class="hl">is</span> kind.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="familyQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🌳 <b>Family tree:</b> draw your family and label it.</li>
+    <li>📸 <b>Show and tell:</b> describe a photo of your family.</li>
+    <li>❓ <b>Ask about family:</b> “Have you got a brother?”</li>
+    <li>🎭 <b>Who is it?</b> describe a person — friends guess.</li>
+  </ul></div>
+</section>
+<section id="clothes" data-progress>
+  <h2>👕 Clothes</h2>
+  <p>Things we wear. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="clothesVocab"></div>
+  <div class="box rule">💬 <b>I'm wearing:</b> <span class="example">I <span class="hl">am wearing</span> a T-shirt.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="clothesQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>👗 <b>Fashion show:</b> describe what you are wearing.</li>
+    <li>🌦 <b>Dress the weather:</b> “It is cold — I wear a coat.”</li>
+    <li>🎨 <b>Design it:</b> design a T-shirt and describe it.</li>
+    <li>🔍 <b>Colour hunt:</b> find 5 things with different colours.</li>
+  </ul></div>
+</section>
+<section id="weather" data-progress>
+  <h2>🌦 Weather & Seasons</h2>
+  <p>What's the weather like? Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="weatherVocab"></div>
+  <div class="box rule">💬 <b>It is / It's:</b> <span class="example"><span class="hl">It is</span> sunny. · <span class="hl">It's</span> cold today.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="weatherQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🌤 <b>Weather watcher:</b> say the weather for 3 days.</li>
+    <li>👕 <b>What to wear:</b> “It is rainy — I wear a coat.”</li>
+    <li>🖍 <b>Four seasons:</b> draw 4 trees — spring, summer, autumn, winter.</li>
+    <li>🎭 <b>Mime the weather:</b> act “windy”, friends guess.</li>
+  </ul></div>
+</section>
+<section id="transport" data-progress>
+  <h2>🚗 Transport</h2>
+  <p>Ways to travel. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="transportVocab"></div>
+  <div class="box rule">💬 <b>I go by ... :</b> <span class="example">I <span class="hl">go by</span> bus. · I <span class="hl">walk</span> to school.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="transportQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🛑 <b>Transport bingo:</b> spot 5 types on the way home.</li>
+    <li>✈️ <b>Dream trip:</b> “I go by plane to Spain.”</li>
+    <li>🚗 <b>Car colours:</b> count red, blue and white cars.</li>
+    <li>🎭 <b>Act it:</b> mime driving a bus — friends guess.</li>
+  </ul></div>
+</section>
+<section id="places" data-progress>
+  <h2>🏙 Places in Town</h2>
+  <p>Places you can go. Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="placesVocab"></div>
+  <div class="box rule">💬 <b>There is / There are:</b> <span class="example"><span class="hl">There is</span> a park. · <span class="hl">There are</span> two shops.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="placesQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🗺 <b>My town:</b> draw your street and label 4 places.</li>
+    <li>🏪 <b>Where do you go?</b> “I go to the supermarket.”</li>
+    <li>🔢 <b>Map count:</b> how many shops are near your house?</li>
+    <li>🎭 <b>Guess the place:</b> “You can read books here.” (library)</li>
+  </ul></div>
+</section>
+<section id="feelings" data-progress>
+  <h2>😊 Feelings</h2>
+  <p>How do you feel? Tap 🔊 and repeat!</p>
+  <div class="grid vocab" id="feelingsVocab"></div>
+  <div class="box rule">💬 <b>I feel ... / I am ... :</b> <span class="example">I <span class="hl">am happy</span>. · I <span class="hl">feel tired</span>.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="feelingsQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎭 <b>Face game:</b> make a face — friends guess the feeling.</li>
+    <li>🎨 <b>Feeling wheel:</b> draw 6 faces with different feelings.</li>
+    <li>❓ <b>Ask a friend:</b> “How are you today?”</li>
+    <li>📖 <b>Story feelings:</b> “How does Mia feel? Happy / sad?”</li>
+  </ul></div>
+</section>
+<section id="numbers" data-progress>
+  <h2>🔢 Numbers, Days & Time</h2>
+  <h3>Numbers 1–10</h3>
+  <div class="grid vocab" id="numVocab"></div>
+  <h3>Days of the week</h3>
+  <div class="grid vocab" id="dayWeekVocab"></div>
+  <div class="box rule">💬 <b>Time:</b> <span class="example">It is <span class="hl">seven o'clock</span>. · I get up <span class="hl">at seven</span>.</span></div>
+  <h3>🎮 Quiz (6 random questions)</h3>
+  <div id="numQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🔢 <b>Number hunt:</b> find numbers 1–10 in your house.</li>
+    <li>📅 <b>Today is ... :</b> say the day and the date.</li>
+    <li>⏰ <b>My day times:</b> “I get up at seven.”</li>
+    <li>🎲 <b>Counting game:</b> count from 1 to 10 backwards.</li>
+  </ul></div>
+</section>
+<section id="ideabank" data-progress>
+  <h2>💡 Idea Bank</h2>
+  <p>30 quick ideas for parents and teachers. Pick one when the learner needs a change! 🎈</p>
+  <h3>🚀 Warm-ups</h3>
+  <ul>
+    <li>🗣 Say hello and ask “How are you?”</li>
+    <li>🔢 Count from 1 to 10 together.</li>
+    <li>🎵 Sing a short English song.</li>
+    <li>👂 Listen to 5 words and point to pictures.</li>
+    <li>🃏 Show 3 word cards and say them fast.</li>
+  </ul>
+  <h3>🧘 Quiet time</h3>
+  <ul>
+    <li>📖 Read a short text and draw one picture.</li>
+    <li>✏️ Write 5 words in a notebook.</li>
+    <li>🧩 Do a matching game.</li>
+    <li>🖍 Colour and label a picture.</li>
+    <li>🎧 Listen and circle the words you hear.</li>
+  </ul>
+  <h3>🏃 Movement</h3>
+  <ul>
+    <li>🎭 Mime an action — guess it!</li>
+    <li>🏃 Run and write a word on the board.</li>
+    <li>👆 Touch something big / small / red.</li>
+    <li>🦁 Walk like an animal.</li>
+    <li>⭐ Jump 5 times and count.</li>
+  </ul>
+  <h3>🎨 Creative</h3>
+  <ul>
+    <li>🖍 Draw your favourite food and label it.</li>
+    <li>🎒 Design your dream school bag.</li>
+    <li>🌳 Make a family tree with English names.</li>
+    <li>🏠 Build a room with paper and label it.</li>
+    <li>🎨 Make a poster “My favourite hobby”.</li>
+  </ul>
+  <h3>👥 Pair & group</h3>
+  <ul>
+    <li>🎭 Do a role play together.</li>
+    <li>❓ Ask and answer 5 questions.</li>
+    <li>🃏 Play a memory card game.</li>
+    <li>🎤 Teach each other a new word.</li>
+    <li>🏆 Play a quiz and count the stars.</li>
+  </ul>
+  <h3>🏆 Rewards</h3>
+  <ul>
+    <li>⭐ Give a star for every 5 correct answers.</li>
+    <li>🎉 Take a brain break after 15 minutes.</li>
+    <li>🏅 Give a certificate at the end.</li>
+    <li>🍎 Offer a small healthy snack.</li>
+    <li>🎵 Finish with a song or dance.</li>
+  </ul>
+</section>
+</main>
+<button id="toTop" title="Back to top">⬆</button>
+<footer>Made with 💜 for a super A1 learner · Luna's English Adventure<br><button class="btn small ghost" id="resetBtn">🔁 Reset stars & progress</button></footer>
+<script>
+// ---------- helpers ----------
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// ---------- sound ----------
+let soundOn=store.get('lunaSound',true),actx;
+function tone(f,t=0,dur=.15,type='sine',vol=.14){if(!soundOn)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.value=f;g.gain.value=vol;o.connect(g);g.connect(actx.destination);const s=actx.currentTime+t;o.start(s);g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+dur);o.stop(s+dur)}catch(e){}}
+const correctSnd=()=>{tone(523,0,.12);tone(659,.1,.12);tone(784,.2,.2)};
+const wrongSnd=()=>{tone(220,0,.2,'square',.07);tone(174,.12,.25,'square',.07)};
+const starSnd=()=>{tone(880,0,.1,'triangle');tone(1320,.08,.15,'triangle')};
+
+// ---------- speech ----------
+function speak(t){if(!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+document.addEventListener('click',e=>{const b=e.target.closest('.speak');if(b){speak(b.dataset.say||b.textContent.replace(/🔊|▶/g,'').trim())}});
+
+// ---------- stars ----------
+let stars=store.get('lunaStars',0);
+function renderStars(){const el=$('#starCount');el.textContent=stars;el.classList.remove('star-pop');void el.offsetWidth;el.classList.add('star-pop')}
+function addStar(){stars++;store.set('lunaStars',stars);renderStars();starSnd();confetti(12)}
+
+// ---------- confetti ----------
+function confetti(n=30){const colors=['#ff8fb1','#a78bfa','#ffd166','#4fd1a0','#6cc4ff'];for(let i=0;i<n;i++){const d=document.createElement('div');d.className='confetti';const sz=6+Math.random()*8;d.style.width=sz+'px';d.style.height=sz+'px';d.style.left=Math.random()*100+'vw';d.style.background=colors[i%colors.length];d.style.animationDuration=(1.6+Math.random()*1.4)+'s';d.style.borderRadius=Math.random()>.5?'50%':'2px';document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}}
+
+// ---------- progress ----------
+let done=new Set(store.get('lunaDone',[]));
+function renderProgress(){const secs=$$('[data-progress]');const pct=secs.length?done.size/secs.length*100:0;$('#progressBar').style.width=pct+'%'}
+function markDone(id){if(done.has(id))return;done.add(id);store.set('lunaDone',[...done]);renderProgress();const sec=document.getElementById(id);if(sec){const b=document.createElement('div');b.className='box tip';b.style.marginTop='.6rem';b.innerHTML='✅ <b>Section complete!</b> Great job!';sec.appendChild(b);confetti(20)}}
+
+// ---------- vocab renderers ----------
+function vocabGrid(id,items){const c=document.getElementById(id);c.innerHTML='';items.forEach(([em,w,ex])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji">${em}</span><div class="word">${w}</div><div class="ex">${ex}</div><button class="btn small ghost speak" data-say="${w}">🔊</button>`;c.appendChild(d)})}
+function countryGrid(items){const c=$('#countryGrid');c.innerHTML='';items.forEach(([flag,country,nat,capital])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji">${flag}</span><div class="word">${country}</div><div class="ex">${nat} · ${capital}</div><button class="btn small ghost speak" data-say="I live in ${country}. I am ${nat}.">🔊</button>`;c.appendChild(d)})}
+function adjGrid(items){const c=$('#adjGrid');c.innerHTML='';items.forEach(([w,em])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji">${em}</span><div class="word">${w}</div><button class="btn small ghost speak" data-say="${w}">🔊</button>`;c.appendChild(d)})}// ---------- quiz engine (random subset each round) ----------
+function quiz(containerId,pool,opts){opts=opts||{};const count=opts.count||Math.min(6,pool.length),onDone=opts.onDone;const c=document.getElementById(containerId);let data=[],i=0,score=0,answered=false;
+ function newRound(){data=shuffle([...pool]).slice(0,Math.min(count,pool.length));i=0;score=0;render()}
+ function render(){answered=false;const q=data[i];c.innerHTML=`<div class="q-meta">Question ${i+1} / ${data.length} · ⭐ ${score}</div><div class="q-text">${q.q}</div><div class="choices">${q.choices.map((ch,j)=>`<button class="choice" data-j="${j}">${ch}</button>`).join('')}</div><div class="feedback"></div><div class="row" style="margin-top:.5rem"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
+  $$('.choice',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const j=+b.dataset.j;const ok=j===q.a;$$('.choice',c).forEach((x,k)=>{if(k===q.a)x.classList.add('correct');if(k===j&&!ok)x.classList.add('wrong')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{f.className='feedback no';f.textContent='🙈 Not this time. The answer is: '+q.choices[q.a];wrongSnd()}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
+ function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Finish!</b> You got <b>${score}/${data.length}</b> and earned <b>${score} ⭐</b>.</div><div class="row"><button class="btn small ghost again">🔁 More questions</button></div>`;const a=$('.again',c);if(a)a.onclick=newRound;if(onDone)onDone(score,data.length)}
+ newRound()}
+
+// ---------- matching game ----------
+function match(containerId,pairs,onDone){const c=document.getElementById(containerId);let selL=null,selR=null,found=0;
+ const left=shuffle(pairs.map(p=>({a:p[0],b:p[1]}))),right=shuffle(pairs.map(p=>({a:p[0],b:p[1]})));
+ c.innerHTML=`<div class="match"><div class="col" id="mL"></div><div class="col" id="mR"></div></div><div class="feedback"></div>`;
+ const mL=$('#mL',c),mR=$('#mR',c);
+ left.forEach(p=>{const b=document.createElement('button');b.textContent=p.a;b.dataset.k=p.a+'|'+p.b;b.onclick=()=>{selL=b.dataset.k;$$('button',mL).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');check()};mL.appendChild(b)});
+ right.forEach(p=>{const b=document.createElement('button');b.textContent=p.b;b.dataset.k=p.a+'|'+p.b;b.onclick=()=>{selR=b.dataset.k;$$('button',mR).forEach(x=>x.classList.remove('sel'));b.classList.add('sel');check()};mR.appendChild(b)});
+ function check(){if(selL===null||selR===null)return;const f=$('.feedback',c);
+  if(selL===selR){found++;addStar();$$('button',c).forEach(b=>{if(b.dataset.k===selL)b.classList.add('done')});f.className='feedback ok';f.textContent=`✅ ${found}/${pairs.length}`;selL=selR=null;
+   if(found===pairs.length){const d=document.createElement('div');d.className='box tip';d.innerHTML='🎉 <b>All matched!</b>';c.appendChild(d);if(onDone)onDone()}}
+  else{wrongSnd();f.className='feedback no';f.textContent='🙈 Try again!';$$('.sel',c).forEach(x=>{x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),350)});selL=selR=null;setTimeout(()=>$$('.sel',c).forEach(x=>x.classList.remove('sel')),350)}}}
+
+// ---------- sorting game ----------
+function sort(containerId,items,bins,onDone){const c=document.getElementById(containerId);let remaining=shuffle([...items]),sel=null;
+ c.innerHTML=`<div class="bank" id="sBank"></div><div class="sort-area">${bins.map(b=>`<div class="bin" data-bin="${b}"><h4>${b==='school'?'🏫 School':'🏡 House'}</h4><div class="items"></div></div>`).join('')}</div><div class="feedback"></div>`;
+ const bank=$('#sBank',c);
+ function drawBank(){bank.innerHTML='';remaining.forEach(it=>{const s=document.createElement('span');s.className='chip'+(sel===it?' sel':'');s.textContent=it.v;s.onclick=()=>{sel=(sel===it?null:it);drawBank()};bank.appendChild(s)})}
+ drawBank();
+ $$('.bin',c).forEach(bin=>bin.onclick=()=>{if(!sel)return;const f=$('.feedback',c);
+  if(sel.cat===bin.dataset.bin){remaining=remaining.filter(x=>x!==sel);addStar();bin.querySelector('.items').innerHTML+=`<span class="chip">${sel.v}</span>`;sel=null;drawBank();f.className='feedback ok';f.textContent=`✅ ${items.length-remaining.length}/${items.length}`;
+   if(!remaining.length){const d=document.createElement('div');d.className='box tip';d.innerHTML='🎉 <b>All sorted!</b>';c.appendChild(d);if(onDone)onDone()}}
+  else{wrongSnd();bin.classList.add('shake');setTimeout(()=>bin.classList.remove('shake'),350);f.className='feedback no';f.textContent='🙈 Is that in the right place?'}});
+}
+
+// ---------- sentence builder ----------
+function builder(containerId,sentences,onDone){const c=document.getElementById(containerId);let i=0;
+ function render(){const sent=sentences[i];let words=shuffle([...sent.words]);let slot=[];
+  c.innerHTML=`<div class="q-meta">Sentence ${i+1} / ${sentences.length} — click the words to build it</div><div class="slot" id="slot"></div><div class="bank" id="bank"></div><div class="row"><button class="btn small check">✔ Check</button><button class="btn small ghost clear">↺ Clear</button></div><div class="feedback"></div><div class="row"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
+  const slotEl=$('#slot',c),bankEl=$('#bank',c);
+  function draw(){slotEl.innerHTML='';slot.forEach((w,k)=>{const s=document.createElement('span');s.className='chip';s.textContent=w;s.onclick=()=>{slot.splice(k,1);words.push(w);draw()};slotEl.appendChild(s)});bankEl.innerHTML='';words.forEach((w,k)=>{const s=document.createElement('span');s.className='chip';s.textContent=w;s.onclick=()=>{words.splice(k,1);slot.push(w);draw()};bankEl.appendChild(s)})}
+  draw();
+  $('.clear',c).onclick=()=>{slot.length=0;words=shuffle([...sent.words]);draw()};
+  $('.check',c).onclick=()=>{const got=slot.join(' ').trim();const f=$('.feedback',c);
+   if(got===sent.text){addStar();f.className='feedback ok';f.textContent='🎉 Perfect!';$('.next',c).style.display='inline-block'}
+   else{wrongSnd();f.className='feedback no';f.textContent='🙈 Look again: '+sent.hint}};
+  $('.next',c).onclick=()=>{i++;if(i<sentences.length)render();else finish()};
+ }
+ function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Well done!</b> You built all the sentences. ⭐</div>`;if(onDone)onDone()}
+ render()}
+
+// ---------- spelling bee ----------
+function spell(containerId,items,onDone){const c=document.getElementById(containerId);let i=0,score=0;
+ function render(){const it=items[i];
+  c.innerHTML=`<div class="q-meta">Word ${i+1} / ${items.length}</div><div class="center"><span style="font-size:4rem">${it.em}</span><p class="muted">${it.hint}</p></div><div class="row" style="justify-content:center"><input id="spIn" class="choice" style="max-width:260px;text-align:center" placeholder="type the word" autocomplete="off"><button class="btn small check">✔</button></div><div class="feedback center"></div>`;
+  const inp=$('#spIn',c);inp.focus();
+  const go=()=>{const v=inp.value.trim().toLowerCase();const f=$('.feedback',c);
+   if(v===it.a.toLowerCase()){score++;addStar();inp.style.borderColor='var(--green)';f.className='feedback ok center';f.textContent='🎉 Correct!';setTimeout(next,900)}
+   else{wrongSnd();inp.style.borderColor='var(--red)';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),350);f.className='feedback no center';f.textContent='🙈 Try again!'}};
+  $('.check',c).onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
+ }
+ function next(){i++;if(i<items.length)render();else{c.innerHTML=`<div class="box tip"><b>🏁 Spelling bee finish!</b> ${score}/${items.length} ⭐</div>`;if(onDone)onDone()}}
+ render()}// ---------- lesson data: vocabulary ----------
+const DAY=[['🌅','wake up','I wake up at seven.'],['🙆','get up','He gets up at eight.'],['🚿','have a shower','She has a shower.'],['🪥','brush my teeth','I brush my teeth.'],['👕','get dressed','They get dressed.'],['🥣','have breakfast','We have breakfast.'],['🎒','go to school','I go to school.'],['📚','have lessons','She has lessons.'],['🍽️','have lunch','We have lunch at school.'],['📖','do my homework','He does his homework.'],['🛝','play with friends','They play with friends.'],['🍲','have dinner','I have dinner at six.'],['📺','watch TV','She watches TV.'],['📕','read a book','We read a book.'],['🎧','listen to music','He listens to music.'],['🛏️','go to bed','I go to bed at nine.']];
+const SCHOOL=[['🖊️','pen','My pen is blue.'],['✏️','pencil','A pencil is yellow.'],['🧽','eraser','The eraser is pink.'],['📏','ruler','The ruler is long.'],['📖','book','The book is big.'],['📓','notebook','My notebook is purple.'],['🎒','bag','My bag is heavy.'],['📦','pencil case','My pencil case is small.'],['✂️','scissors','Scissors are sharp.'],['🧴','glue','The glue is white.'],['🖍️','crayons','I have twelve crayons.'],['🪑','chair','The chair is small.'],['🗄️','desk','The desk is brown.'],['🕐','clock','The clock is on the wall.'],['💻','computer','The computer is new.'],['🖼️','board','The board is white.']];
+const HOUSE=[['🛏️','bed','My bed is soft.'],['🛋️','sofa','The sofa is big.'],['🍽️','table','We eat at the table.'],['🪑','chair','The chair is in the kitchen.'],['💡','lamp','The lamp is on the desk.'],['📺','TV','The TV is in the living room.'],['🧊','fridge','The fridge is cold.'],['🚪','door','The door is open.'],['🪟','window','The window is clean.'],['🚿','shower','The shower is in the bathroom.'],['🛁','bath','The bath is warm.'],['🚽','toilet','The toilet is white.'],['🪞','mirror','The mirror is big.'],['🪴','plant','The plant is green.'],['🗄️','cupboard','The cupboard is full.'],['🖼️','picture','The picture is on the wall.']];
+const COUNTRIES=[['🇬🇧','the UK','British','London'],['🇺🇸','the USA','American','Washington'],['🇪🇸','Spain','Spanish','Madrid'],['🇫🇷','France','French','Paris'],['🇮🇹','Italy','Italian','Rome'],['🇯🇵','Japan','Japanese','Tokyo'],['🇨🇳','China','Chinese','Beijing'],['🇧🇷','Brazil','Brazilian','Brasília'],['🇪🇬','Egypt','Egyptian','Cairo'],['🇦🇺','Australia','Australian','Canberra'],['🇩🇪','Germany','German','Berlin'],['🇲🇽','Mexico','Mexican','Mexico City']];
+const HOBBIES=[['📖','reading','I like reading.'],['🏊','swimming','She likes swimming.'],['🎨','drawing','He likes drawing.'],['💃','dancing','They like dancing.'],['🎤','singing','I like singing.'],['⚽','playing football','He likes playing football.'],['🚴','cycling','She likes cycling.'],['🍳','cooking','Mum likes cooking.'],['🎮','playing games','My brother likes playing games.'],['🎧','listening to music','I like listening to music.'],['🖌️','painting','She likes painting.'],['📷','taking photos','He likes taking photos.']];
+const ADJS=[['big','🐘'],['small','🐭'],['tall','🦒'],['short','🐣'],['fast','🐆'],['slow','🐢'],['happy','😊'],['sad','😢'],['easy','🌟'],['difficult','🤔'],['hot','☀️'],['cold','❄️'],['old','👴'],['new','✨'],['clean','🧼'],['dirty','🦠'],['long','📏'],['young','👶'],['strong','💪'],['weak','😴'],['funny','🤪'],['serious','😐']];// ---------- lesson data: question pools ----------
+const DAY_Q=[{q:'What do you do at 7 in the morning?',choices:['wake up','go to bed','have dinner'],a:0},{q:'I ___ my teeth twice a day.',choices:['brush','go','play'],a:0},{q:'She ___ to school at eight.',choices:['go','goes','going'],a:1},{q:'They ___ TV in the evening.',choices:['watches','watch','watching'],a:1},{q:'___ you do your homework?',choices:['Does','Do','Is'],a:1},{q:'He ___ up at seven.',choices:['get','gets','getting'],a:1},{q:'We ___ breakfast at eight.',choices:['have','has','having'],a:0},{q:'___ she go to bed at nine?',choices:['Do','Does','Is'],a:1},{q:'They ___ football after school.',choices:['play','plays','playing'],a:0},{q:'I ___ to music in my room.',choices:['listen','listens','listening'],a:0}];
+const SIMPLE_Q=[{q:'She ___ to school by bus.',choices:['go','goes','going'],a:1},{q:'They ___ football on Sunday.',choices:['plays','play','playing'],a:1},{q:'He ___ not like spiders.',choices:['do','does','is'],a:1},{q:'___ your mum cook?',choices:['Does','Do','Is'],a:0},{q:'We ___ up at seven.',choices:['get','gets','getting'],a:0},{q:'My brother ___ video games.',choices:['play','plays','playing'],a:1},{q:'The dog ___ fast.',choices:['run','runs','running'],a:1},{q:'I ___ TV in the evening.',choices:['watch','watches','watching'],a:0},{q:'___ they like pizza?',choices:['Does','Do','Are'],a:1},{q:'She ___ not drink milk.',choices:['do','does','is'],a:1},{q:'You ___ English very well.',choices:['speak','speaks','speaking'],a:0},{q:'___ he play football?',choices:['Do','Does','Is'],a:1}];
+const CONT_Q=[{q:'I ___ reading a book now.',choices:['am','is','are'],a:0},{q:'She ___ dancing.',choices:['am','is','are'],a:1},{q:'They ___ watching TV.',choices:['is','am','are'],a:2},{q:'He is ___ (run) fast.',choices:['run','runs','running'],a:2},{q:'We are ___ (swim).',choices:['swim','swims','swimming'],a:2},{q:'___ you doing your homework?',choices:['Are','Is','Am'],a:0},{q:'The cat ___ sleeping.',choices:['is','are','am'],a:0},{q:'I am ___ (draw) a picture.',choices:['draw','drawing','draws'],a:1},{q:'___ it raining?',choices:['Is','Are','Am'],a:0},{q:'They are ___ (play) football.',choices:['play','playing','plays'],a:1},{q:'She is ___ (cook) dinner.',choices:['cook','cooking','cooks'],a:1},{q:'We ___ not watching TV.',choices:['are','is','am'],a:0}];
+const ADJ_Q=[{q:'The elephant is ___.',choices:['small','big','short'],a:1},{q:'A mouse is ___.',choices:['big','small','tall'],a:1},{q:'The cheetah is ___.',choices:['slow','fast','sad'],a:1},{q:'This exercise is ___. I can do it!',choices:['difficult','easy','slow'],a:1},{q:'The baby is ___. She is crying.',choices:['happy','sad','fast'],a:1},{q:'The ruler is ___.',choices:['short','long','small'],a:1},{q:'My grandma is ___.',choices:['young','old','new'],a:1},{q:'The water is ___. I can drink it.',choices:['hot','cold','big'],a:1},{q:'The puppy is ___. It can run fast.',choices:['weak','strong','slow'],a:1},{q:'The clown is ___. He makes us laugh.',choices:['serious','funny','sad'],a:1}];
+const SCHOOL_Q=[{q:'You write with a ___.',choices:['pen','bed','sofa'],a:0},{q:'A ___ is long and straight.',choices:['ruler','lamp','fridge'],a:0},{q:'You put your books in your ___.',choices:['bag','bath','table'],a:0},{q:'The ___ is on the wall.',choices:['clock','plant','door'],a:0},{q:'You cut with ___.',choices:['scissors','glue','crayons'],a:0},{q:'A ___ is big and you read it.',choices:['book','pencil','eraser'],a:0}];
+const HOUSE_Q=[{q:'You sleep in a ___.',choices:['bed','sofa','desk'],a:0},{q:'The ___ is cold.',choices:['fridge','lamp','TV'],a:0},{q:'You watch ___.',choices:['TV','book','pencil'],a:0},{q:'The ___ is in the bathroom.',choices:['shower','book','bag'],a:0},{q:'You look in a ___.',choices:['mirror','window','clock'],a:0},{q:'You sit on a ___.',choices:['sofa','fridge','door'],a:0}];const COUNTRY_Q=[{q:'I live in Spain. I am ___.',choices:['Spain','Spanish','Spaniard'],a:1},{q:'Paris is the capital of ___.',choices:['France','Italy','Japan'],a:0},{q:'I am from Japan. I am ___.',choices:['Japanese','Chinese','Brazilian'],a:0},{q:'London is in ___.',choices:['the UK','the USA','Brazil'],a:0},{q:'I live in Brazil. I am ___.',choices:['Brazilian','British','German'],a:0},{q:'Cairo is the capital of ___.',choices:['Egypt','Mexico','France'],a:0},{q:'Berlin is the capital of ___.',choices:['Germany','Australia','China'],a:0},{q:'I am from Mexico. I am ___.',choices:['Mexican','Spanish','Italian'],a:0}];
+const HOBBY_Q=[{q:'I like ___ (swim).',choices:['swim','swims','swimming'],a:2},{q:'She likes ___ (draw).',choices:['draw','drawing','draws'],a:1},{q:'He likes playing ___.',choices:['football','bed','lamp'],a:0},{q:'They like ___ to music.',choices:['listen','listening','listens'],a:1},{q:'My mum likes ___ (cook).',choices:['cook','cooking','cooks'],a:1},{q:'I like ___ photos.',choices:['take','taking','takes'],a:1}];
+const READ1_Q=[{q:'Where does Mia live?',choices:['London','Paris','Madrid'],a:0},{q:'What time does she get up?',choices:['seven','six','eight'],a:0},{q:'What does she do after school?',choices:['watches TV','does her homework','plays football'],a:1},{q:'Mia ___ English and art.',choices:['like','likes','is'],a:1},{q:'She goes to bed at ___.',choices:['eight','nine','ten'],a:1},{q:'Mia is ___ years old.',choices:['ten','nine','twelve'],a:0}];
+const READ2_Q=[{q:'It is ___ morning.',choices:['Saturday','Monday','Sunday'],a:0},{q:'Dad is ___ breakfast.',choices:['cooking','reads','plays'],a:0},{q:'Mum is ___ a book.',choices:['reading','drawing','sleeping'],a:0},{q:'The cat is ___ on the sofa.',choices:['sleeping','playing','eating'],a:0},{q:'Mia is ___ a picture.',choices:['drawing','reading','cooking'],a:0},{q:'They are all ___.',choices:['happy','sad','tired'],a:0}];
+const READ3_Q=[{q:"Mia's bag is blue and ___.",choices:['small','big','short'],a:1},{q:'She has a pencil, a ruler, an eraser and three ___.',choices:['books','bags','lamps'],a:0},{q:'Her bed is under the ___.',choices:['window','sofa','table'],a:0},{q:'The lamp is ___ the desk.',choices:['under','on','in'],a:1},{q:'Her room is small but ___.',choices:['dirty','clean','big'],a:1},{q:'The bag is ___.',choices:['heavy','light','empty'],a:0}];
+const READ4_Q=[{q:'Leo is from ___.',choices:['Spain','France','Italy'],a:0},{q:'Leo is ___ and funny.',choices:['tall','short','sad'],a:0},{q:'Leo likes football and ___.',choices:['drawing','reading','swimming'],a:0},{q:'Mia is from ___.',choices:['the UK','Spain','Germany'],a:0},{q:'Mia is short and ___.',choices:['kind','angry','weak'],a:0},{q:'Mia likes reading and ___.',choices:['swimming','dancing','cooking'],a:0}];
+const GAME_Q=[{q:'She ___ to school.',choices:['goes','go','going'],a:0},{q:'They are ___ TV.',choices:['watch','watches','watching'],a:2},{q:'I like ___ (swim).',choices:['swim','swims','swimming'],a:2},{q:'The elephant is ___.',choices:['small','big','short'],a:1},{q:'I live in Spain. I am ___.',choices:['Spain','Spanish','Spaniard'],a:1},{q:'He ___ up at seven.',choices:['get','gets','getting'],a:1},{q:'___ are you? I am fine.',choices:['How','What','Where'],a:0},{q:'My favourite ___.',choices:['hobby','hobbis','hobbies'],a:0},{q:'The ___ is cold.',choices:['lamp','fridge','picture'],a:1},{q:'You write with a ___.',choices:['pencil','desk','sofa'],a:0}];
+const ODD_Q=[{q:'Which is different? pen / pencil / apple',choices:['pen','pencil','apple'],a:2},{q:'Which is different? bed / sofa / car',choices:['bed','sofa','car'],a:2},{q:'Which is different? Spain / French / Japan',choices:['Spain','French','Japan'],a:1},{q:'Which is different? swimming / reading / table',choices:['swimming','reading','table'],a:2},{q:'Which is different? hot / cold / happily',choices:['hot','cold','happily'],a:2},{q:'Which is different? lamp / fridge / school',choices:['lamp','fridge','school'],a:2}];
+const REVIEW_Q=[{q:'She ___ football on Sunday.',choices:['plays','play','playing'],a:0},{q:'I ___ reading now.',choices:['am','is','are'],a:0},{q:"They ___ like spiders.",choices:["don't","doesn't",'not'],a:0},{q:'The cheetah is ___.',choices:['slow','fast','sad'],a:1},{q:'He is ___ (run).',choices:['run','runs','running'],a:2},{q:'I live in Japan. I am ___.',choices:['Japan','Japanese','Japanesy'],a:1},{q:'___ you go to school?',choices:['Does','Do','Is'],a:1},{q:'My favourite hobby is ___.',choices:['swim','swimming','swims'],a:1},{q:'She ___ to school by bus.',choices:['go','goes','going'],a:1},{q:'They are ___ TV.',choices:['watch','watches','watching'],a:2},{q:'The elephant is ___.',choices:['small','big','short'],a:1},{q:'I ___ up at seven.',choices:['get','gets','getting'],a:0},{q:'We are ___ (cook) dinner.',choices:['cook','cooking','cooks'],a:1},{q:'I am from Italy. I am ___.',choices:['Italian','Italy','Italiano'],a:0},{q:'The cat is ___ on the sofa.',choices:['sleep','sleeping','sleeps'],a:1},{q:'___ she like pizza?',choices:['Do','Does','Is'],a:1}];// ---------- lesson data: games & speaking ----------
+const ADJ_PAIRS=[['big','small'],['tall','short'],['fast','slow'],['happy','sad'],['easy','difficult'],['hot','cold'],['old','new'],['clean','dirty'],['long','short'],['strong','weak'],['funny','serious']];
+const COUNTRY_PAIRS=[['Spain','Spanish'],['France','French'],['Italy','Italian'],['Japan','Japanese'],['China','Chinese'],['Brazil','Brazilian'],['Egypt','Egyptian'],['Australia','Australian']];
+const HOBBY_PAIRS=[['reading','📖'],['swimming','🏊'],['drawing','🎨'],['dancing','💃'],['singing','🎤'],['football','⚽'],['cycling','🚴'],['cooking','🍳'],['painting','🖌️'],['taking photos','📷']];
+const GAME_PAIRS=[['pencil','✏️'],['ruler','📏'],['sofa','🛋️'],['lamp','💡'],['fridge','🧊'],['mirror','🪞'],['shower','🚿'],['plant','🪴'],['desk','🗄️'],['board','🖼️']];
+const SCHOOL_SORT=[{v:'pencil',cat:'school'},{v:'bag',cat:'school'},{v:'ruler',cat:'school'},{v:'book',cat:'school'},{v:'eraser',cat:'school'},{v:'scissors',cat:'school'},{v:'sofa',cat:'house'},{v:'lamp',cat:'house'},{v:'fridge',cat:'house'},{v:'bed',cat:'house'},{v:'TV',cat:'house'},{v:'mirror',cat:'house'}];
+const HOUSE_SORT=[{v:'bed',cat:'house'},{v:'TV',cat:'house'},{v:'table',cat:'house'},{v:'mirror',cat:'house'},{v:'sofa',cat:'house'},{v:'cupboard',cat:'house'},{v:'pencil',cat:'school'},{v:'book',cat:'school'},{v:'computer',cat:'school'},{v:'scissors',cat:'school'},{v:'clock',cat:'school'},{v:'bag',cat:'school'}];
+const BUILDER_SENTS=[{words:['She','is','dancing.'],text:'She is dancing.',hint:'She / is / dancing.'},{words:['They','are','playing','football.'],text:'They are playing football.',hint:'They / are / playing / football.'},{words:['I','am','reading','a','book.'],text:'I am reading a book.',hint:'I / am / reading / a / book.'},{words:['He','is','not','sleeping.'],text:'He is not sleeping.',hint:'He / is / not / sleeping.'},{words:['We','are','cooking','dinner.'],text:'We are cooking dinner.',hint:'We / are / cooking / dinner.'}];
+const BUILDER_SENTS2=[{words:['The','cat','is','sleeping.'],text:'The cat is sleeping.',hint:'The / cat / is / sleeping.'},{words:['I','am','brushing','my','teeth.'],text:'I am brushing my teeth.',hint:'I / am / brushing / my / teeth.'},{words:['They','are','watching','TV.'],text:'They are watching TV.',hint:'They / are / watching / TV.'},{words:['She','is','not','running.'],text:'She is not running.',hint:'She / is / not / running.'},{words:['We','are','having','breakfast.'],text:'We are having breakfast.',hint:'We / are / having / breakfast.'}];
+const SPELL_ITEMS=[{em:'✏️',a:'pencil',hint:'You write with it.'},{em:'🧽',a:'eraser',hint:'It cleans pencil marks.'},{em:'📏',a:'ruler',hint:'It is long and straight.'},{em:'🎒',a:'bag',hint:'You carry it on your back.'},{em:'🛋️',a:'sofa',hint:'It is in the living room.'},{em:'💡',a:'lamp',hint:'It gives light.'},{em:'🧊',a:'fridge',hint:'It is cold.'},{em:'🪞',a:'mirror',hint:'You see yourself.'},{em:'🖍️',a:'crayons',hint:'You colour with them.'},{em:'✂️',a:'scissors',hint:'You cut with them.'}];
+const SPEAK_PHRASES=['Hello! My name is Luna.','I am ten years old.','I live in a house with my family.','I go to school in the morning.','I like reading and drawing.','Now I am learning English.','This is my school bag.','I have a big and happy family.','My favourite hobby is dancing.','Goodbye! See you soon!'];
+const SPEAK_QS=[{q:"What's your name?",a:"My name is ..."},{q:'How old are you?',a:'I am ten years old.'},{q:'Where do you live?',a:'I live in a house.'},{q:'What do you do in the morning?',a:'I wake up, brush my teeth and have breakfast.'},{q:'What are you doing now?',a:'I am learning English!'},{q:'What time do you go to school?',a:'I go to school at eight.'},{q:"What's your favourite hobby?",a:'My favourite hobby is drawing.'},{q:'What sports do you like?',a:'I like football and swimming.'},{q:"What's in your school bag?",a:'A pencil, a ruler and two books.'},{q:'Describe your room.',a:'My room is small and clean.'},{q:"What's your favourite colour?",a:'My favourite colour is pink.'},{q:'What do you eat for breakfast?',a:'I have bread and milk.'},{q:'What is your family like?',a:'I have a big and happy family.'},{q:'Which country do you like?',a:'I like Japan. It is beautiful.'},{q:'Where are you from?',a:'I am from Spain.'},{q:'What can you do well?',a:'I can draw and swim.'},{q:'What do you do after school?',a:'I do my homework and play with friends.'},{q:'Is it raining now?',a:'Yes, it is. / No, it isn’t.'},{q:'What is your friend like?',a:'She is kind and funny.'},{q:'Do you like English?',a:'Yes, I do. It is easy and fun!'}];
+const ROLEPLAYS=[
+ {em:'🎒',title:'At school',scene:'You forgot your pencil. Ask your friend for one.',roles:'You and a friend.',phrases:['Can I use your pencil, please?','Yes, here you are.','Thank you!','You are welcome.'],goal:'Ask for something politely.'},
+ {em:'🍽️',title:'At home',scene:'Your friend is at your house. Offer something to eat.',roles:'You and a friend.',phrases:['Are you hungry?','Would you like a sandwich?','Yes, please!','No, thank you.'],goal:'Offer food and answer politely.'},
+ {em:'📚',title:'In a bookshop',scene:'You are in a bookshop. Ask for a book.',roles:'You and a shop assistant.',phrases:['Hello! A book, please.','This one?','How much is it?','Here you are. Thank you!'],goal:'Buy something and use please/thank you.'},
+ {em:'📞',title:'On the phone',scene:'Call your friend and invite them to play.',roles:'You and a friend.',phrases:['Hello! It is ...','Can you play?','Yes! See you at five!','Great! Bye!'],goal:'Invite a friend and say when.'},
+ {em:'🎉',title:'At a friend’s house',scene:'You visit a friend. Talk about hobbies.',roles:'You and a friend.',phrases:['What do you like?','I like drawing. And you?','I like swimming.','Let’s play!'],goal:'Ask and talk about hobbies.'},
+ {em:'👋',title:'Meeting someone new',scene:'You meet a new student. Say hello and introduce yourself.',roles:'You and a new friend.',phrases:['Hello! My name is ...','What’s your name?','Nice to meet you!','Where are you from?'],goal:'Introduce yourself and ask questions.'}
+];
+const BREAKS=[
+ {em:'🧘',text:'Stretch like a cat. Reach up high!',t:30},
+ {em:'🦁',text:'Roar like a lion 3 times. Roar!',t:15},
+ {em:'⭐',text:'Jump 5 times. One, two, three, four, five!',t:20},
+ {em:'🚀',text:'Touch your toes 5 times.',t:20},
+ {em:'🎵',text:'Dance to a song! Move your body!',t:30},
+ {em:'🐢',text:'Walk very slowly like a turtle.',t:20},
+ {em:'🌬️',text:'Take 3 deep breaths. In ... out ...',t:20},
+ {em:'🖐️',text:'Clap your hands 10 times. Fast!',t:15}
+];// ---------- focus timer ----------
+let tLeft=300,tRun=false,tId=null;
+function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function renderT(){$('#timerText').textContent=fmt(tLeft)}
+function stopT(){tRun=false;clearInterval(tId);$('#timerBtn').style.background='#fff'}
+$('#timerBtn').onclick=()=>{if(tRun){stopT();return}if(tLeft<=0)tLeft=300;tRun=true;$('#timerBtn').style.background='#ffd7e6';tId=setInterval(()=>{tLeft--;renderT();if(tLeft<=0){stopT();tLeft=300;renderT();correctSnd();openBreak()}},1000)};
+
+// ---------- modals ----------
+function makeModal(id,html){const old=document.getElementById(id);if(old)old.remove();const d=document.createElement('div');d.className='modal';d.id=id;d.innerHTML=`<div class="card">${html}</div>`;document.body.appendChild(d);return d}
+const mapModal=$('#mapModal');
+function openMap(){mapModal.classList.add('show')}
+function closeMap(){mapModal.classList.remove('show')}
+$('#mapBtn').onclick=openMap;$('#mapClose').onclick=closeMap;
+$$('.map-go').forEach(a=>a.addEventListener('click',closeMap));
+mapModal.addEventListener('click',e=>{if(e.target===mapModal)closeMap()});
+
+let breakModal=makeModal('breakModal',`<div class="dance" id="breakEmoji">🧘</div><h2>Brain Break!</h2><p id="breakText">Stretch!</p><div class="timer-big" id="breakTime">0:30</div><div class="row" style="justify-content:center"><button class="btn ghost" id="breakAnother">🎲 Another idea</button><button class="btn" id="breakDone">✅ Done!</button></div>`);
+let breakTimer=null,breakLeft=0;
+function newBreak(idx){const b=BREAKS[idx===undefined?Math.floor(Math.random()*BREAKS.length):idx];breakLeft=b.t;$('#breakEmoji').textContent=b.em;$('#breakText').textContent=b.text;$('#breakTime').textContent=fmt(breakLeft);clearInterval(breakTimer);breakTimer=setInterval(()=>{breakLeft--;$('#breakTime').textContent=fmt(breakLeft);if(breakLeft<=0){clearInterval(breakTimer);correctSnd()}},1000)}
+function openBreak(){breakModal.classList.add('show');newBreak()}
+function closeBreak(){breakModal.classList.remove('show');clearInterval(breakTimer)}
+$('#breakAnother').onclick=()=>newBreak();
+$('#breakDone').onclick=closeBreak;
+$('#breakBtn').onclick=()=>openBreak();
+
+// ---------- certificate ----------
+function showCert(score,total){const name=(prompt('✍️ Write your name for the certificate:')||'Super Star').trim();const m=makeModal('certModal',`<div class="cert" id="certificate"><h2>🏆 Certificate of English</h2><p>This certificate is for</p><div style="font-size:1.6rem;font-weight:800;color:var(--purple-d)">${name}</div><p>for finishing the A1 adventure with <b>${stars} ⭐</b>!<br>Topics: adjectives · present simple · present continuous · school &amp; house · countries · hobbies · daily activities</p><p class="muted">Luna's English Adventure · ${new Date().toLocaleDateString()}</p></div><div class="row" style="justify-content:center;margin-top:.8rem"><button class="btn" id="printCert">🖨 Print</button><button class="btn ghost" id="closeCert">Close</button></div>`);m.classList.add('show');$('#printCert').onclick=()=>window.print();$('#closeCert').onclick=()=>m.classList.remove('show')}
+
+// ---------- speaking ----------
+function renderSpeaking(){const c=$('#speakList');c.innerHTML='';SPEAK_PHRASES.forEach(p=>{const d=document.createElement('div');d.className='card';d.style.textAlign='left';d.innerHTML=`<div class="example" style="margin-bottom:.4rem">${p}</div><div class="row"><button class="btn small ghost listen">🔊 Listen</button><button class="btn small alt said">🎤 I said it!</button></div>`;$('.listen',d).onclick=()=>speak(p);$('.said',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();$('#speakScore').textContent=+$('#speakScore').textContent+1;markDone('speaking');d.style.borderColor='var(--green)'};c.appendChild(d)});$('#speakTotal').textContent=SPEAK_PHRASES.length;
+ const q=$('#speakQuestions');q.innerHTML='';SPEAK_QS.forEach(item=>{const d=document.createElement('div');d.className='speak-q';d.innerHTML=`<div class="q">❓ ${item.q}</div><div class="a">💬 ${item.a}</div><div class="row"><button class="btn small ghost speak" data-say="${item.a}">🔊 Listen</button><button class="btn small alt said-q">🎤 I answered!</button></div>`;$('.said-q',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('speaking');d.style.borderColor='var(--green)'};q.appendChild(d)})}
+
+// ---------- role plays ----------
+function renderRoleplays(){const c=$('#roleplayList');c.innerHTML='';ROLEPLAYS.forEach(r=>{const d=document.createElement('div');d.className='roleplay';d.innerHTML=`<h3>${r.em} ${r.title}</h3><div class="scene"><b>Scene:</b> ${r.scene}<br><b>Roles:</b> ${r.roles}<br><b>Goal:</b> ${r.goal}</div><b>Useful phrases:</b><ul>${r.phrases.map(p=>`<li>${p}</li>`).join('')}</ul><div class="row"><button class="btn small ghost speak" data-say="${r.phrases.join(' ')}">🔊 Listen to phrases</button><button class="btn small alt rp-done">✅ We did it!</button></div>`;$('.rp-done',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('roleplays');d.style.borderColor='var(--green)'};c.appendChild(d)})}
+
+// ---------- friendly navigation ----------
+function secTitle(s){return s.querySelector('h2').textContent.replace(/\s+/g,' ').trim()}
+function addPageNav(){const secs=$$('main section');secs.forEach((s,i)=>{const nav=document.createElement('div');nav.className='pagenav';const p=secs[i-1],n=secs[i+1];nav.innerHTML=(p?`<a href="#${p.id}">◀ ${secTitle(p)}</a>`:'<span></span>')+`<a href="#welcome" class="map-link">🗺 Map</a>`+(n?`<a href="#${n.id}">▶ ${secTitle(n)}</a>`:'<span></span>');s.appendChild(nav)})}
+const toTop=$('#toTop');
+window.addEventListener('scroll',()=>toTop.classList.toggle('show',window.scrollY>400));
+toTop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
+
+// ---------- init ----------
+function init(){renderStars();renderProgress();vocabGrid('dayVocab',DAY);vocabGrid('schoolVocab',SCHOOL);vocabGrid('houseVocab',HOUSE);countryGrid(COUNTRIES);adjGrid(ADJS);vocabGrid('hobbyVocab',HOBBIES);
+ quiz('dayQuiz',DAY_Q,{count:6,onDone:()=>markDone('day')});
+ quiz('simpleQuiz',SIMPLE_Q,{count:6,onDone:()=>markDone('simple')});
+ quiz('contQuiz',CONT_Q,{count:6,onDone:()=>markDone('continuous')});
+ quiz('adjQuiz',ADJ_Q,{count:6,onDone:()=>markDone('adjectives')});
+ quiz('schoolQuiz',SCHOOL_Q,{count:5,onDone:()=>markDone('school')});
+ quiz('houseQuiz',HOUSE_Q,{count:5,onDone:()=>markDone('house')});
+ quiz('countryQuiz',COUNTRY_Q,{count:6,onDone:()=>markDone('countries')});
+ quiz('hobbyQuiz',HOBBY_Q,{count:5,onDone:()=>markDone('hobbies')});
+ quiz('read1Quiz',READ1_Q,{count:4});
+ quiz('read2Quiz',READ2_Q,{count:4});
+ quiz('read3Quiz',READ3_Q,{count:4});
+ quiz('read4Quiz',READ4_Q,{count:4,onDone:()=>markDone('reading')});
+ quiz('oddQuiz',ODD_Q,{count:5,onDone:()=>markDone('games')});
+ quiz('gameQuiz',GAME_Q,{count:8,onDone:()=>markDone('games')});
+ quiz('reviewQuiz',REVIEW_Q,{count:8,onDone:(s,t)=>{markDone('review');const a=$('#certArea');if(s>=6){a.innerHTML=`<div class="box tip center"><h3>🎉 Wow! ${s}/${t}!</h3><p>You win the certificate!</p><button class="btn" id="getCert">🏆 Get my certificate</button></div>`;$('#getCert').onclick=()=>showCert(s,t)}else{a.innerHTML=`<div class="box warn center"><h3>💪 Good try! ${s}/${t}</h3><p>Review the games and try again — you can do it!</p></div>`}}});
+ builder('contBuilder',BUILDER_SENTS);
+ match('adjMatch',ADJ_PAIRS);
+ match('countryMatch',COUNTRY_PAIRS);
+ match('hobbyMatch',HOBBY_PAIRS);
+ sort('schoolSort',SCHOOL_SORT,['school','house']);
+ sort('houseSort',HOUSE_SORT,['school','house']);
+ match('gameMatch',GAME_PAIRS);
+ builder('gameBuilder',BUILDER_SENTS2);
+ spell('gameSpell',SPELL_ITEMS);
+ renderSpeaking();renderRoleplays();addPageNav();
+}
+$('#soundBtn').onclick=function(){soundOn=!soundOn;store.set('lunaSound',soundOn);this.textContent=soundOn?'🔊':'🔇'};
+$('#resetBtn').onclick=()=>{if(confirm('Reset all stars and progress?')){localStorage.removeItem('lunaStars');localStorage.removeItem('lunaDone');location.reload()}};
+document.addEventListener('DOMContentLoaded',init);
+</script>
+<script>
+// ================= MORE DATA =================
+const FOOD=[['🍎','apple','I like apples.'],['🍌','banana','A banana is yellow.'],['🍞','bread','We eat bread.'],['🥛','milk','I drink milk.'],['💧','water','Water is good.'],['🧃','juice','Orange juice is nice.'],['🧀','cheese','Cheese is yellow.'],['🍳','egg','An egg is white.'],['🍚','rice','I eat rice.'],['🍝','pasta','Pasta is long.'],['🍗','chicken','Chicken is meat.'],['🐟','fish','A fish can swim.'],['🥩','meat','Meat is food.'],['🥕','carrot','A carrot is orange.'],['🍊','orange','An orange is round.'],['🍰','cake','Cake is sweet.']];
+const ANIMALS=[['🐱','cat','The cat is small.'],['🐶','dog','The dog can run.'],['🐦','bird','A bird can fly.'],['🐟','fish','A fish can swim.'],['🐰','rabbit','A rabbit has long ears.'],['🐴','horse','A horse is big.'],['🐄','cow','A cow gives milk.'],['🐑','sheep','A sheep is white.'],['🐷','pig','A pig is pink.'],['🦆','duck','A duck can swim.'],['🐭','mouse','A mouse is small.'],['🐘','elephant','An elephant is big.'],['🦁','lion','A lion is strong.'],['🐵','monkey','A monkey is funny.'],['🐯','tiger','A tiger is fast.'],['🐍','snake','A snake is long.']];
+const FAMILY=[['👩','mother','My mother is kind.'],['👨','father','My father is tall.'],['👧','sister','I have a sister.'],['👦','brother','My brother is funny.'],['👶','baby','The baby is small.'],['👵','grandmother','My grandmother is old.'],['👴','grandfather','My grandfather is strong.'],['🧑‍🤝‍🧑','friend','I have a good friend.'],['👦','boy','The boy is ten.'],['👧','girl','The girl is happy.'],['👨','man','The man is tall.'],['👩','woman','The woman is kind.'],['👩‍🦰','aunt','My aunt is nice.'],['👨‍🦱','uncle','My uncle is funny.']];
+const CLOTHES=[['👕','T-shirt','I wear a T-shirt.'],['👗','dress','The dress is pink.'],['👚','skirt','The skirt is blue.'],['👖','trousers','Trousers are long.'],['👟','shoes','My shoes are new.'],['🧦','socks','Socks are small.'],['🎩','hat','The hat is red.'],['🧥','coat','The coat is warm.'],['🧶','jumper','The jumper is soft.'],['🎒','bag','My bag is heavy.'],['👓','glasses','Glasses are on his face.'],['🧣','scarf','The scarf is long.']];
+const WEATHER=[['☀️','sunny','It is sunny.'],['🌧️','rainy','It is rainy.'],['☁️','cloudy','It is cloudy.'],['🌬️','windy','It is windy.'],['❄️','snowy','It is snowy.'],['🔥','hot','It is hot.'],['🥶','cold','It is cold.'],['🌤️','warm','It is warm.'],['🌸','spring','Spring is warm.'],['🏖️','summer','Summer is hot.'],['🍂','autumn','Autumn is cool.'],['⛄','winter','Winter is cold.']];
+const TRANSPORT=[['🚗','car','I go by car.'],['🚌','bus','The bus is big.'],['🚆','train','The train is fast.'],['🚲','bike','I go by bike.'],['✈️','plane','The plane is fast.'],['🚢','ship','The ship is big.'],['🚕','taxi','The taxi is yellow.'],['🚋','tram','The tram is long.'],['🛴','scooter','The scooter is small.'],['🏍️','motorcycle','The motorcycle is fast.'],['🚶','walk','I walk to school.'],['🏃','run','I run fast.']];
+const PLACES=[['🏫','school','I go to school.'],['🏠','house','I live in a house.'],['🌳','park','The park is nice.'],['🏪','shop','The shop is big.'],['🏥','hospital','The hospital is big.'],['📚','library','The library is quiet.'],['☕','café','The café is small.'],['🍽️','restaurant','The restaurant is nice.'],['🎬','cinema','The cinema is big.'],['🏛️','museum','The museum is old.'],['🚉','station','The station is busy.'],['🛝','playground','The playground is fun.'],['🛒','supermarket','The supermarket is big.'],['🦁','zoo','The zoo has animals.']];
+const FEELINGS=[['😊','happy','I am happy.'],['😢','sad','She is sad.'],['😴','tired','He is tired.'],['😠','angry','The man is angry.'],['😨','scared','The girl is scared.'],['😋','hungry','I am hungry.'],['🥤','thirsty','I am thirsty.'],['🥶','cold','I am cold.'],['🥵','hot','I am hot.'],['😲','surprised','She is surprised.'],['🤩','excited','I am excited.'],['🤒','sick','He is sick.']];
+const NUM=[['🔢','one','1'],['🔢','two','2'],['🔢','three','3'],['🔢','four','4'],['🔢','five','5'],['🔢','six','6'],['🔢','seven','7'],['🔢','eight','8'],['🔢','nine','9'],['🔢','ten','10']];
+const DAYS=[['📅','Monday','day 1'],['📅','Tuesday','day 2'],['📅','Wednesday','day 3'],['📅','Thursday','day 4'],['📅','Friday','day 5'],['📅','Saturday','day 6'],['📅','Sunday','day 7']];
+const COLORS=[['red','🔴'],['blue','🔵'],['green','🟢'],['yellow','🟡'],['pink','🩷'],['purple','🟣'],['orange','🟠'],['black','⚫'],['white','⚪'],['brown','🟤']];
+const FOOD_Q=[{q:'I drink ___.',choices:['milk','bread','apple'],a:0},{q:'A ___ is yellow.',choices:['banana','bread','egg'],a:0},{q:'___ is sweet.',choices:['water','cake','cheese'],a:1},{q:'An ___ is white.',choices:['egg','cake','banana'],a:0},{q:'A ___ is long.',choices:['pasta','bread','egg'],a:0},{q:'___ is a drink.',choices:['rice','juice','chicken'],a:1},{q:'I eat ___ with rice.',choices:['chicken','cake','water'],a:0},{q:'An ___ is orange.',choices:['carrot','apple','bread'],a:0},{q:'___ is cold and white.',choices:['cheese','fish','milk'],a:2},{q:'A ___ is red.',choices:['banana','apple','orange'],a:1}];
+const ANIMAL_Q=[{q:'A ___ can fly.',choices:['bird','fish','cat'],a:0},{q:'A ___ can swim.',choices:['fish','cat','bird'],a:0},{q:'A ___ has long ears.',choices:['rabbit','dog','cow'],a:0},{q:'A ___ gives milk.',choices:['cow','sheep','pig'],a:0},{q:'An ___ is big.',choices:['elephant','mouse','duck'],a:0},{q:'A ___ is small.',choices:['elephant','horse','mouse'],a:2},{q:'A ___ is strong.',choices:['lion','monkey','duck'],a:0},{q:'A ___ is fast.',choices:['tiger','rabbit','sheep'],a:0},{q:'A ___ says “quack”.',choices:['duck','bird','cat'],a:0},{q:'A ___ is pink.',choices:['cow','pig','sheep'],a:1}];
+const FAMILY_Q=[{q:'My mother is a ___.',choices:['woman','girl','boy'],a:0},{q:'My father is a ___.',choices:['man','woman','boy'],a:0},{q:'My sister is a ___.',choices:['girl','boy','man'],a:0},{q:'My brother is a ___.',choices:['boy','girl','woman'],a:0},{q:'My grandmother is ___.',choices:['young','baby','old'],a:2},{q:'A ___ is very small.',choices:['baby','girl','man'],a:0},{q:'I have a good ___.',choices:['friend','mother','father'],a:0},{q:'My ___ is tall.',choices:['baby','father','sister'],a:1},{q:'My ___ is kind.',choices:['mother','brother','baby'],a:0},{q:'My uncle is a ___.',choices:['boy','girl','man'],a:2}];
+const CLOTHES_Q=[{q:'You wear ___ on your feet.',choices:['shoes','hat','coat'],a:0},{q:'You wear a ___ on your head.',choices:['shoes','dress','hat'],a:2},{q:'A ___ is warm.',choices:['coat','skirt','T-shirt'],a:0},{q:'You wear ___ in the rain.',choices:['coat','shoes','hat'],a:0},{q:'A ___ is long and warm.',choices:['scarf','socks','bag'],a:0},{q:'You wear ___ on your legs.',choices:['trousers','shoes','hat'],a:0},{q:'A ___ is pink.',choices:['dress','coat','shoes'],a:0},{q:'You wear ___ on your feet.',choices:['dress','coat','socks'],a:2},{q:'A ___ is soft.',choices:['scarf','glasses','jumper'],a:2},{q:'A ___ is on his face.',choices:['glasses','hat','bag'],a:0}];
+const WEATHER_Q=[{q:'It is ___. The sun is out.',choices:['sunny','rainy','cloudy'],a:0},{q:'It is ___. Take your umbrella.',choices:['rainy','windy','snowy'],a:0},{q:'It is ___. I am cold.',choices:['hot','warm','cold'],a:2},{q:'It is ___. I am hot.',choices:['hot','cold','warm'],a:0},{q:'___ is cold.',choices:['Summer','Spring','Winter'],a:2},{q:'___ is hot.',choices:['Summer','Winter','Autumn'],a:0},{q:'___ is warm.',choices:['Spring','Winter','Summer'],a:0},{q:'It is ___. I see clouds.',choices:['cloudy','sunny','rainy'],a:0},{q:'It is ___. The wind blows.',choices:['windy','sunny','snowy'],a:0},{q:'It is ___. I see snow.',choices:['snowy','cloudy','hot'],a:0}];
+const TRANSPORT_Q=[{q:'I go to school by ___.',choices:['bus','car','plane'],a:0},{q:'A ___ is big and yellow.',choices:['bus','train','bike'],a:0},{q:'A ___ can fly.',choices:['plane','ship','car'],a:0},{q:'A ___ can swim in the sea.',choices:['ship','bus','bike'],a:0},{q:'A ___ is small and slow.',choices:['train','plane','bike'],a:2},{q:'A ___ is fast.',choices:['train','bike','scooter'],a:0},{q:'I ___ to school.',choices:['walk','bus','train'],a:0},{q:'A ___ is yellow.',choices:['bike','bus','taxi'],a:2},{q:'A ___ has two wheels.',choices:['car','bus','bike'],a:2},{q:'A ___ is long.',choices:['train','taxi','bike'],a:0}];
+const PLACES_Q=[{q:'You go to ___ to learn.',choices:['school','zoo','café'],a:0},{q:'You go to the ___ to see animals.',choices:['zoo','park','library'],a:0},{q:'You go to the ___ to read books.',choices:['library','school','café'],a:0},{q:'You go to the ___ to see a doctor.',choices:['hospital','school','park'],a:0},{q:'You go to the ___ to eat.',choices:['museum','restaurant','cinema'],a:1},{q:'You go to the ___ to watch films.',choices:['cinema','museum','library'],a:0},{q:'You go to the ___ to buy food.',choices:['hospital','supermarket','school'],a:1},{q:'You go to the ___ to play.',choices:['playground','museum','station'],a:0},{q:'You go to the ___ to see old things.',choices:['park','café','museum'],a:2},{q:'You go to the ___ to drink coffee.',choices:['café','restaurant','school'],a:0}];
+const FEELINGS_Q=[{q:'I am ___. I want to eat.',choices:['hungry','tired','happy'],a:0},{q:'I am ___. I want to drink.',choices:['thirsty','hungry','sad'],a:0},{q:'I am ___. I want to sleep.',choices:['tired','happy','angry'],a:0},{q:'She is ___. She is crying.',choices:['happy','sad','excited'],a:1},{q:'He is ___. He can’t go out.',choices:['sick','tired','hungry'],a:0},{q:'I am ___. Today is my birthday!',choices:['sad','angry','excited'],a:2},{q:'I am ___. I don’t like the dark.',choices:['scared','happy','sick'],a:0},{q:'She is ___. She is smiling.',choices:['angry','happy','sad'],a:1},{q:'I am ___. Open the window.',choices:['cold','hungry','hot'],a:2},{q:'I am ___. Close the window.',choices:['cold','hot','tired'],a:0}];
+const NUM_Q=[{q:'one, two, ___',choices:['three','four','five'],a:0},{q:'three, four, ___',choices:['five','six','seven'],a:0},{q:'five, six, ___',choices:['seven','eight','nine'],a:0},{q:'seven, eight, ___',choices:['nine','ten','six'],a:0},{q:'nine, ___',choices:['ten','eight','seven'],a:0},{q:'Today is Monday. Tomorrow is ___.',choices:['Tuesday','Sunday','Friday'],a:0},{q:'After Wednesday is ___.',choices:['Tuesday','Thursday','Saturday'],a:1},{q:'___ is the first day.',choices:['Tuesday','Monday','Sunday'],a:1},{q:'Sunday is the ___ day.',choices:['first','seventh','last'],a:2},{q:'I am ___ years old.',choices:['nine','ten','eight'],a:1}];
+const COLOR_Q=[{q:'The sun is ___.',choices:['yellow','red','blue'],a:0},{q:'The sky is ___.',choices:['blue','green','yellow'],a:0},{q:'Grass is ___.',choices:['green','blue','red'],a:0},{q:'Snow is ___.',choices:['white','black','brown'],a:0},{q:'A banana is ___.',choices:['yellow','green','purple'],a:0},{q:'An orange is ___.',choices:['pink','blue','orange'],a:2},{q:'Chocolate is ___.',choices:['brown','white','black'],a:0},{q:'A pink T-shirt is ___.',choices:['red','blue','pink'],a:2}];
+const READ5_Q=[{q:'Where is Mia?',choices:['at school','at home','at the zoo'],a:0},{q:'What does she have to drink?',choices:['juice','water','milk'],a:2},{q:'The apple is ___.',choices:['red','green','blue'],a:0},{q:'Does she like milk?',choices:['yes','no'],a:1},{q:'What does Leo have?',choices:['pasta','a sandwich','an apple'],a:0}];
+const READ6_Q=[{q:'What pet does Mia have?',choices:['a cat','a dog','a bird'],a:0},{q:'The cat is ___.',choices:['big and brown','small and black','long'],a:1},{q:'The cat likes to ___.',choices:['sleep and play','run and swim','eat and fly'],a:0},{q:'The dog is ___.',choices:['big and brown','small and black','white'],a:0},{q:'Can the dog run fast?',choices:['no','yes'],a:1}];
+const REVIEW2_Q=[{q:'I like ___ (eat) apples.',choices:['eat','eating','eats'],a:1},{q:'The ___ is cold.',choices:['fridge','lamp','picture'],a:0},{q:'I go to school by ___.',choices:['car','plane','bus'],a:2},{q:'It is ___. I see snow.',choices:['snowy','windy','cloudy'],a:0},{q:'My sister is a ___.',choices:['girl','boy','man'],a:0},{q:'A ___ can fly.',choices:['bird','fish','cat'],a:0},{q:'I am ___. I want to drink.',choices:['thirsty','hungry','tired'],a:0},{q:'The park is a ___.',choices:['animal','food','place'],a:2}];
+const QA_PAIRS=[['What’s your name?','My name is ...'],['How old are you?','I am ten.'],['What are you doing now?','I am reading.'],['What’s your hobby?','I like drawing.'],['Where do you live?','I live in a house.'],['How are you?','I am happy.']];
+const ROUTINE=['I wake up','I brush my teeth','I have breakfast','I go to school','I do my homework','I go to bed'];
+const TRUE_Q=[{q:'The sun is hot.',a:true},{q:'Ice cream is cold.',a:true},{q:'A mouse is bigger than an elephant.',a:false},{q:'We go to school in the morning.',a:true},{q:'The sofa is in the bathroom.',a:false},{q:'Monday is a day of the week.',a:true}];
+const BANK_Q=[{q:'I ___ up at seven.',bank:['get','go','eat'],a:0},{q:'She ___ to school.',bank:['go','goes','going'],a:1},{q:'They are ___ TV.',bank:['watch','watches','watching'],a:2},{q:'I like ___ (swim).',bank:['swim','swims','swimming'],a:2},{q:'The elephant is ___.',bank:['small','big','short'],a:1},{q:'I live in Spain. I am ___.',bank:['Spain','Spanish','Spaniard'],a:1}];
+const SPEAK_QS2=[{q:'What food do you like?',a:'I like pasta and apples.'},{q:'What’s your favourite animal?',a:'My favourite animal is the cat.'},{q:'Have you got a pet?',a:'Yes, I have got a cat.'},{q:'Who is in your family?',a:'My mother, my father and my sister.'},{q:'What are you wearing today?',a:'I am wearing a T-shirt and trousers.'},{q:'What’s the weather like today?',a:'It is sunny.'},{q:'How do you go to school?',a:'I go by bus.'},{q:'What is your favourite place?',a:'My favourite place is the park.'},{q:'How are you today?',a:'I am happy.'},{q:'What is your favourite season?',a:'My favourite season is summer.'},{q:'Can you swim?',a:'Yes, I can.'},{q:'What is your favourite food?',a:'My favourite food is pizza.'},{q:'What can you see in your town?',a:'I can see a park and a school.'},{q:'What do you do in the evening?',a:'I watch TV and read a book.'},{q:'What time do you go to bed?',a:'I go to bed at nine.'},{q:'What day is it today?',a:'It is Monday.'},{q:'What is your friend’s name?',a:'My friend’s name is Mia.'},{q:'What do you do at the weekend?',a:'I play with my friends.'},{q:'What is your favourite colour?',a:'My favourite colour is blue.'},{q:'What is your favourite hobby?',a:'I like drawing.'}];
+const ROLEPLAYS2=[
+ {em:'🍎',title:'At the supermarket',scene:'You are at the supermarket. Buy some food.',roles:'You and a shop assistant.',phrases:['Hello! An apple, please.','How much is it?','Here you are.','Thank you!'],goal:'Buy food and use please / thank you.'},
+ {em:'🌳',title:'At the park',scene:'You meet a friend at the park. Play together.',roles:'You and a friend.',phrases:['Do you want to play?','Yes! Let’s run!','It is my turn.','This is fun!'],goal:'Invite a friend to play.'},
+ {em:'👗',title:'Getting dressed',scene:'It is cold. You need warm clothes.',roles:'You and your mum.',phrases:['It is cold.','I want my coat.','Here you are.','Thank you, Mum!'],goal:'Ask for clothes you need.'},
+ {em:'🩺',title:'At the doctor',scene:'You feel sick. Go to the doctor.',roles:'You and a doctor.',phrases:['Hello, doctor.','I feel sick.','Does it hurt?','Thank you, doctor.'],goal:'Say how you feel.'}
+];
+const BREAKS2=[{em:'🐘',text:'Swing your arms like an elephant trunk.',t:20},{em:'🦆',text:'Waddle like a duck 5 steps.',t:20},{em:'🌳',text:'Grow tall like a tree, then shake your leaves.',t:20},{em:'😴',text:'Pretend to sleep for 10 seconds. Shhh!',t:15},{em:'🤖',text:'Move like a slow robot.',t:20},{em:'🎈',text:'Bounce like a balloon.',t:20},{em:'🦘',text:'Hop like a kangaroo 5 times.',t:20},{em:'🧊',text:'Freeze like ice! Don’t move.',t:15}];
+const ALL_BREAKS=BREAKS.concat(BREAKS2);
+// ================= MORE ENGINES =================
+const FOOD_PAIRS=[['apple','🍎'],['bread','🍞'],['milk','🥛'],['egg','🍳'],['rice','🍚'],['fish','🐟'],['banana','🍌'],['cake','🍰']];
+function colorGrid(items){const c=$('#colorGrid');c.innerHTML='';items.forEach(([w,em])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji">${em}</span><div class="word">${w}</div><button class="btn small ghost speak" data-say="${w}">🔊</button>`;c.appendChild(d)})}
+function trueFalse(containerId,pool,opts){opts=opts||{};const count=opts.count||Math.min(6,pool.length),onDone=opts.onDone;const c=document.getElementById(containerId);let data=[],i=0,score=0,answered=false;
+ function newRound(){data=shuffle([...pool]).slice(0,Math.min(count,pool.length));i=0;score=0;render()}
+ function render(){answered=false;const q=data[i];c.innerHTML=`<div class="q-meta">Question ${i+1} / ${data.length} · ⭐ ${score}</div><div class="q-text">${q.q}</div><div class="row"><button class="choice" data-v="true">✔ True</button><button class="choice" data-v="false">✖ False</button></div><div class="feedback"></div><div class="row" style="margin-top:.5rem"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
+  $$('.choice',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const v=b.dataset.v==='true';const ok=v===q.a;$$('.choice',c).forEach(x=>{const xv=x.dataset.v==='true';if(xv===q.a)x.classList.add('correct');else if(xv===v)x.classList.add('wrong')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{f.className='feedback no';f.textContent='🙈 The answer is: '+(q.a?'True':'False');wrongSnd()}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
+ function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Finish!</b> You got <b>${score}/${data.length}</b> and earned <b>${score} ⭐</b>.</div><button class="btn small ghost again">🔁 More questions</button>`;const a=$('.again',c);if(a)a.onclick=newRound;if(onDone)onDone(score,data.length)}
+ newRound()}
+function bank(containerId,pool,opts){opts=opts||{};const count=opts.count||Math.min(6,pool.length),onDone=opts.onDone;const c=document.getElementById(containerId);let data=[],i=0,score=0,answered=false;
+ function newRound(){data=shuffle([...pool]).slice(0,Math.min(count,pool.length));i=0;score=0;render()}
+ function render(){answered=false;const q=data[i];c.innerHTML=`<div class="q-meta">Question ${i+1} / ${data.length} · ⭐ ${score}</div><div class="q-text">${q.q}</div><div class="bank">${q.bank.map((w,k)=>`<span class="chip" data-k="${k}">${w}</span>`).join('')}</div><div class="feedback"></div><div class="row" style="margin-top:.5rem"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
+  $$('.chip',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const k=+b.dataset.k;const ok=k===q.a;$$('.chip',c).forEach((x,j)=>{if(j===q.a)x.classList.add('sel');else if(j===k)x.classList.add('shake')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{wrongSnd();f.className='feedback no';f.textContent='🙈 The answer is: '+q.bank[q.a]}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
+ function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Finish!</b> You got <b>${score}/${data.length}</b> and earned <b>${score} ⭐</b>.</div><button class="btn small ghost again">🔁 More questions</button>`;const a=$('.again',c);if(a)a.onclick=newRound;if(onDone)onDone(score,data.length)}
+ newRound()}
+function sequence(containerId,steps,onDone){const c=document.getElementById(containerId);let order=shuffle([...steps]),pos=0;
+ c.innerHTML=`<div class="q-meta">Click the steps in the right order · <span id="seqProg">0 / ${steps.length}</span></div><div class="bank" id="seqBank"></div><div class="slot" id="seqSlot" style="min-height:60px"></div><div class="feedback"></div>`;
+ const bankEl=$('#seqBank',c),slotEl=$('#seqSlot',c);
+ function draw(){bankEl.innerHTML='';order.forEach(s=>{const ch=document.createElement('span');ch.className='chip';ch.textContent=s;ch.onclick=()=>{if(s===steps[pos]){pos++;addStar();slotEl.innerHTML+=`<span class="chip">${s}</span>`;ch.remove();$('#seqProg',c).textContent=pos+' / '+steps.length;const f=$('.feedback',c);f.className='feedback ok';f.textContent='✅ Good!';if(pos===steps.length){f.textContent='🎉 All in order!';if(onDone)onDone()}}else{wrongSnd();const f=$('.feedback',c);f.className='feedback no';f.textContent='🙈 Not yet — try again!';ch.classList.add('shake');setTimeout(()=>ch.classList.remove('shake'),350)}};bankEl.appendChild(ch)})}
+ draw()}
+// ================= MORE RENDERERS =================
+function renderSpeak2(){const q=$('#speakQuestions2');q.innerHTML='';SPEAK_QS2.forEach(item=>{const d=document.createElement('div');d.className='speak-q';d.innerHTML=`<div class="q">❓ ${item.q}</div><div class="a">💬 ${item.a}</div><div class="row"><button class="btn small ghost speak" data-say="${item.a}">🔊 Listen</button><button class="btn small alt said-q2">🎤 I answered!</button></div>`;$('.said-q2',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('speaking');d.style.borderColor='var(--green)'};q.appendChild(d)})}
+function renderRoleplays2(){const c=$('#roleplayList2');c.innerHTML='';ROLEPLAYS2.forEach(r=>{const d=document.createElement('div');d.className='roleplay';d.innerHTML=`<h3>${r.em} ${r.title}</h3><div class="scene"><b>Scene:</b> ${r.scene}<br><b>Roles:</b> ${r.roles}<br><b>Goal:</b> ${r.goal}</div><b>Useful phrases:</b><ul>${r.phrases.map(p=>`<li>${p}</li>`).join('')}</ul><div class="row"><button class="btn small ghost speak" data-say="${r.phrases.join(' ')}">🔊 Listen to phrases</button><button class="btn small alt rp-done2">✅ We did it!</button></div>`;$('.rp-done2',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('roleplays');d.style.borderColor='var(--green)'};c.appendChild(d)})}
+function newBreak(idx){const b=ALL_BREAKS[idx===undefined?Math.floor(Math.random()*ALL_BREAKS.length):idx];breakLeft=b.t;$('#breakEmoji').textContent=b.em;$('#breakText').textContent=b.text;$('#breakTime').textContent=fmt(breakLeft);clearInterval(breakTimer);breakTimer=setInterval(()=>{breakLeft--;$('#breakTime').textContent=fmt(breakLeft);if(breakLeft<=0){clearInterval(breakTimer);correctSnd()}},1000)}
+function initMore(){
+ vocabGrid('foodVocab',FOOD);vocabGrid('animalVocab',ANIMALS);vocabGrid('familyVocab',FAMILY);vocabGrid('clothesVocab',CLOTHES);vocabGrid('weatherVocab',WEATHER);vocabGrid('transportVocab',TRANSPORT);vocabGrid('placesVocab',PLACES);vocabGrid('feelingsVocab',FEELINGS);vocabGrid('numVocab',NUM);vocabGrid('dayWeekVocab',DAYS);colorGrid(COLORS);
+ quiz('foodQuiz',FOOD_Q,{count:6,onDone:()=>markDone('food')});
+ quiz('animalQuiz',ANIMAL_Q,{count:6,onDone:()=>markDone('animals')});
+ quiz('familyQuiz',FAMILY_Q,{count:6,onDone:()=>markDone('family')});
+ quiz('clothesQuiz',CLOTHES_Q,{count:6,onDone:()=>markDone('clothes')});
+ quiz('weatherQuiz',WEATHER_Q,{count:6,onDone:()=>markDone('weather')});
+ quiz('transportQuiz',TRANSPORT_Q,{count:6,onDone:()=>markDone('transport')});
+ quiz('placesQuiz',PLACES_Q,{count:6,onDone:()=>markDone('places')});
+ quiz('feelingsQuiz',FEELINGS_Q,{count:6,onDone:()=>markDone('feelings')});
+ quiz('numQuiz',NUM_Q,{count:6,onDone:()=>markDone('numbers')});
+ quiz('colorQuiz',COLOR_Q,{count:5,onDone:()=>markDone('adjectives')});
+ quiz('read5Quiz',READ5_Q,{count:4});
+ quiz('read6Quiz',READ6_Q,{count:4,onDone:()=>markDone('reading')});
+ match('gameQaMatch',QA_PAIRS);
+ sequence('gameOrder',ROUTINE,()=>markDone('games'));
+ trueFalse('gameTrue',TRUE_Q,{count:6,onDone:()=>markDone('games')});
+ bank('gameBank',BANK_Q,{count:6,onDone:()=>markDone('games')});
+ match('gameMatch2',FOOD_PAIRS);
+ quiz('reviewQuiz',REVIEW_Q.concat(REVIEW2_Q),{count:8,onDone:(s,t)=>{markDone('review');const a=$('#certArea');if(s>=6){a.innerHTML=`<div class="box tip center"><h3>🎉 Wow! ${s}/${t}!</h3><p>You win the certificate!</p><button class="btn" id="getCert">🏆 Get my certificate</button></div>`;$('#getCert').onclick=()=>showCert(s,t)}else{a.innerHTML=`<div class="box warn center"><h3>💪 Good try! ${s}/${t}</h3><p>Review the games and try again — you can do it!</p></div>`}}});
+ renderSpeak2();renderRoleplays2();
+}
+document.addEventListener('DOMContentLoaded',initMore);
+
+
+
+
+
+
+</script>
+</body>
+</html>
