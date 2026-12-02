@@ -14,6 +14,7 @@
   <div class="brand"><span class="cat">🐱</span> Luna's English Adventure <span class="tag">A1 Mega Lesson</span></div>
   <div class="hud">
     <div class="pill" title="Stars you earned">⭐ <b id="starCount">0</b></div>
+    <div class="pill" title="Daily streak — learn a little every day!">🔥 <b id="streakCount">0</b></div>
     <button class="pill" id="soundBtn" title="Sound on/off">🔊</button>
     <button class="pill" id="timerBtn" title="Focus timer">⏱ <span id="timerText">5:00</span></button>
     <button class="pill" id="breakBtn" title="Brain break">🧘 Break</button>
@@ -162,6 +163,7 @@
     <button class="btn btn-light" onclick="openDrawer()">📚 Course outline</button>
     <button class="btn btn-light" onclick="openMap()">🗺 Lesson map</button>
   </div>
+  <div id="dailyQuest" class="daily" style="position:relative"></div>
   <p style="margin:.6rem 0 0;font-size:.9rem;opacity:.95">💡 Made for your brain: short steps, lots of choices, stars ⭐, brain breaks 🧘 and a course map 🗺.</p>
   <details style="background:rgba(255,255,255,.92);margin-top:.9rem;position:relative">
     <summary>📋 The prompt that made this lesson</summary>
@@ -863,7 +865,7 @@
 </section>
 <section id="games" data-progress>
   <h2>🎮 Game Zone</h2>
-  <p>Eleven fun games. Play in any order — earn lots of stars! ⭐</p>
+  <p>Thirteen fun games. Play in any order — earn lots of stars! ⭐</p>
   <h3>1 · Word match 🔗 (8 pairs)</h3>
   <div id="gameMatch"></div>
   <h3>2 · Sentence builder 🧩 (5 sentences)</h3>
@@ -888,6 +890,8 @@
   <div id="game11"></div>
   <h3>12 · Memory match 🃏 (12 pairs)</h3>
   <div id="game12"></div>
+  <h3>13 · Listen & spell 🔊 (8 words)</h3>
+  <div id="game13"></div>
   <div class="box ideas"><b>💡 More ideas</b><ul>
     <li>🏃 <b>Run and write:</b> run to the board, write a word, run back.</li>
     <li>🎴 <b>Make cards:</b> make your own word cards and play memory.</li>

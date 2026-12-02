@@ -41,7 +41,34 @@ function confetti(n=30){const colors=['#ff8fb1','#a78bfa','#ffd166','#4fd1a0','#
 // ---------- progress ----------
 let done=new Set(store.get('lunaDone',[]));
 function renderProgress(){const secs=$$('[data-progress]');const pct=secs.length?done.size/secs.length*100:0;$('#progressBar').style.width=pct+'%'}
-function markDone(id){if(done.has(id))return;done.add(id);store.set('lunaDone',[...done]);renderProgress();const sec=document.getElementById(id);if(sec){const b=document.createElement('div');b.className='box tip';b.style.marginTop='.6rem';b.innerHTML='✅ <b>Section complete!</b> Great job!';sec.appendChild(b);confetti(20)}if(typeof renderModLabels==='function')renderModLabels();if(typeof renderModuleGrid==='function')renderModuleGrid()}
+function markDone(id){if(done.has(id))return;done.add(id);store.set('lunaDone',[...done]);renderProgress();const sec=document.getElementById(id);if(sec){const b=document.createElement('div');b.className='box tip';b.style.marginTop='.6rem';b.innerHTML='✅ <b>Section complete!</b> Great job!';sec.appendChild(b);confetti(20)}if(typeof renderModLabels==='function')renderModLabels();if(typeof renderModuleGrid==='function')renderModuleGrid();updateDaily(id);checkStreak()}
+// ---------- daily streak ----------
+const STREAK_KEY='lunaStreak';
+function todayStr(){return new Date().toDateString()}
+function yesterdayStr(){const d=new Date();d.setDate(d.getDate()-1);return d.toDateString()}
+function renderStreak(){const el=$('#streakCount');if(!el)return;const s=store.get(STREAK_KEY,{count:0,lastDate:''});el.textContent=s.count||0}
+function checkStreak(){const s=store.get(STREAK_KEY,{count:0,lastDate:''});const t=todayStr();if(s.lastDate===t)return;if(s.lastDate===yesterdayStr())s.count+=1;else s.count=1;s.lastDate=t;store.set(STREAK_KEY,s);renderStreak()}
+// ---------- daily quest (Today's Adventure) ----------
+const DAILY_KEY='lunaDaily';
+function buildDaily(){const t=todayStr();const todo=TOPICS.filter(x=>!done.has(x.id)).map(x=>x.id);const review=shuffle([...done]);const picks=[];
+ // fill first with not-done topics (in registry order)
+ for(const id of todo){if(picks.length<5)picks.push(id)}
+ // then with review topics (already-done) to reach 5
+ for(const id of review){if(picks.length<5&&!picks.includes(id))picks.push(id)}
+ // if still short (new learner with nothing done), repeat not-done topics
+ for(const id of todo){if(picks.length<5&&!picks.includes(id))picks.push(id)}
+ // last-resort: any topic
+ while(picks.length<5){const id=TOPICS[picks.length%TOPICS.length].id;if(!picks.includes(id))picks.push(id);else picks.push(TOPICS[(picks.length+1)%TOPICS.length].id)}
+ return {date:t,tasks:picks.slice(0,5),status:[0,0,0,0,0]}}
+function ensureDaily(){let d=store.get(DAILY_KEY,null);if(!d||d.date!==todayStr())d=buildDaily();store.set(DAILY_KEY,d);return d}
+function renderDailyQuest(){const c=$('#dailyQuest');if(!c)return;const d=ensureDaily();const doneN=d.status.filter(Boolean).length;let html=`<div class="daily-head">📅 <b>Today's Adventure</b> · ${doneN}/${d.tasks.length} done</div><div class="daily-list">`;d.tasks.forEach((id,i)=>{const t=TOPICS.find(x=>x.id===id);const ok=d.status[i];html+=`<a class="daily-task${ok?' done':''}" href="${t?'#'+id:'#'}">${ok?'✅':'▢'} ${t?t.icon:''} ${t?t.title:''}</a>`});html+='</div>';if(doneN===d.tasks.length)html+=`<div class="daily-done">🎉 Day complete! Come back tomorrow! 🔥</div>`;c.innerHTML=html}
+function updateDaily(id){const d=store.get(DAILY_KEY,null);if(!d||d.date!==todayStr())return;const i=d.tasks.indexOf(id);if(i<0)return;d.status[i]=1;store.set(DAILY_KEY,d);renderDailyQuest();if(d.status.every(Boolean)){const c=$('#dailyQuest');if(c){const m=document.createElement('div');m.className='daily-celebrate';m.textContent='🎉 Today\'s Adventure complete!';c.appendChild(m);confetti(30)}}}
+// ---------- listen & spell (dictation) ----------
+function listenSpell(containerId,words,onDone){const c=document.getElementById(containerId);let i=0,score=0;
+ function render(){const w=words[i];c.innerHTML=`<div class="q-meta">Word ${i+1} / ${words.length} · ⭐ ${score} — listen and type</div><div class="center"><button class="btn" id="dsPlay">🔊 Play it</button></div><div class="row" style="justify-content:center;margin-top:.5rem"><input id="dsIn" class="choice" style="max-width:260px;text-align:center" placeholder="type what you hear" autocomplete="off"><button class="btn small check">✔</button></div><div class="feedback center"></div>`;const inp=$('#dsIn',c),f=$('.feedback',c);$('#dsPlay',c).onclick=()=>speak(w);const go=()=>{const v=inp.value.trim().toLowerCase();if(v===w.toLowerCase()){score++;addStar();f.className='feedback ok center';f.textContent='🎉 Correct!';inp.style.borderColor='var(--green)';setTimeout(next,900)}else{wrongSnd();f.className='feedback no center';f.textContent='🙈 Listen again and try!';inp.style.borderColor='var(--red)';inp.value='';speak(w)}};$('.check',c).onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};}
+ function next(){i++;if(i<words.length)render();else{c.innerHTML=`<div class="box tip"><b>🏁 Dictation finish!</b> ${score}/${words.length} ⭐</div>`;if(onDone)onDone()}}
+ render()}
+
 
 // ---------- vocab renderers ----------
 function vocabGrid(id,items){const c=document.getElementById(id);c.innerHTML='';items.forEach(([em,w,ex])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji">${em}</span><div class="word">${w}</div><div class="ex">${ex}</div><button class="btn small ghost speak" data-say="${w}">🔊</button>`;c.appendChild(d)})}
@@ -159,7 +186,7 @@ window.addEventListener('scroll',()=>toTop.classList.toggle('show',window.scroll
 toTop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 
 // ---------- init ----------
-function init(){renderStars();renderProgress();vocabGrid('dayVocab',DAY);vocabGrid('schoolVocab',SCHOOL);vocabGrid('houseVocab',HOUSE);countryGrid(COUNTRIES);adjGrid(ADJS);vocabGrid('hobbyVocab',HOBBIES);
+function init(){renderStars();renderProgress();renderStreak();renderDailyQuest();vocabGrid('dayVocab',DAY);vocabGrid('schoolVocab',SCHOOL);vocabGrid('houseVocab',HOUSE);countryGrid(COUNTRIES);adjGrid(ADJS);vocabGrid('hobbyVocab',HOBBIES);
  quiz('dayQuiz',DAY_Q,{count:6,onDone:()=>markDone('day')});
  quiz('simpleQuiz',SIMPLE_Q,{count:6,onDone:()=>markDone('simple')});
  quiz('contQuiz',CONT_Q,{count:6,onDone:()=>markDone('continuous')});
@@ -292,6 +319,7 @@ function initMore(){
  bank('gameBank',BANK_Q,{count:6,onDone:()=>markDone('games')});
  match('gameMatch2',FOOD_PAIRS);
  memory('game12',MEMORY_PAIRS,()=>markDone('games'));
+  listenSpell('game13',DICTATE,()=>markDone('games'));
  quiz('reviewQuiz',REVIEW_Q.concat(REVIEW2_Q),{count:8,onDone:(s,t)=>{markDone('review');const a=$('#certArea');if(s>=6){a.innerHTML=`<div class="box tip center"><h3>🎉 Wow! ${s}/${t}!</h3><p>You win the certificate!</p><button class="btn" id="getCert">🏆 Get my certificate</button></div>`;$('#getCert').onclick=()=>showCert(s,t)}else{a.innerHTML=`<div class="box warn center"><h3>💪 Good try! ${s}/${t}</h3><p>Review the games and try again — you can do it!</p></div>`}}});
  renderSpeak2();renderRoleplays2();renderSpeak3();renderRoleplays3();renderSpeak4();renderRoleplays4();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();renderModuleGrid();renderModLabels();renderStats();applyModuleAccents();renderMistakeCards();renderWriting();
 }

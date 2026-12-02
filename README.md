@@ -67,12 +67,14 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 - 7 reading texts with comprehension quizzes
 - 80 speaking questions with model answers
 - 18 role plays with scenes, roles and useful phrases
-- 12 games: quizzes, matching, sorting, sentence builder, spelling bee, odd-one-out,
+- 13 games: quizzes, matching, sorting, sentence builder, spelling bee, odd-one-out,
   question→answer match, put-in-order, true/false, word-bank fill, word scramble,
-  memory match
+  memory match, listen & spell (dictation)
 - 24 brain-break activities with a random picker
 - ✍️ Writing corner with guided prompts (starters + text boxes)
 - 🧠 Mistake review: wrong answers are remembered, and she can practise them again
+- 📅 Today's Adventure: a 5-task daily quest (3 new topics + 2 review) with a finish line
+- 🔥 Daily streak: learn a little every day and keep the streak going
 - Focus timer, star rewards, progress bar, saved progress (localStorage)
 
 ### Tools for parents & teachers

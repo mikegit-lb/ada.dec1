@@ -42,6 +42,7 @@ const KIND = {
   sort: ['SCHOOL_SORT','HOUSE_SORT'],
   sents: ['BUILDER_SENTS','BUILDER_SENTS2'],
   spell: ['SPELL_ITEMS','SCRAMBLE_WORDS'],
+  words: ['DICTATE'],
   breaks: ['BREAKS','BREAKS2','BREAKS3'],
   speak: ['SPEAK_QS','SPEAK_QS2','SPEAK_QS3','SPEAK_QS4'],
   roleplay: ['ROLEPLAYS','ROLEPLAYS2','ROLEPLAYS3','ROLEPLAYS4'],
@@ -142,6 +143,9 @@ function checkArray(name, kind) {
         break;
       case 'routine':
         if (typeof item !== 'string') { bad(`${here} should be a string`); issues++; }
+        break;
+      case 'words':
+        if (typeof item !== 'string') { bad(`${here} should be a word string`); issues++; }
         break;
     }
   });

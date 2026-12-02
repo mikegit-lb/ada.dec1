@@ -191,6 +191,17 @@ section[class*="mod-a"]{border-top:6px solid var(--accent);border-left:2px solid
 .mem-card.done{border-color:var(--green);background:#dcfcec;opacity:.85;pointer-events:none}
 .mem-card:hover:not(.done){border-color:var(--pink)}
 
+/* ============ daily quest (Today's Adventure) ============ */
+#dailyQuest{margin:.9rem 0 0;text-align:left}
+.daily-head{font-size:.95rem;color:rgba(255,255,255,.96);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4);border-radius:12px;padding:.5rem .8rem;font-weight:700}
+.daily-list{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;margin-top:.5rem}
+.daily-task{display:block;background:rgba(255,255,255,.24);border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:.45rem .6rem;color:#fff;text-decoration:none;font-weight:700;font-size:.9rem}
+.daily-task:hover{background:rgba(255,255,255,.38)}
+.daily-task.done{opacity:.55;text-decoration:line-through}
+.daily-done{margin-top:.5rem;background:rgba(255,255,255,.26);border-radius:10px;padding:.6rem;font-weight:800;text-align:center}
+.daily-celebrate{margin-top:.5rem;font-weight:800;text-align:center;animation:pop .5s}
+@media (max-width:640px){.daily-list{grid-template-columns:1fr}}
+
 /* ============ writing corner ============ */
 #writingPrompts{display:grid;gap:.7rem}
 #writingPrompts .starters{color:var(--muted);font-style:italic}
