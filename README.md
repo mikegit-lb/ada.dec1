@@ -52,14 +52,14 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 | Module | Topics |
 |---|---|
 | **1 · Me & Everyday English** | Daily activities · Present Simple · Present Continuous · Adjectives & Colours |
-| **2 · Home, School & Activities** | School objects · House objects · School subjects · Sports · Music & Art |
-| **3 · My World** | Countries · Hobbies · Food · Animals · Family · Clothes · Weather · Transport · Places · Feelings · Travel · Nature · Shopping · Body · Festivals · Technology · Shapes · Jobs · Toys |
-| **4 · Time, Letters & Classroom** | Numbers, days & time · The alphabet · Classroom language |
-| **5 · Grammar Lab** | Plural nouns · A / An / The · There is / are · Have got · Can / Can't · Possessive · Prepositions · Wh- questions · Like + -ing · Imperatives · This / These / That / Those |
+| **2 · Home, School & Activities** | School objects · House objects · Rooms · School subjects · Sports · Music & Art |
+| **3 · My World** | Countries · Hobbies · Food · Animals · Family · Clothes · Weather · Transport · Places · Feelings · Travel · Nature · Shopping · Body · Festivals · Technology · Shapes · Jobs · Toys · Action verbs |
+| **4 · Time, Letters & Classroom** | Numbers, days & time · Months · Parts of the day · The alphabet · Classroom language |
+| **5 · Grammar Lab** | Plural nouns · A / An / The · There is / are · Have got · Can / Can't · Possessive · Prepositions · Wh- questions · Like + -ing · Imperatives · This / These / That / Those · Adverbs of frequency · Present Simple questions · Prepositions of time · Comparatives · Some / Any · Object pronouns · Possessive 's · And / But / Or |
 | **6 · Practice & Fun** | Reading · Speaking · Role plays · Game zone · Idea bank |
 | **7 · Finish & Celebrate** | My progress · Printable worksheet · Review & certificate |
 
-**52 sections · 424 vocabulary words · 451 questions** across the whole course.
+**65 sections · 474 vocabulary words · 547 questions** across the whole course.
 
 ### Skills & activities
 - Grammar boxes with examples and tap-to-hear audio 🔊
@@ -71,6 +71,7 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
   question→answer match, put-in-order, true/false, word-bank fill, word scramble,
   memory match
 - 24 brain-break activities with a random picker
+- ✍️ Writing corner with guided prompts (starters + text boxes)
 - 🧠 Mistake review: wrong answers are remembered, and she can practise them again
 - Focus timer, star rewards, progress bar, saved progress (localStorage)
 
@@ -80,7 +81,7 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 - 🔍 Topic search inside the course outline
 - 🎨 Module accent colours & coursebook-style layout
 - 📊 My Progress report + print
-- 🖨 Printable worksheet generator (37 topics, 5/10/15 questions, answer key)
+- 🖨 Printable worksheet generator (49 topics, 5/10/15 questions, answer key)
 - 🏆 Printable certificate
 - 💡 Idea bank (36 quick activities)
 - 🌐 Optional parent/teacher tracking dashboard (see `backend/` — Neon Postgres)

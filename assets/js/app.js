@@ -255,10 +255,22 @@ function initMore(){
   quiz('g9Quiz',G9_Q,{count:6,onDone:()=>markDone('g9')});
   quiz('g10Quiz',G10_Q,{count:6,onDone:()=>markDone('g10')});
   quiz('g11Quiz',G11_Q,{count:6,onDone:()=>markDone('g11')});
-  vocabGrid('shapeVocab',SHAPES);vocabGrid('jobVocab',JOBS);vocabGrid('toyVocab',TOYS);
+  quiz('g12Quiz',G12_Q,{count:6,onDone:()=>markDone('g12')});
+  quiz('g13Quiz',G13_Q,{count:6,onDone:()=>markDone('g13')});
+  quiz('g14Quiz',G14_Q,{count:6,onDone:()=>markDone('g14')});
+  quiz('g15Quiz',G15_Q,{count:6,onDone:()=>markDone('g15')});
+  quiz('g16Quiz',G16_Q,{count:6,onDone:()=>markDone('g16')});
+  quiz('g17Quiz',G17_Q,{count:6,onDone:()=>markDone('g17')});
+  quiz('g18Quiz',G18_Q,{count:6,onDone:()=>markDone('g18')});
+  quiz('g19Quiz',G19_Q,{count:6,onDone:()=>markDone('g19')});
+  vocabGrid('shapeVocab',SHAPES);vocabGrid('jobVocab',JOBS);vocabGrid('toyVocab',TOYS);vocabGrid('verbVocab',VERBS);vocabGrid('roomVocab',ROOMS);vocabGrid('monthVocab',MONTHS);vocabGrid('timeVocab',TIMES);
   quiz('shapeQuiz',SHAPES_Q,{count:6,onDone:()=>markDone('shapes')});
   quiz('jobQuiz',JOBS_Q,{count:6,onDone:()=>markDone('jobs')});
   quiz('toyQuiz',TOYS_Q,{count:6,onDone:()=>markDone('toys')});
+  quiz('verbQuiz',VERBS_Q,{count:6,onDone:()=>markDone('verbs')});
+  quiz('roomQuiz',ROOMS_Q,{count:6,onDone:()=>markDone('rooms')});
+  quiz('monthQuiz',MONTHS_Q,{count:6,onDone:()=>markDone('months')});
+  quiz('timeQuiz',TIMES_Q,{count:6,onDone:()=>markDone('times')});
   scramble('game11',SCRAMBLE_WORDS,()=>markDone('games'));
  quiz('read5Quiz',READ5_Q,{count:4});
  quiz('read6Quiz',READ6_Q,{count:4,onDone:()=>markDone('reading')});
@@ -270,7 +282,7 @@ function initMore(){
  match('gameMatch2',FOOD_PAIRS);
  memory('game12',MEMORY_PAIRS,()=>markDone('games'));
  quiz('reviewQuiz',REVIEW_Q.concat(REVIEW2_Q),{count:8,onDone:(s,t)=>{markDone('review');const a=$('#certArea');if(s>=6){a.innerHTML=`<div class="box tip center"><h3>🎉 Wow! ${s}/${t}!</h3><p>You win the certificate!</p><button class="btn" id="getCert">🏆 Get my certificate</button></div>`;$('#getCert').onclick=()=>showCert(s,t)}else{a.innerHTML=`<div class="box warn center"><h3>💪 Good try! ${s}/${t}</h3><p>Review the games and try again — you can do it!</p></div>`}}});
- renderSpeak2();renderRoleplays2();renderSpeak3();renderRoleplays3();renderSpeak4();renderRoleplays4();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();renderModuleGrid();renderModLabels();renderStats();applyModuleAccents();renderMistakeCards();
+ renderSpeak2();renderRoleplays2();renderSpeak3();renderRoleplays3();renderSpeak4();renderRoleplays4();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();renderModuleGrid();renderModLabels();renderStats();applyModuleAccents();renderMistakeCards();renderWriting();
 }
 // ---------- alphabet ----------
 function alphaGrid(items){const c=$('#alphaGrid');c.innerHTML='';items.forEach(([l,w,em])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji" style="font-size:2.4rem;font-weight:800">${l}</span><div class="word">${w}</div><button class="btn small ghost speak" data-say="${l} is for ${w}.">🔊</button>`;c.appendChild(d)})}
@@ -289,8 +301,8 @@ const _rf=$('#refreshReport');if(_rf)_rf.onclick=renderProgress;
 const _wg=$('#wsGenerate');if(_wg)_wg.onclick=generateWorksheet;
 // ================= COURSE PAGE =================
 const MODULES=buildModules();
-const VOCAB_SETS=[DAY,SCHOOL,HOUSE,COUNTRIES,HOBBIES,ADJS,FOOD,ANIMALS,FAMILY,CLOTHES,WEATHER,TRANSPORT,PLACES,FEELINGS,NUM,DAYS,COLORS,SUBJECTS,SPORTS,MUSICART,TRAVEL,NATURE,SHOPPING,BODY,FESTIVALS,TECHNOLOGY,ALPHABET,CLASSROOM,SHAPES,JOBS,TOYS];
-const Q_SETS=[DAY_Q,SIMPLE_Q,CONT_Q,ADJ_Q,SCHOOL_Q,HOUSE_Q,COUNTRY_Q,HOBBY_Q,READ1_Q,READ2_Q,READ3_Q,READ4_Q,GAME_Q,ODD_Q,REVIEW_Q,REVIEW2_Q,FOOD_Q,ANIMAL_Q,FAMILY_Q,CLOTHES_Q,WEATHER_Q,TRANSPORT_Q,PLACES_Q,FEELINGS_Q,NUM_Q,COLOR_Q,READ5_Q,READ6_Q,READ7_Q,ALPHABET_Q,CLASSROOM_Q,SUBJECTS_Q,SPORTS_Q,MUSICART_Q,TRAVEL_Q,NATURE_Q,SHOPPING_Q,BODY_Q,FESTIVALS_Q,TECHNOLOGY_Q,G1_Q,G2_Q,G3_Q,G4_Q,G5_Q,G6_Q,G7_Q,G8_Q,G9_Q,G10_Q,G11_Q,SHAPES_Q,JOBS_Q,TOYS_Q];
+const VOCAB_SETS=[DAY,SCHOOL,HOUSE,COUNTRIES,HOBBIES,ADJS,FOOD,ANIMALS,FAMILY,CLOTHES,WEATHER,TRANSPORT,PLACES,FEELINGS,NUM,DAYS,COLORS,SUBJECTS,SPORTS,MUSICART,TRAVEL,NATURE,SHOPPING,BODY,FESTIVALS,TECHNOLOGY,ALPHABET,CLASSROOM,SHAPES,JOBS,TOYS,VERBS,ROOMS,MONTHS,TIMES];
+const Q_SETS=[DAY_Q,SIMPLE_Q,CONT_Q,ADJ_Q,SCHOOL_Q,HOUSE_Q,COUNTRY_Q,HOBBY_Q,READ1_Q,READ2_Q,READ3_Q,READ4_Q,GAME_Q,ODD_Q,REVIEW_Q,REVIEW2_Q,FOOD_Q,ANIMAL_Q,FAMILY_Q,CLOTHES_Q,WEATHER_Q,TRANSPORT_Q,PLACES_Q,FEELINGS_Q,NUM_Q,COLOR_Q,READ5_Q,READ6_Q,READ7_Q,ALPHABET_Q,CLASSROOM_Q,SUBJECTS_Q,SPORTS_Q,MUSICART_Q,TRAVEL_Q,NATURE_Q,SHOPPING_Q,BODY_Q,FESTIVALS_Q,TECHNOLOGY_Q,G1_Q,G2_Q,G3_Q,G4_Q,G5_Q,G6_Q,G7_Q,G8_Q,G9_Q,G10_Q,G11_Q,G12_Q,G13_Q,G14_Q,G15_Q,G16_Q,G17_Q,G18_Q,G19_Q,SHAPES_Q,JOBS_Q,TOYS_Q,VERBS_Q,ROOMS_Q,MONTHS_Q,TIMES_Q];
 function modProgress(ids){return {d:ids.filter(id=>done.has(id)).length,t:ids.length}}
 function renderModLabels(){MODULES.forEach((m,i)=>{const el=document.querySelector('[data-mod="m'+(i+1)+'"]');if(el){const p=modProgress(m.ids);el.textContent=p.d+'/'+p.t}})}
 function renderModuleGrid(){const c=$('#moduleGrid');if(!c)return;c.innerHTML='';MODULES.forEach(m=>{const p=modProgress(m.ids);const topics=m.ids.map(id=>{const s=document.getElementById(id);return s?secTitle(s):''}).filter(Boolean);const card=document.createElement('div');card.className='mod-card';card.innerHTML=`<h3>${m.no} · ${m.title}</h3><p>${m.ids.length} topics: ${topics.slice(0,4).join(', ')}${topics.length>4?' …':''}</p><div class="bar"><i style="width:${Math.round(p.d/p.t*100)}%"></i></div><a class="go" href="#${m.ids[0]}">Start module ▶</a>`;c.appendChild(card)})}
@@ -304,7 +316,9 @@ function applyModuleAccents(){TOPICS.forEach(t=>{const s=document.getElementById
 const _cb=$('#courseBtn');if(_cb)_cb.onclick=openDrawer;
 const _dc=$('#drawerClose');if(_dc)_dc.onclick=closeDrawer;
 const _ov=$('#overlay');if(_ov)_ov.onclick=closeDrawer;
-// ---------- mistake review: remember wrong answers & practise ----------
+// ---------- writing corner ----------
+function renderWriting(){const c=$('#writingPrompts');if(!c)return;c.innerHTML='';WRITING_PROMPTS.forEach(p=>{const d=document.createElement('div');d.className='roleplay';d.innerHTML=`<h3>${p.icon} ${p.title}</h3><p class="muted">${p.hint}</p><ul class="starters">${p.starters.map(s=>`<li>${s}</li>`).join('')}</ul><textarea class="writing-box" rows="3" placeholder="Write your text here…"></textarea>`;c.appendChild(d)})}
+
 const MISTAKE_KEY='lunaMistakes';
 const SYNC_URL=null; // set to e.g. 'https://your-api.example.com' to enable Neon sync
 function getMistakes(){return store.get(MISTAKE_KEY,[])}

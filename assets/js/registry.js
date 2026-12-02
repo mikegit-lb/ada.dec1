@@ -15,6 +15,8 @@ const TOPICS = [
   // ── Module 2 · Home, School & Activities ──
   { id: 'school',    mod: 2, icon: '🎒', title: 'School Objects' },
   { id: 'house',     mod: 2, icon: '🏡', title: 'House Objects' },
+  { id: 'rooms',     mod: 2, icon: '🚪', title: 'Rooms in the House' },
+  { id: 'verbs',     mod: 1, icon: '🏃', title: 'Action Verbs' },
   { id: 'subjects',  mod: 2, icon: '🏫', title: 'School Subjects' },
   { id: 'sports',    mod: 2, icon: '⚽', title: 'Sports' },
   { id: 'musicart',  mod: 2, icon: '🎵', title: 'Music & Art' },
@@ -42,6 +44,8 @@ const TOPICS = [
 
   // ── Module 4 · Time, Letters & Classroom ──
   { id: 'numbers',   mod: 4, icon: '🔢', title: 'Numbers, Days & Time' },
+  { id: 'months',    mod: 4, icon: '🗓️', title: 'Months' },
+  { id: 'times',     mod: 4, icon: '🕐', title: 'Parts of the Day' },
   { id: 'alphabet',  mod: 4, icon: '🔤', title: 'The Alphabet' },
   { id: 'classroom', mod: 4, icon: '🏫', title: 'Classroom Language' },
 
@@ -57,12 +61,21 @@ const TOPICS = [
   { id: 'g9',  mod: 5, icon: '❤️', title: 'Like + -ing' },
   { id: 'g10', mod: 5, icon: '👂', title: 'Imperatives' },
   { id: 'g11', mod: 5, icon: '🖐️', title: 'This / These / That / Those' },
+  { id: 'g12', mod: 5, icon: '🔁', title: 'Adverbs of Frequency' },
+  { id: 'g13', mod: 5, icon: '❓', title: 'Present Simple Questions' },
+  { id: 'g14', mod: 5, icon: '🕐', title: 'Prepositions of Time' },
+  { id: 'g15', mod: 5, icon: '📏', title: 'Comparatives' },
+  { id: 'g16', mod: 5, icon: '🧺', title: 'Some / Any' },
+  { id: 'g17', mod: 5, icon: '🙋', title: 'Object Pronouns' },
+  { id: 'g18', mod: 5, icon: '👤', title: "Possessive 's" },
+  { id: 'g19', mod: 5, icon: '🔗', title: 'And / But / Or' },
 
   // ── Module 6 · Practice & Fun ──
   { id: 'reading',   mod: 6, icon: '📖', title: 'Reading' },
   { id: 'speaking',  mod: 6, icon: '🗣', title: 'Speaking' },
   { id: 'roleplays', mod: 6, icon: '🎭', title: 'Role Plays' },
   { id: 'games',     mod: 6, icon: '🎮', title: 'Game Zone' },
+  { id: 'writing',   mod: 6, icon: '✍️', title: 'Writing' },
   { id: 'ideabank',  mod: 6, icon: '💡', title: 'Idea Bank' },
 
   // ── Module 7 · Finish & Celebrate ──

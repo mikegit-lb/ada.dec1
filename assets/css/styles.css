@@ -191,3 +191,9 @@ section[class*="mod-a"]{border-top:6px solid var(--accent);border-left:2px solid
 .mem-card.done{border-color:var(--green);background:#dcfcec;opacity:.85;pointer-events:none}
 .mem-card:hover:not(.done){border-color:var(--pink)}
 
+/* ============ writing corner ============ */
+#writingPrompts{display:grid;gap:.7rem}
+#writingPrompts .starters{color:var(--muted);font-style:italic}
+.write-box{width:100%;border:2px solid #e7dfff;border-radius:12px;padding:.6rem .8rem;font:inherit;background:#fbf9ff;margin-top:.4rem}
+.write-box:focus{border-color:var(--purple);background:#fff;outline:none}
+

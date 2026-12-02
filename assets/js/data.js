@@ -266,3 +266,132 @@ const MEMORY_PAIRS=[['🍎','apple'],['🐱','cat'],['🚗','car'],['📖','book
 
 // worksheet: g11 defined above, so it is safe to reference it now
 Object.assign(WORKSHEET_TOPICS,{g11:{label:'🖐️ This / These / That / Those',pool:G11_Q}});
+
+// ================= A1 GRAMMAR COMPLETE (g12–g19) =================
+
+// g12 · Adverbs of frequency
+const G12_Q=[
+ {q:'I ___ eat breakfast. (100%)',choices:['always','sometimes','never'],a:0},
+ {q:'She ___ walks to school. (about 70%)',choices:['usually','never','sometimes'],a:0},
+ {q:'We ___ watch TV in the morning. (0%)',choices:['always','never','usually'],a:1},
+ {q:'He ___ plays football on Sundays. (50%)',choices:['always','never','sometimes'],a:2},
+ {q:'They ___ get up late. (0%)',choices:['never','always','usually'],a:0},
+ {q:'My mum ___ cooks dinner. (about 90%)',choices:['never','sometimes','always'],a:2},
+ {q:'You ___ do your homework. (about 70%)',choices:['never','usually','sometimes'],a:1},
+ {q:'It ___ rains here. (about 30%)',choices:['always','never','sometimes'],a:2}
+];
+
+// g13 · Present Simple questions (do/does)
+const G13_Q=[
+ {q:'___ she like pizza?',choices:['Does','Do','Is'],a:0},
+ {q:'___ they play tennis?',choices:['Does','Do','Are'],a:1},
+ {q:'___ you speak English?',choices:['Do','Does','Is'],a:0},
+ {q:'___ he go to school by bus?',choices:['Do','Does','Are'],a:1},
+ {q:'Where ___ you live?',choices:['does','do','is'],a:1},
+ {q:'What ___ she do at the weekend?',choices:['do','does','is'],a:1},
+ {q:'___ your mum cook well?',choices:['Does','Do','Is'],a:0},
+ {q:'When ___ we have lunch?',choices:['do','does','are'],a:0}
+];
+
+// g14 · Prepositions of time (in / on / at)
+const G14_Q=[
+ {q:'I get up ___ seven o\'clock.',choices:['at','on','in'],a:0},
+ {q:'We have English ___ Monday.',choices:['at','on','in'],a:1},
+ {q:'She goes to bed ___ night.',choices:['at','on','in'],a:0},
+ {q:'My birthday is ___ July.',choices:['at','on','in'],a:2},
+ {q:'They play ___ the morning.',choices:['at','on','in'],a:2},
+ {q:'School starts ___ eight o\'clock.',choices:['at','in','on'],a:0},
+ {q:'I watch TV ___ the evening.',choices:['at','on','in'],a:2},
+ {q:'Christmas is ___ December 25th.',choices:['at','on','in'],a:1}
+];
+
+// g15 · Comparatives
+const G15_Q=[
+ {q:'An elephant is ___ than a mouse.',choices:['bigger','smaller','taller'],a:0},
+ {q:'A giraffe is ___ than a cat.',choices:['shorter','taller','bigger'],a:1},
+ {q:'A cheetah is ___ than a turtle.',choices:['slower','faster','smaller'],a:1},
+ {q:'My sister is ___ than me.',choices:['young','older','old'],a:1},
+ {q:'This book is ___ than that one.',choices:['easier','easy','easiest'],a:0},
+ {q:'Summer is ___ than winter.',choices:['colder','hotter','warmer'],a:1},
+ {q:'A car is ___ than a bike.',choices:['slower','faster','smaller'],a:1},
+ {q:'My dog is ___ than yours.',choices:['friendlier','friendly','friends'],a:0}
+];
+
+// g16 · Some / any
+const G16_Q=[
+ {q:'I have ___ apples.',choices:['some','any','a'],a:0},
+ {q:'Do you have ___ milk?',choices:['some','any','an'],a:1},
+ {q:'There aren\'t ___ chairs.',choices:['some','any','a'],a:1},
+ {q:'She has ___ friends.',choices:['any','some','a'],a:1},
+ {q:'We don\'t have ___ juice.',choices:['some','any','an'],a:1},
+ {q:'Are there ___ eggs?',choices:['some','any','a'],a:1},
+ {q:'I want ___ water, please.',choices:['some','any','an'],a:0},
+ {q:'There is ___ milk in the fridge.',choices:['some','any','a'],a:0}
+];
+
+// g17 · Object pronouns
+const G17_Q=[
+ {q:'I like Mia. I like ___.',choices:['she','her','him'],a:1},
+ {q:'Look at Tom! Look at ___.',choices:['he','him','his'],a:1},
+ {q:'We see you. We see ___.',choices:['us','you','them'],a:1},
+ {q:'She helps me. She helps ___.',choices:['I','me','my'],a:1},
+ {q:'They call us. They call ___.',choices:['we','us','our'],a:1},
+ {q:'I love my parents. I love ___.',choices:['they','their','them'],a:2},
+ {q:'Can you help ___? (we)',choices:['us','we','our'],a:0},
+ {q:'He talks to ___. (she)',choices:['she','her','hers'],a:1}
+];
+
+// g18 · Possessive 's
+const G18_Q=[
+ {q:'This is ___ bag. (Mia)',choices:['Mias','Mia\'s','Mia'],a:1},
+ {q:'That is ___ bicycle. (Tom)',choices:['Toms','Toms\'','Tom\'s'],a:2},
+ {q:'My ___ name is Lucy. (sister)',choices:['sister\'s','sisters','sister'],a:0},
+ {q:'The ___ toy is on the floor. (cat)',choices:['cats','cat\'s','cat'],a:1},
+ {q:'Today is ___ birthday. (Dad)',choices:['Dads','Dad\'s','Dad'],a:1},
+ {q:'My ___ room is big. (brother)',choices:['brothers','brother','brother\'s'],a:2},
+ {q:'It is ___ book. (the teacher)',choices:['teacher\'s','teachers','teacher'],a:0},
+ {q:'This is ___ pen. (Anna)',choices:['Annas','Anna\'s','Anna'],a:1}
+];
+
+// g19 · Conjunctions and / but / or
+const G19_Q=[
+ {q:'I like cats ___ dogs.',choices:['but','and','or'],a:1},
+ {q:'She is small ___ fast.',choices:['but','and','or'],a:0},
+ {q:'Do you want tea ___ coffee?',choices:['and','or','but'],a:1},
+ {q:'He is tired ___ happy.',choices:['but','and','or'],a:0},
+ {q:'We have a cat ___ a dog.',choices:['or','but','and'],a:2},
+ {q:'It is cold ___ sunny.',choices:['but','and','or'],a:0},
+ {q:'Would you like an apple ___ a banana?',choices:['and','but','or'],a:2},
+ {q:'My dad cooks ___ my mum cleans.',choices:['and','or','but'],a:0}
+];
+
+// ================= NEW A1 VOCAB TOPICS =================
+
+// Months of the year
+const MONTHS=[['❄️','January','January is cold.'],['❄️','February','February has 28 days.'],['🌸','March','March is windy.'],['🌸','April','April showers bring May flowers.'],['🌷','May','May is warm.'],['☀️','June','June starts summer.'],['☀️','July','July is very hot.'],['☀️','August','We go on holiday in August.'],['🍂','September','School starts in September.'],['🍂','October','October has Halloween.'],['🍂','November','November is foggy.'],['⛄','December','December has Christmas.']];
+const MONTHS_Q=[{q:'The first month is ___.',choices:['January','February','March'],a:0},{q:'___ has 28 days.',choices:['February','March','May'],a:0},{q:'School starts in ___.',choices:['September','July','August'],a:0},{q:'Halloween is in ___.',choices:['October','November','December'],a:0},{q:'We go on holiday in ___.',choices:['August','September','January'],a:0},{q:'Christmas is in ___.',choices:['December','October','November'],a:0},{q:'The last month is ___.',choices:['December','November','October'],a:0},{q:'Summer starts in ___.',choices:['June','March','May'],a:0}];
+
+// Parts of the day & time words
+const TIMES=[['🌅','morning','In the morning I get up.'],['☀️','afternoon','In the afternoon I have lunch.'],['🌇','evening','In the evening I have dinner.'],['🌙','night','At night I sleep.'],['🕛','noon','At noon it is 12 o\'clock.'],['🕧','midnight','At midnight everyone sleeps.'],['📆','today','Today is Monday.'],['➡️','tomorrow','Tomorrow is Tuesday.'],['⬅️','yesterday','Yesterday was Sunday.'],['📅','week','A week has seven days.'],['🗓️','month','A month has about 30 days.'],['📆','year','A year has 12 months.']];
+const TIMES_Q=[{q:'I get up in the ___.',choices:['morning','night','midnight'],a:0},{q:'I have dinner in the ___.',choices:['evening','morning','noon'],a:0},{q:'At ___ I sleep.',choices:['night','afternoon','noon'],a:0},{q:'Today is Monday. ___ is Tuesday.',choices:['Tomorrow','Yesterday','Today'],a:0},{q:'A week has seven ___.',choices:['days','months','years'],a:0},{q:'A year has 12 ___.',choices:['months','days','weeks'],a:0},{q:'___ is 12 o\'clock.',choices:['Noon','Midnight','Morning'],a:0},{q:'Yesterday was Sunday. Today is ___.',choices:['Monday','Tuesday','Saturday'],a:0}];
+
+// Rooms in the house
+const ROOMS=[['🍳','kitchen','Mum cooks in the kitchen.'],['🛏️','bedroom','I sleep in my bedroom.'],['🛁','bathroom','I wash in the bathroom.'],['🛋️','living room','We watch TV in the living room.'],['🍽️','dining room','We eat in the dining room.'],['🌳','garden','We play in the garden.'],['🚗','garage','Dad parks the car in the garage.'],['🚪','hall','The door is in the hall.'],['🏙️','balcony','The balcony is high.'],['🪜','stairs','The stairs go up.']];
+const ROOMS_Q=[{q:'Mum cooks in the ___.',choices:['kitchen','bedroom','garage'],a:0},{q:'I sleep in my ___.',choices:['bedroom','bathroom','hall'],a:0},{q:'We eat in the ___.',choices:['dining room','garden','stairs'],a:0},{q:'We watch TV in the ___.',choices:['living room','toilet','balcony'],a:0},{q:'We play in the ___.',choices:['garden','bathroom','hall'],a:0},{q:'Dad parks the car in the ___.',choices:['garage','kitchen','bedroom'],a:0},{q:'I wash in the ___.',choices:['bathroom','dining room','garden'],a:0},{q:'The balcony is ___.',choices:['high','small','cold'],a:0}];
+
+// More action verbs
+const VERBS=[['✍️','write','I write in my notebook.'],['🎨','draw','She draws a cat.'],['🖌️','paint','They paint a picture.'],['🦘','jump','The frog can jump.'],['🧗','climb','He climbs the tree.'],['🚪','open','Open the door, please.'],['🚪','close','Close the window.'],['🎁','give','I give a present.'],['🙌','take','Take your book.'],['📦','put','Put your bag here.'],['👀','look','Look at the board.'],['🪑','sit','Sit down, please.'],['🧍','stand','Stand up!'],['👏','clap','Clap your hands.'],['😊','smile','She smiles at me.'],['😂','laugh','The clown makes us laugh.']];
+const VERBS_Q=[{q:'I ___ in my notebook.',choices:['write','jump','sleep'],a:0},{q:'She ___ a cat.',choices:['draws','writes','closes'],a:0},{q:'Please ___ the door.',choices:['open','sit','laugh'],a:0},{q:'I ___ a present to my friend.',choices:['give','take','put'],a:0},{q:'___ your bag here.',choices:['Put','Laugh','Climb'],a:0},{q:'Look ___ the board!',choices:['at','on','in'],a:0},{q:'Stand ___!',choices:['up','down','out'],a:0},{q:'The clown makes us ___.',choices:['laugh','cry','sleep'],a:0}];
+
+// ================= WRITING PROMPTS =================
+const WRITING_PROMPTS=[
+ {icon:'🌞',title:'My day',starters:['I get up at …','I have breakfast at …','I go to school at …','In the evening I …'],hint:'Write 4 sentences about your day.'},
+ {icon:'🐱',title:'My pet',starters:['I have got a …','It is …','It likes to …','I love my pet because …'],hint:'Write about your pet or a pet you want.'},
+ {icon:'🏡',title:'My house',starters:['I live in a …','My house has …','My favourite room is …','In my room there is …'],hint:'Describe your house and favourite room.'},
+ {icon:'🍔',title:'My favourite food',starters:['My favourite food is …','I like … because …','I eat … for breakfast.','I drink …'],hint:'Write about what you like to eat and drink.'},
+ {icon:'🎈',title:'My toys',starters:['I have got …','My favourite toy is …','It is …','I play with it when …'],hint:'Describe your favourite toy.'},
+ {icon:'☀️',title:'My weekend',starters:['At the weekend I …','I go to …','I play …','I feel …'],hint:'Write what you do at the weekend.'}
+];
+
+// ================= WORKSHEET POOLS (all defined above) =================
+Object.assign(WORKSHEET_TOPICS,{g12:{label:'🔁 Adverbs of Frequency',pool:G12_Q},g13:{label:'❓ Present Simple Questions',pool:G13_Q},g14:{label:'🕐 Prepositions of Time',pool:G14_Q},g15:{label:'📏 Comparatives',pool:G15_Q},g16:{label:'🧺 Some / Any',pool:G16_Q},g17:{label:'🙋 Object Pronouns',pool:G17_Q},g18:{label:"👤 Possessive 's",pool:G18_Q},g19:{label:'🔗 And / But / Or',pool:G19_Q},verbs:{label:'🏃 Action Verbs',pool:VERBS_Q},rooms:{label:'🚪 Rooms',pool:ROOMS_Q},months:{label:'🗓️ Months',pool:MONTHS_Q},times:{label:'🕐 Time Words',pool:TIMES_Q}});
