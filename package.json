@@ -1,0 +1,12 @@
+{
+  "name": "lunas-english-adventure",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Luna's English Adventure — A1 interactive ESL course for kids (static front-end + optional Neon backend + parent/teacher dashboard)",
+  "scripts": {
+    "serve": "python -m http.server 8000",
+    "check": "node scripts/validate.js",
+    "check:all": "node --check assets/js/app.js && node --check assets/js/registry.js && node --check assets/js/data.js && node scripts/validate.js"
+  },
+  "license": "UNLICENSED"
+}

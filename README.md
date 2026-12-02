@@ -53,13 +53,13 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 |---|---|
 | **1 · Me & Everyday English** | Daily activities · Present Simple · Present Continuous · Adjectives & Colours |
 | **2 · Home, School & Activities** | School objects · House objects · School subjects · Sports · Music & Art |
-| **3 · My World** | Countries · Hobbies · Food · Animals · Family · Clothes · Weather · Transport · Places · Feelings · Travel · Nature · Shopping · Body · Festivals · Technology · Shapes · Jobs |
+| **3 · My World** | Countries · Hobbies · Food · Animals · Family · Clothes · Weather · Transport · Places · Feelings · Travel · Nature · Shopping · Body · Festivals · Technology · Shapes · Jobs · Toys |
 | **4 · Time, Letters & Classroom** | Numbers, days & time · The alphabet · Classroom language |
 | **5 · Grammar Lab** | Plural nouns · A / An / The · There is / are · Have got · Can / Can't · Possessive · Prepositions · Wh- questions · Like + -ing · Imperatives |
 | **6 · Practice & Fun** | Reading · Speaking · Role plays · Game zone · Idea bank |
 | **7 · Finish & Celebrate** | My progress · Printable worksheet · Review & certificate |
 
-**50 sections · 359 vocabulary words · 426 questions** across the whole course.
+**51 sections · 375 vocabulary words · 436 questions** across the whole course.
 
 ### Skills & activities
 - Grammar boxes with examples and tap-to-hear audio 🔊
@@ -70,16 +70,19 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 - 11 games: quizzes, matching, sorting, sentence builder, spelling bee, odd-one-out,
   question→answer match, put-in-order, true/false, word-bank fill, word scramble
 - 24 brain-break activities with a random picker
+- 🧠 Mistake review: wrong answers are remembered, and she can practise them again
 - Focus timer, star rewards, progress bar, saved progress (localStorage)
 
 ### Tools for parents & teachers
 - 🗺 Course map with module cards and live progress bars
 - 📚 Slide-in course outline (completed topics turn green)
 - 🔍 Topic search inside the course outline
+- 🎨 Module accent colours & coursebook-style layout
 - 📊 My Progress report + print
-- 🖨 Printable worksheet generator (35 topics, 5/10/15 questions, answer key)
+- 🖨 Printable worksheet generator (36 topics, 5/10/15 questions, answer key)
 - 🏆 Printable certificate
 - 💡 Idea bank (36 quick activities)
+- 🌐 Optional parent/teacher tracking dashboard (see `backend/` — Neon Postgres)
 
 ---
 

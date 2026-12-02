@@ -39,7 +39,7 @@ function adjGrid(items){const c=$('#adjGrid');c.innerHTML='';items.forEach(([w,e
 function quiz(containerId,pool,opts){opts=opts||{};const count=opts.count||Math.min(6,pool.length),onDone=opts.onDone;const c=document.getElementById(containerId);let data=[],i=0,score=0,answered=false;
  function newRound(){data=shuffle([...pool]).slice(0,Math.min(count,pool.length));i=0;score=0;render()}
  function render(){answered=false;const q=data[i];c.innerHTML=`<div class="q-meta">Question ${i+1} / ${data.length} · ⭐ ${score}</div><div class="q-text">${q.q}</div><div class="choices">${q.choices.map((ch,j)=>`<button class="choice" data-j="${j}">${ch}</button>`).join('')}</div><div class="feedback"></div><div class="row" style="margin-top:.5rem"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
-  $$('.choice',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const j=+b.dataset.j;const ok=j===q.a;$$('.choice',c).forEach((x,k)=>{if(k===q.a)x.classList.add('correct');if(k===j&&!ok)x.classList.add('wrong')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{f.className='feedback no';f.textContent='🙈 Not this time. The answer is: '+q.choices[q.a];wrongSnd()}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
+  $$('.choice',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const j=+b.dataset.j;const ok=j===q.a;$$('.choice',c).forEach((x,k)=>{if(k===q.a)x.classList.add('correct');if(k===j&&!ok)x.classList.add('wrong')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{f.className='feedback no';f.textContent='🙈 Not this time. The answer is: '+q.choices[q.a];wrongSnd();recordMistake({q:q.q,choices:q.choices,a:q.a})}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
  function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Finish!</b> You got <b>${score}/${data.length}</b> and earned <b>${score} ⭐</b>.</div><div class="row"><button class="btn small ghost again">🔁 More questions</button></div>`;const a=$('.again',c);if(a)a.onclick=newRound;if(onDone)onDone(score,data.length)}
  newRound()}
 
@@ -185,13 +185,13 @@ function colorGrid(items){const c=$('#colorGrid');c.innerHTML='';items.forEach((
 function trueFalse(containerId,pool,opts){opts=opts||{};const count=opts.count||Math.min(6,pool.length),onDone=opts.onDone;const c=document.getElementById(containerId);let data=[],i=0,score=0,answered=false;
  function newRound(){data=shuffle([...pool]).slice(0,Math.min(count,pool.length));i=0;score=0;render()}
  function render(){answered=false;const q=data[i];c.innerHTML=`<div class="q-meta">Question ${i+1} / ${data.length} · ⭐ ${score}</div><div class="q-text">${q.q}</div><div class="row"><button class="choice" data-v="true">✔ True</button><button class="choice" data-v="false">✖ False</button></div><div class="feedback"></div><div class="row" style="margin-top:.5rem"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
-  $$('.choice',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const v=b.dataset.v==='true';const ok=v===q.a;$$('.choice',c).forEach(x=>{const xv=x.dataset.v==='true';if(xv===q.a)x.classList.add('correct');else if(xv===v)x.classList.add('wrong')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{f.className='feedback no';f.textContent='🙈 The answer is: '+(q.a?'True':'False');wrongSnd()}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
+  $$('.choice',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const v=b.dataset.v==='true';const ok=v===q.a;$$('.choice',c).forEach(x=>{const xv=x.dataset.v==='true';if(xv===q.a)x.classList.add('correct');else if(xv===v)x.classList.add('wrong')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{f.className='feedback no';f.textContent='🙈 The answer is: '+(q.a?'True':'False');wrongSnd();recordMistake({q:q.q,choices:['✔ True','✖ False'],a:q.a?0:1})}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
  function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Finish!</b> You got <b>${score}/${data.length}</b> and earned <b>${score} ⭐</b>.</div><button class="btn small ghost again">🔁 More questions</button>`;const a=$('.again',c);if(a)a.onclick=newRound;if(onDone)onDone(score,data.length)}
  newRound()}
 function bank(containerId,pool,opts){opts=opts||{};const count=opts.count||Math.min(6,pool.length),onDone=opts.onDone;const c=document.getElementById(containerId);let data=[],i=0,score=0,answered=false;
  function newRound(){data=shuffle([...pool]).slice(0,Math.min(count,pool.length));i=0;score=0;render()}
  function render(){answered=false;const q=data[i];c.innerHTML=`<div class="q-meta">Question ${i+1} / ${data.length} · ⭐ ${score}</div><div class="q-text">${q.q}</div><div class="bank">${q.bank.map((w,k)=>`<span class="chip" data-k="${k}">${w}</span>`).join('')}</div><div class="feedback"></div><div class="row" style="margin-top:.5rem"><button class="btn small alt next" style="display:none">Next ▶</button></div>`;
-  $$('.chip',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const k=+b.dataset.k;const ok=k===q.a;$$('.chip',c).forEach((x,j)=>{if(j===q.a)x.classList.add('sel');else if(j===k)x.classList.add('shake')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{wrongSnd();f.className='feedback no';f.textContent='🙈 The answer is: '+q.bank[q.a]}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
+  $$('.chip',c).forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const k=+b.dataset.k;const ok=k===q.a;$$('.chip',c).forEach((x,j)=>{if(j===q.a)x.classList.add('sel');else if(j===k)x.classList.add('shake')});const f=$('.feedback',c);if(ok){score++;addStar();f.className='feedback ok';f.textContent='🎉 Correct! +1 star'}else{wrongSnd();f.className='feedback no';f.textContent='🙈 The answer is: '+q.bank[q.a];recordMistake({q:q.q,choices:q.bank,a:q.a})}const n=$('.next',c);n.style.display='inline-block';n.onclick=()=>{i++;if(i<data.length)render();else finish()}})}
  function finish(){c.innerHTML=`<div class="box tip"><b>🏁 Finish!</b> You got <b>${score}/${data.length}</b> and earned <b>${score} ⭐</b>.</div><button class="btn small ghost again">🔁 More questions</button>`;const a=$('.again',c);if(a)a.onclick=newRound;if(onDone)onDone(score,data.length)}
  newRound()}
 function sequence(containerId,steps,onDone){const c=document.getElementById(containerId);let order=shuffle([...steps]),pos=0;
@@ -239,9 +239,10 @@ function initMore(){
   quiz('g8Quiz',G8_Q,{count:6,onDone:()=>markDone('g8')});
   quiz('g9Quiz',G9_Q,{count:6,onDone:()=>markDone('g9')});
   quiz('g10Quiz',G10_Q,{count:6,onDone:()=>markDone('g10')});
-  vocabGrid('shapeVocab',SHAPES);vocabGrid('jobVocab',JOBS);
+  vocabGrid('shapeVocab',SHAPES);vocabGrid('jobVocab',JOBS);vocabGrid('toyVocab',TOYS);
   quiz('shapeQuiz',SHAPES_Q,{count:6,onDone:()=>markDone('shapes')});
   quiz('jobQuiz',JOBS_Q,{count:6,onDone:()=>markDone('jobs')});
+  quiz('toyQuiz',TOYS_Q,{count:6,onDone:()=>markDone('toys')});
   scramble('game11',SCRAMBLE_WORDS,()=>markDone('games'));
  quiz('read5Quiz',READ5_Q,{count:4});
  quiz('read6Quiz',READ6_Q,{count:4,onDone:()=>markDone('reading')});
@@ -251,7 +252,7 @@ function initMore(){
  bank('gameBank',BANK_Q,{count:6,onDone:()=>markDone('games')});
  match('gameMatch2',FOOD_PAIRS);
  quiz('reviewQuiz',REVIEW_Q.concat(REVIEW2_Q),{count:8,onDone:(s,t)=>{markDone('review');const a=$('#certArea');if(s>=6){a.innerHTML=`<div class="box tip center"><h3>🎉 Wow! ${s}/${t}!</h3><p>You win the certificate!</p><button class="btn" id="getCert">🏆 Get my certificate</button></div>`;$('#getCert').onclick=()=>showCert(s,t)}else{a.innerHTML=`<div class="box warn center"><h3>💪 Good try! ${s}/${t}</h3><p>Review the games and try again — you can do it!</p></div>`}}});
- renderSpeak2();renderRoleplays2();renderSpeak3();renderRoleplays3();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();renderModuleGrid();renderModLabels();renderStats();
+ renderSpeak2();renderRoleplays2();renderSpeak3();renderRoleplays3();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();renderModuleGrid();renderModLabels();renderStats();applyModuleAccents();renderMistakeCards();
 }
 // ---------- alphabet ----------
 function alphaGrid(items){const c=$('#alphaGrid');c.innerHTML='';items.forEach(([l,w,em])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji" style="font-size:2.4rem;font-weight:800">${l}</span><div class="word">${w}</div><button class="btn small ghost speak" data-say="${l} is for ${w}.">🔊</button>`;c.appendChild(d)})}
@@ -269,17 +270,9 @@ const _pr=$('#printReport');if(_pr)_pr.onclick=printReport;
 const _rf=$('#refreshReport');if(_rf)_rf.onclick=renderProgress;
 const _wg=$('#wsGenerate');if(_wg)_wg.onclick=generateWorksheet;
 // ================= COURSE PAGE =================
-const MODULES=[
- {no:'Module 1',title:'Me & Everyday English',ids:['day','simple','continuous','adjectives']},
- {no:'Module 2',title:'Home, School & Activities',ids:['school','house','subjects','sports','musicart']},
- {no:'Module 3',title:'My World',ids:['countries','hobbies','food','animals','family','clothes','weather','transport','places','feelings','travel','nature','shopping','body','festivals','technology','shapes','jobs']},
- {no:'Module 4',title:'Time, Letters & Classroom',ids:['numbers','alphabet','classroom']},
- {no:'Module 5',title:'Grammar Lab',ids:['g1','g2','g3','g4','g5','g6','g7','g8','g9','g10']},
-  {no:'Module 6',title:'Practice & Fun',ids:['reading','speaking','roleplays','games','ideabank']},
- {no:'Module 7',title:'Finish & Celebrate',ids:['progress','worksheet','review']}
-];
-const VOCAB_SETS=[DAY,SCHOOL,HOUSE,COUNTRIES,HOBBIES,ADJS,FOOD,ANIMALS,FAMILY,CLOTHES,WEATHER,TRANSPORT,PLACES,FEELINGS,NUM,DAYS,COLORS,SUBJECTS,SPORTS,MUSICART,TRAVEL,NATURE,SHOPPING,BODY,FESTIVALS,TECHNOLOGY,ALPHABET,CLASSROOM,SHAPES,JOBS];
-const Q_SETS=[DAY_Q,SIMPLE_Q,CONT_Q,ADJ_Q,SCHOOL_Q,HOUSE_Q,COUNTRY_Q,HOBBY_Q,READ1_Q,READ2_Q,READ3_Q,READ4_Q,GAME_Q,ODD_Q,REVIEW_Q,REVIEW2_Q,FOOD_Q,ANIMAL_Q,FAMILY_Q,CLOTHES_Q,WEATHER_Q,TRANSPORT_Q,PLACES_Q,FEELINGS_Q,NUM_Q,COLOR_Q,READ5_Q,READ6_Q,ALPHABET_Q,CLASSROOM_Q,SUBJECTS_Q,SPORTS_Q,MUSICART_Q,TRAVEL_Q,NATURE_Q,SHOPPING_Q,BODY_Q,FESTIVALS_Q,TECHNOLOGY_Q,G1_Q,G2_Q,G3_Q,G4_Q,G5_Q,G6_Q,G7_Q,G8_Q,G9_Q,G10_Q,SHAPES_Q,JOBS_Q];
+const MODULES=buildModules();
+const VOCAB_SETS=[DAY,SCHOOL,HOUSE,COUNTRIES,HOBBIES,ADJS,FOOD,ANIMALS,FAMILY,CLOTHES,WEATHER,TRANSPORT,PLACES,FEELINGS,NUM,DAYS,COLORS,SUBJECTS,SPORTS,MUSICART,TRAVEL,NATURE,SHOPPING,BODY,FESTIVALS,TECHNOLOGY,ALPHABET,CLASSROOM,SHAPES,JOBS,TOYS];
+const Q_SETS=[DAY_Q,SIMPLE_Q,CONT_Q,ADJ_Q,SCHOOL_Q,HOUSE_Q,COUNTRY_Q,HOBBY_Q,READ1_Q,READ2_Q,READ3_Q,READ4_Q,GAME_Q,ODD_Q,REVIEW_Q,REVIEW2_Q,FOOD_Q,ANIMAL_Q,FAMILY_Q,CLOTHES_Q,WEATHER_Q,TRANSPORT_Q,PLACES_Q,FEELINGS_Q,NUM_Q,COLOR_Q,READ5_Q,READ6_Q,ALPHABET_Q,CLASSROOM_Q,SUBJECTS_Q,SPORTS_Q,MUSICART_Q,TRAVEL_Q,NATURE_Q,SHOPPING_Q,BODY_Q,FESTIVALS_Q,TECHNOLOGY_Q,G1_Q,G2_Q,G3_Q,G4_Q,G5_Q,G6_Q,G7_Q,G8_Q,G9_Q,G10_Q,SHAPES_Q,JOBS_Q,TOYS_Q];
 function modProgress(ids){return {d:ids.filter(id=>done.has(id)).length,t:ids.length}}
 function renderModLabels(){MODULES.forEach((m,i)=>{const el=document.querySelector('[data-mod="m'+(i+1)+'"]');if(el){const p=modProgress(m.ids);el.textContent=p.d+'/'+p.t}})}
 function renderModuleGrid(){const c=$('#moduleGrid');if(!c)return;c.innerHTML='';MODULES.forEach(m=>{const p=modProgress(m.ids);const topics=m.ids.map(id=>{const s=document.getElementById(id);return s?secTitle(s):''}).filter(Boolean);const card=document.createElement('div');card.className='mod-card';card.innerHTML=`<h3>${m.no} · ${m.title}</h3><p>${m.ids.length} topics: ${topics.slice(0,4).join(', ')}${topics.length>4?' …':''}</p><div class="bar"><i style="width:${Math.round(p.d/p.t*100)}%"></i></div><a class="go" href="#${m.ids[0]}">Start module ▶</a>`;c.appendChild(card)})}
@@ -287,10 +280,23 @@ function renderDrawer(){const c=$('#drawerContent');if(!c)return;c.innerHTML='';
 function openDrawer(){renderDrawer();$('#courseDrawer').classList.add('show');$('#overlay').classList.add('show')}
 function closeDrawer(){$('#courseDrawer').classList.remove('show');$('#overlay').classList.remove('show')}
 function renderStats(){const w=VOCAB_SETS.reduce((a,x)=>a+x.length,0);const q=Q_SETS.reduce((a,x)=>a+x.length,0);const t=$$('main section').length;const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v};set('statTopics',t);set('statWords',w);set('statQuestions',q);set('statStars',stars)}
+// ---------- module accent colours (coursebook look) ----------
+const MOD_ACCENTS={1:'mod-a1',2:'mod-a2',3:'mod-a3',4:'mod-a4',5:'mod-a5',6:'mod-a6',7:'mod-a7'};
+function applyModuleAccents(){TOPICS.forEach(t=>{const s=document.getElementById(t.id);if(s)s.classList.add(MOD_ACCENTS[t.mod]||'mod-a1')})}
 const _cb=$('#courseBtn');if(_cb)_cb.onclick=openDrawer;
 const _dc=$('#drawerClose');if(_dc)_dc.onclick=closeDrawer;
 const _ov=$('#overlay');if(_ov)_ov.onclick=closeDrawer;
-// ---------- drawer search ----------
+// ---------- mistake review: remember wrong answers & practise ----------
+const MISTAKE_KEY='lunaMistakes';
+const SYNC_URL=null; // set to e.g. 'https://your-api.example.com' to enable Neon sync
+function getMistakes(){return store.get(MISTAKE_KEY,[])}
+function saveMistakes(list){store.set(MISTAKE_KEY,list.slice(0,80));syncMistakes(list)}
+function syncMistakes(list){if(!SYNC_URL||!list.length)return;try{fetch(SYNC_URL+'/api/sync',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({student:'ADA',answers:list.map(m=>({topic:'review',question:m.q,correct:m.choices[m.a],chosen:null,was_correct:false}))})}).catch(()=>{})}catch(e){}}
+function recordMistake(item){if(!item||item.q===undefined)return;const list=getMistakes();const i=list.findIndex(x=>x.q===item.q);if(i>=0)list[i]=item;else list.push(item);saveMistakes(list);renderMistakeCards()}
+function clearMistake(q){saveMistakes(getMistakes().filter(x=>x.q!==q))}
+function renderMistakeCards(){const c=$('#mistakeCards');if(!c)return;const list=getMistakes();if(!list.length){c.innerHTML='';return}c.innerHTML=`<div class="box tip" id="mistakeBox"><b>🧠 Words to practise</b> — you missed ${list.length} question${list.length===1?'':'s'} in quizzes. Tap the button to try them again!<div class="row" style="margin-top:.5rem"><button class="btn small alt" id="practiseBtn">🔁 Practise mistakes</button><button class="btn small ghost" id="clearMistakes">✖ Clear</button></div></div>`;$('#practiseBtn').onclick=()=>openPractiseModal();$('#clearMistakes').onclick=()=>{saveMistakes([]);renderMistakeCards()}}
+function openPractiseModal(){const list=getMistakes();if(!list.length)return;const m=makeModal('mistakeModal',`<h2>🧠 Practise your mistakes</h2><div id="mistakeQuiz" class="quiz"></div><div class="row" style="justify-content:center;margin-top:.8rem"><button class="btn ghost" id="mistakeClose">Close</button></div>`);m.classList.add('show');quiz('mistakeQuiz',list,{count:list.length,onDone:(s,t)=>{if(s>=Math.ceil(t/2)){saveMistakes([]);renderMistakeCards()}}});$('#mistakeClose').onclick=()=>m.classList.remove('show')}
+
 const _ds=$('#drawerSearch');
 if(_ds){_ds.oninput=()=>{const q=_ds.value.trim().toLowerCase();$$('.mod',$('#courseDrawer')).forEach(mod=>{let vis=0;const head=mod.querySelector('b');$$('a',mod).forEach(a=>{const ok=!q||a.textContent.toLowerCase().includes(q)||(head&&head.textContent.toLowerCase().includes(q));a.style.display=ok?'':'none';if(ok)vis++});mod.style.display=vis?'':'none'});const e=$('#drawerEmpty');if(e)e.style.display=$$('.mod',$('#courseDrawer')).some(m=>m.style.display!=='none')?'none':'block'}};
 // ---------- Esc closes overlays ----------

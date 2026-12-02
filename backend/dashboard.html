@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luna · Parent / Teacher Dashboard</title>
+<style>
+  :root{--pink:#ff8fb1;--purple:#a78bfa;--bk:#2b2440;--mut:#6f6a85;--ok:#0f9d6b;--bad:#d64545}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Trebuchet MS','Segoe UI',sans-serif;color:var(--bk);background:linear-gradient(160deg,#fff0f6,#eef2ff);min-height:100vh;padding:1.2rem}
+  .wrap{max-width:900px;margin:0 auto}
+  h1{font-size:1.5rem}
+  .card{background:#fff;border-radius:16px;box-shadow:0 6px 18px rgba(80,60,120,.12);padding:1rem 1.2rem;margin:1rem 0}
+  input,select{font:inherit;padding:.5rem .7rem;border:2px solid #e7dfff;border-radius:10px;margin-right:.5rem}
+  button{font:inherit;font-weight:800;background:var(--purple);color:#fff;border:none;border-radius:10px;padding:.55rem 1rem;cursor:pointer}
+  button.ghost{background:#fff;color:var(--bk);border:2px solid #e7dfff}
+  .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+  .muted{color:var(--mut);font-size:.9rem}
+  table{width:100%;border-collapse:collapse;margin-top:.6rem}
+  th,td{text-align:left;padding:.5rem .6rem;border-bottom:1px solid #f1e8ff;font-size:.95rem}
+  th{color:var(--mut);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+  .ok{color:var(--ok);font-weight:800}
+  .bad{color:var(--bad);font-weight:800}
+  .bar{height:8px;background:#f3efff;border-radius:999px;overflow:hidden;margin-top:.3rem}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--purple))}
+  .err{background:#ffe3e3;border:2px solid var(--bad);color:var(--bad);border-radius:12px;padding:.6rem .9rem;margin:1rem 0;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🪐 Luna's English Adventure — Parent / Teacher view</h1>
+  <p class="muted">Live tracking of what ADA has done and which questions she got wrong. Nothing here is visible on her course page.</p>
+
+  <div class="card row">
+    <label>API base
+      <input id="apiBase" value="http://localhost:8787" size="30">
+    </label>
+    <label>Admin key
+      <input id="adminKey" type="password" placeholder="x-admin-key" size="24">
+    </label>
+    <button id="connectBtn">Connect</button>
+  </div>
+
+  <div id="err" class="err" style="display:none"></div>
+
+  <div class="card" id="studentsCard" style="display:none">
+    <h3>Students</h3>
+    <div id="students"></div>
+  </div>
+
+  <div class="card" id="summaryCard" style="display:none">
+    <h3 id="summaryTitle">Summary</h3>
+    <table>
+      <tr><th>Stars</th><th>Topics done</th><th>Recent mistakes</th></tr>
+      <tr>
+        <td id="sumStars" class="ok">—</td>
+        <td id="sumTopics">—</td>
+        <td id="sumMistakes">—</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card" id="mistakesCard" style="display:none">
+    <h3>Wrong answers (most recent first)</h3>
+    <table>
+      <tr><th>Topic</th><th>Question</th><th>Wrong answer</th><th>Correct</th><th>When</th></tr>
+      <tbody id="mistakesBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+let API, KEY;
+
+async function api(path, opts) {
+  const r = await fetch(API + path, Object.assign({ headers: { 'x-admin-key': KEY, 'Content-Type': 'application/json' } }, opts));
+  if (!r.ok) throw new Error((await r.json()).error || r.status);
+  return r.json();
+}
+
+$('#connectBtn').onclick = async () => {
+  API = $('#apiBase').value.trim().replace(/\/$/, '');
+  KEY = $('#adminKey').value.trim();
+  $('#err').style.display = 'none';
+  try {
+    const { students } = await api('/api/students');
+    $('#studentsCard').style.display = 'block';
+    $('#students').innerHTML = students.length
+      ? '<table><tr><th>ID</th><th>Name</th><th>Stars</th><th>Topics done</th><th></th></tr>' +
+        students.map(s => `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.stars}</td><td>${s.topics_done}</td>` +
+        `<td><button data-id="${s.id}" data-name="${s.name}">View</button></td></tr>`).join('') + '</table>'
+      : '<p class="muted">No students yet — ADA needs to sync at least once.</p>';
+    document.querySelectorAll('#students button').forEach(b => b.onclick = () => loadStudent(b.dataset.id, b.dataset.name));
+  } catch (e) {
+    $('#err').textContent = 'Connection failed: ' + e.message;
+    $('#err').style.display = 'block';
+  }
+};
+
+async function loadStudent(id, name) {
+  try {
+    const summary = await api(`/api/student/${id}/summary`);
+    const { mistakes } = await api(`/api/student/${id}/mistakes`);
+    $('#summaryTitle').textContent = `${name} — live progress`;
+    $('#sumStars').textContent = summary.stars;
+    $('#sumTopics').textContent = `${summary.topics_done} / ${summary.topics_total}`;
+    $('#sumMistakes').textContent = mistakes.length;
+    $('#summaryCard').style.display = 'block';
+    $('#mistakesCard').style.display = 'block';
+    $('#mistakesBody').innerHTML = mistakes.length
+      ? mistakes.map(m => `<tr><td>${m.topic_id}</td><td>${m.question}</td><td class="bad">${m.chosen || '—'}</td><td class="ok">${m.correct}</td><td class="muted">${new Date(m.answered_at).toLocaleString()}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="muted">No mistakes recorded. 🎉</td></tr>';
+  } catch (e) {
+    $('#err').textContent = 'Load failed: ' + e.message;
+    $('#err').style.display = 'block';
+  }
+}
+</script>
+</body>
+</html>

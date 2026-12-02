@@ -162,3 +162,25 @@ section{background:rgba(255,255,255,.88);backdrop-filter:blur(4px)}
   *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
   html{scroll-behavior:auto}
 }
+
+/* ============ coursebook module accent colours ============ */
+.mod-a1{--accent:#ff8fb1;--accent-soft:#fff0f6}
+.mod-a2{--accent:#a78bfa;--accent-soft:#f3efff}
+.mod-a3{--accent:#6cc4ff;--accent-soft:#eef7ff}
+.mod-a4{--accent:#4fd1a0;--accent-soft:#e9fbf3}
+.mod-a5{--accent:#ffb84d;--accent-soft:#fff4e0}
+.mod-a6{--accent:#f473b6;--accent-soft:#fdeef6}
+.mod-a7{--accent:#2dd4bf;--accent-soft:#e5faf7}
+section[class*="mod-a"]{border-top:6px solid var(--accent);border-left:2px solid var(--accent-soft);border-right:2px solid var(--accent-soft);border-bottom:2px solid var(--accent-soft)}
+.hero[class*="mod-a"]{border-top:6px solid rgba(255,255,255,.55)}
+.mod-card{border-top:6px solid var(--accent,var(--pink))}
+.mod-card h3::before{content:"";display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--accent,var(--pink));margin-right:.4rem;vertical-align:.08em}
+.module-head .line{background:linear-gradient(90deg,var(--accent,var(--pink)),transparent)}
+.module-head h2{color:var(--accent,var(--purple-d))}
+.drawer .mod>b{color:var(--accent,var(--purple-d))}
+
+/* ============ mistake / review cards ============ */
+#mistakeBox{border:2px dashed var(--purple);background:#fbf7ff}
+#mistakeBox .btn{margin-right:.3rem}
+@media (max-width:640px){#mistakeBox .row{gap:.35rem}}
+
