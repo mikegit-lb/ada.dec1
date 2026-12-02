@@ -94,7 +94,18 @@ function spell(containerId,items,onDone){const c=document.getElementById(contain
   $('.check',c).onclick=go;inp.onkeydown=e=>{if(e.key==='Enter')go()};
  }
  function next(){i++;if(i<items.length)render();else{c.innerHTML=`<div class="box tip"><b>🏁 Spelling bee finish!</b> ${score}/${items.length} ⭐</div>`;if(onDone)onDone()}}
- render()}// ---------- focus timer ----------
+ render()}
+ // ---------- word scramble ----------
+ function scramble(containerId,items,onDone){const c=document.getElementById(containerId);let i=0,score=0,letters=[],built=[];
+  function draw(){const it=items[i];
+   c.innerHTML=`<div class="q-meta">Word ${i+1} / ${items.length} · ⭐ ${score} — unscramble it</div><div class="center"><span style="font-size:3.6rem">${it.em}</span><p class="muted">${it.hint}</p></div><div class="slot" id="scSlot" style="min-height:44px"></div><div class="bank" id="scBank"></div><div class="row" style="justify-content:center"><button class="btn small check">✔ Check</button><button class="btn small ghost clear">↺ Clear</button></div><div class="feedback center"></div>`;
+   const slotEl=$('#scSlot',c),bankEl=$('#scBank',c);
+   slotEl.innerHTML='';built.forEach((w,k)=>{const s=document.createElement('span');s.className='chip';s.textContent=w;s.onclick=()=>{built.splice(k,1);letters.splice(k,0,w);draw()};slotEl.appendChild(s)});
+   bankEl.innerHTML='';letters.forEach((w,k)=>{const s=document.createElement('span');s.className='chip';s.textContent=w;s.onclick=()=>{letters.splice(k,1);built.push(w);draw()};bankEl.appendChild(s)});
+   $('.check',c).onclick=()=>{const got=built.join('');const f=$('.feedback',c);if(got===it.w){score++;addStar();f.className='feedback ok center';f.textContent='🎉 Correct!';setTimeout(next,900)}else{wrongSnd();f.className='feedback no center';f.textContent='🙈 Try again!'}};
+   $('.clear',c).onclick=()=>{letters=shuffle([...items[i].w.split('')]);built=[];draw()};}
+  function next(){i++;if(i<items.length){letters=shuffle([...items[i].w.split('')]);built=[];draw()}else{c.innerHTML=`<div class="box tip"><b>🏁 Unscramble finish!</b> ${score}/${items.length} ⭐</div>`;if(onDone)onDone()}}
+  letters=shuffle([...items[0].w.split('')]);built=[];draw()}// ---------- focus timer ----------
 let tLeft=300,tRun=false,tId=null;
 function fmt(s){return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 function renderT(){$('#timerText').textContent=fmt(tLeft)}
@@ -191,6 +202,8 @@ function sequence(containerId,steps,onDone){const c=document.getElementById(cont
 // ================= MORE RENDERERS =================
 function renderSpeak2(){const q=$('#speakQuestions2');q.innerHTML='';SPEAK_QS2.forEach(item=>{const d=document.createElement('div');d.className='speak-q';d.innerHTML=`<div class="q">❓ ${item.q}</div><div class="a">💬 ${item.a}</div><div class="row"><button class="btn small ghost speak" data-say="${item.a}">🔊 Listen</button><button class="btn small alt said-q2">🎤 I answered!</button></div>`;$('.said-q2',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('speaking');d.style.borderColor='var(--green)'};q.appendChild(d)})}
 function renderRoleplays2(){const c=$('#roleplayList2');c.innerHTML='';ROLEPLAYS2.forEach(r=>{const d=document.createElement('div');d.className='roleplay';d.innerHTML=`<h3>${r.em} ${r.title}</h3><div class="scene"><b>Scene:</b> ${r.scene}<br><b>Roles:</b> ${r.roles}<br><b>Goal:</b> ${r.goal}</div><b>Useful phrases:</b><ul>${r.phrases.map(p=>`<li>${p}</li>`).join('')}</ul><div class="row"><button class="btn small ghost speak" data-say="${r.phrases.join(' ')}">🔊 Listen to phrases</button><button class="btn small alt rp-done2">✅ We did it!</button></div>`;$('.rp-done2',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('roleplays');d.style.borderColor='var(--green)'};c.appendChild(d)})}
+function renderSpeak3(){const q=$('#speakQuestions3');if(!q)return;q.innerHTML='';SPEAK_QS3.forEach(item=>{const d=document.createElement('div');d.className='speak-q';d.innerHTML=`<div class="q">❓ ${item.q}</div><div class="a">💬 ${item.a}</div><div class="row"><button class="btn small ghost speak" data-say="${item.a}">🔊 Listen</button><button class="btn small alt said-q3">🎤 I answered!</button></div>`;$('.said-q3',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('speaking');d.style.borderColor='var(--green)'};q.appendChild(d)})}
+function renderRoleplays3(){const c=$('#roleplayList3');if(!c)return;c.innerHTML='';ROLEPLAYS3.forEach(r=>{const d=document.createElement('div');d.className='roleplay';d.innerHTML=`<h3>${r.em} ${r.title}</h3><div class="scene"><b>Scene:</b> ${r.scene}<br><b>Roles:</b> ${r.roles}<br><b>Goal:</b> ${r.goal}</div><b>Useful phrases:</b><ul>${r.phrases.map(p=>`<li>${p}</li>`).join('')}</ul><div class="row"><button class="btn small ghost speak" data-say="${r.phrases.join(' ')}">🔊 Listen to phrases</button><button class="btn small alt rp-done3">✅ We did it!</button></div>`;$('.rp-done3',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('roleplays');d.style.borderColor='var(--green)'};c.appendChild(d)})}
 function newBreak(idx){const b=ALL_BREAKS[idx===undefined?Math.floor(Math.random()*ALL_BREAKS.length):idx];breakLeft=b.t;$('#breakEmoji').textContent=b.em;$('#breakText').textContent=b.text;$('#breakTime').textContent=fmt(breakLeft);clearInterval(breakTimer);breakTimer=setInterval(()=>{breakLeft--;$('#breakTime').textContent=fmt(breakLeft);if(breakLeft<=0){clearInterval(breakTimer);correctSnd()}},1000)}
 function initMore(){
  vocabGrid('foodVocab',FOOD);vocabGrid('animalVocab',ANIMALS);vocabGrid('familyVocab',FAMILY);vocabGrid('clothesVocab',CLOTHES);vocabGrid('weatherVocab',WEATHER);vocabGrid('transportVocab',TRANSPORT);vocabGrid('placesVocab',PLACES);vocabGrid('feelingsVocab',FEELINGS);vocabGrid('numVocab',NUM);vocabGrid('dayWeekVocab',DAYS);colorGrid(COLORS);
@@ -216,6 +229,20 @@ function initMore(){
  quiz('bodyQuiz',BODY_Q,{count:6,onDone:()=>markDone('body')});
  quiz('festivalsQuiz',FESTIVALS_Q,{count:6,onDone:()=>markDone('festivals')});
  quiz('technologyQuiz',TECHNOLOGY_Q,{count:6,onDone:()=>markDone('technology')});
+  quiz('g1Quiz',G1_Q,{count:6,onDone:()=>markDone('g1')});
+  quiz('g2Quiz',G2_Q,{count:6,onDone:()=>markDone('g2')});
+  quiz('g3Quiz',G3_Q,{count:6,onDone:()=>markDone('g3')});
+  quiz('g4Quiz',G4_Q,{count:6,onDone:()=>markDone('g4')});
+  quiz('g5Quiz',G5_Q,{count:6,onDone:()=>markDone('g5')});
+  quiz('g6Quiz',G6_Q,{count:6,onDone:()=>markDone('g6')});
+  quiz('g7Quiz',G7_Q,{count:6,onDone:()=>markDone('g7')});
+  quiz('g8Quiz',G8_Q,{count:6,onDone:()=>markDone('g8')});
+  quiz('g9Quiz',G9_Q,{count:6,onDone:()=>markDone('g9')});
+  quiz('g10Quiz',G10_Q,{count:6,onDone:()=>markDone('g10')});
+  vocabGrid('shapeVocab',SHAPES);vocabGrid('jobVocab',JOBS);
+  quiz('shapeQuiz',SHAPES_Q,{count:6,onDone:()=>markDone('shapes')});
+  quiz('jobQuiz',JOBS_Q,{count:6,onDone:()=>markDone('jobs')});
+  scramble('game11',SCRAMBLE_WORDS,()=>markDone('games'));
  quiz('read5Quiz',READ5_Q,{count:4});
  quiz('read6Quiz',READ6_Q,{count:4,onDone:()=>markDone('reading')});
  match('gameQaMatch',QA_PAIRS);
@@ -224,7 +251,7 @@ function initMore(){
  bank('gameBank',BANK_Q,{count:6,onDone:()=>markDone('games')});
  match('gameMatch2',FOOD_PAIRS);
  quiz('reviewQuiz',REVIEW_Q.concat(REVIEW2_Q),{count:8,onDone:(s,t)=>{markDone('review');const a=$('#certArea');if(s>=6){a.innerHTML=`<div class="box tip center"><h3>🎉 Wow! ${s}/${t}!</h3><p>You win the certificate!</p><button class="btn" id="getCert">🏆 Get my certificate</button></div>`;$('#getCert').onclick=()=>showCert(s,t)}else{a.innerHTML=`<div class="box warn center"><h3>💪 Good try! ${s}/${t}</h3><p>Review the games and try again — you can do it!</p></div>`}}});
- renderSpeak2();renderRoleplays2();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();renderModuleGrid();renderModLabels();renderStats();
+ renderSpeak2();renderRoleplays2();renderSpeak3();renderRoleplays3();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();renderModuleGrid();renderModLabels();renderStats();
 }
 // ---------- alphabet ----------
 function alphaGrid(items){const c=$('#alphaGrid');c.innerHTML='';items.forEach(([l,w,em])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji" style="font-size:2.4rem;font-weight:800">${l}</span><div class="word">${w}</div><button class="btn small ghost speak" data-say="${l} is for ${w}.">🔊</button>`;c.appendChild(d)})}
@@ -245,13 +272,14 @@ const _wg=$('#wsGenerate');if(_wg)_wg.onclick=generateWorksheet;
 const MODULES=[
  {no:'Module 1',title:'Me & Everyday English',ids:['day','simple','continuous','adjectives']},
  {no:'Module 2',title:'Home, School & Activities',ids:['school','house','subjects','sports','musicart']},
- {no:'Module 3',title:'My World',ids:['countries','hobbies','food','animals','family','clothes','weather','transport','places','feelings','travel','nature','shopping','body','festivals','technology']},
+ {no:'Module 3',title:'My World',ids:['countries','hobbies','food','animals','family','clothes','weather','transport','places','feelings','travel','nature','shopping','body','festivals','technology','shapes','jobs']},
  {no:'Module 4',title:'Time, Letters & Classroom',ids:['numbers','alphabet','classroom']},
- {no:'Module 5',title:'Practice & Fun',ids:['reading','speaking','roleplays','games','ideabank']},
- {no:'Module 6',title:'Finish & Celebrate',ids:['progress','worksheet','review']}
+ {no:'Module 5',title:'Grammar Lab',ids:['g1','g2','g3','g4','g5','g6','g7','g8','g9','g10']},
+  {no:'Module 6',title:'Practice & Fun',ids:['reading','speaking','roleplays','games','ideabank']},
+ {no:'Module 7',title:'Finish & Celebrate',ids:['progress','worksheet','review']}
 ];
-const VOCAB_SETS=[DAY,SCHOOL,HOUSE,COUNTRIES,HOBBIES,ADJS,FOOD,ANIMALS,FAMILY,CLOTHES,WEATHER,TRANSPORT,PLACES,FEELINGS,NUM,DAYS,COLORS,SUBJECTS,SPORTS,MUSICART,TRAVEL,NATURE,SHOPPING,BODY,FESTIVALS,TECHNOLOGY,ALPHABET,CLASSROOM];
-const Q_SETS=[DAY_Q,SIMPLE_Q,CONT_Q,ADJ_Q,SCHOOL_Q,HOUSE_Q,COUNTRY_Q,HOBBY_Q,READ1_Q,READ2_Q,READ3_Q,READ4_Q,GAME_Q,ODD_Q,REVIEW_Q,REVIEW2_Q,FOOD_Q,ANIMAL_Q,FAMILY_Q,CLOTHES_Q,WEATHER_Q,TRANSPORT_Q,PLACES_Q,FEELINGS_Q,NUM_Q,COLOR_Q,READ5_Q,READ6_Q,ALPHABET_Q,CLASSROOM_Q,SUBJECTS_Q,SPORTS_Q,MUSICART_Q,TRAVEL_Q,NATURE_Q,SHOPPING_Q,BODY_Q,FESTIVALS_Q,TECHNOLOGY_Q];
+const VOCAB_SETS=[DAY,SCHOOL,HOUSE,COUNTRIES,HOBBIES,ADJS,FOOD,ANIMALS,FAMILY,CLOTHES,WEATHER,TRANSPORT,PLACES,FEELINGS,NUM,DAYS,COLORS,SUBJECTS,SPORTS,MUSICART,TRAVEL,NATURE,SHOPPING,BODY,FESTIVALS,TECHNOLOGY,ALPHABET,CLASSROOM,SHAPES,JOBS];
+const Q_SETS=[DAY_Q,SIMPLE_Q,CONT_Q,ADJ_Q,SCHOOL_Q,HOUSE_Q,COUNTRY_Q,HOBBY_Q,READ1_Q,READ2_Q,READ3_Q,READ4_Q,GAME_Q,ODD_Q,REVIEW_Q,REVIEW2_Q,FOOD_Q,ANIMAL_Q,FAMILY_Q,CLOTHES_Q,WEATHER_Q,TRANSPORT_Q,PLACES_Q,FEELINGS_Q,NUM_Q,COLOR_Q,READ5_Q,READ6_Q,ALPHABET_Q,CLASSROOM_Q,SUBJECTS_Q,SPORTS_Q,MUSICART_Q,TRAVEL_Q,NATURE_Q,SHOPPING_Q,BODY_Q,FESTIVALS_Q,TECHNOLOGY_Q,G1_Q,G2_Q,G3_Q,G4_Q,G5_Q,G6_Q,G7_Q,G8_Q,G9_Q,G10_Q,SHAPES_Q,JOBS_Q];
 function modProgress(ids){return {d:ids.filter(id=>done.has(id)).length,t:ids.length}}
 function renderModLabels(){MODULES.forEach((m,i)=>{const el=document.querySelector('[data-mod="m'+(i+1)+'"]');if(el){const p=modProgress(m.ids);el.textContent=p.d+'/'+p.t}})}
 function renderModuleGrid(){const c=$('#moduleGrid');if(!c)return;c.innerHTML='';MODULES.forEach(m=>{const p=modProgress(m.ids);const topics=m.ids.map(id=>{const s=document.getElementById(id);return s?secTitle(s):''}).filter(Boolean);const card=document.createElement('div');card.className='mod-card';card.innerHTML=`<h3>${m.no} · ${m.title}</h3><p>${m.ids.length} topics: ${topics.slice(0,4).join(', ')}${topics.length>4?' …':''}</p><div class="bar"><i style="width:${Math.round(p.d/p.t*100)}%"></i></div><a class="go" href="#${m.ids[0]}">Start module ▶</a>`;c.appendChild(card)})}
@@ -262,4 +290,9 @@ function renderStats(){const w=VOCAB_SETS.reduce((a,x)=>a+x.length,0);const q=Q_
 const _cb=$('#courseBtn');if(_cb)_cb.onclick=openDrawer;
 const _dc=$('#drawerClose');if(_dc)_dc.onclick=closeDrawer;
 const _ov=$('#overlay');if(_ov)_ov.onclick=closeDrawer;
+// ---------- drawer search ----------
+const _ds=$('#drawerSearch');
+if(_ds){_ds.oninput=()=>{const q=_ds.value.trim().toLowerCase();$$('.mod',$('#courseDrawer')).forEach(mod=>{let vis=0;const head=mod.querySelector('b');$$('a',mod).forEach(a=>{const ok=!q||a.textContent.toLowerCase().includes(q)||(head&&head.textContent.toLowerCase().includes(q));a.style.display=ok?'':'none';if(ok)vis++});mod.style.display=vis?'':'none'});const e=$('#drawerEmpty');if(e)e.style.display=$$('.mod',$('#courseDrawer')).some(m=>m.style.display!=='none')?'none':'block'}};
+// ---------- Esc closes overlays ----------
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeDrawer();if(mapModal)mapModal.classList.remove('show');$$('.modal.show').forEach(x=>x.classList.remove('show'))}});
 document.addEventListener('DOMContentLoaded',initMore);

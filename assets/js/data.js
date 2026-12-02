@@ -90,7 +90,8 @@ const ROLEPLAYS2=[
  {em:'🩺',title:'At the doctor',scene:'You feel sick. Go to the doctor.',roles:'You and a doctor.',phrases:['Hello, doctor.','I feel sick.','Does it hurt?','Thank you, doctor.'],goal:'Say how you feel.'}
 ];
 const BREAKS2=[{em:'🐘',text:'Swing your arms like an elephant trunk.',t:20},{em:'🦆',text:'Waddle like a duck 5 steps.',t:20},{em:'🌳',text:'Grow tall like a tree, then shake your leaves.',t:20},{em:'😴',text:'Pretend to sleep for 10 seconds. Shhh!',t:15},{em:'🤖',text:'Move like a slow robot.',t:20},{em:'🎈',text:'Bounce like a balloon.',t:20},{em:'🦘',text:'Hop like a kangaroo 5 times.',t:20},{em:'🧊',text:'Freeze like ice! Don’t move.',t:15}];
-const ALL_BREAKS=BREAKS.concat(BREAKS2);
+const BREAKS3=[{em:'🐦',text:'Flap your wings like a bird 5 times.',t:20},{em:'🐙',text:'Wiggle like an octopus. Wibble wobble!',t:20},{em:'🐒',text:'Jump like a monkey, then climb up!',t:20},{em:'🌬️',text:'Blow out 3 imaginary candles. Whoosh!',t:15},{em:'🏋️',text:'Lift heavy boxes with strong arms.',t:20},{em:'🦋',text:'Cup your hands and fly like a butterfly.',t:20},{em:'🎯',text:'Touch your nose, then your toes, fast!',t:20},{em:'😌',text:'Relax. Close your eyes. You did great!',t:20}];
+const ALL_BREAKS=BREAKS.concat(BREAKS2,BREAKS3);
 // ---------- alphabet & classroom ----------
 const ALPHABET=[['A','apple','🍎'],['B','book','📖'],['C','cat','🐱'],['D','dog','🐶'],['E','egg','🍳'],['F','fish','🐟'],['G','girl','👧'],['H','hat','🎩'],['I','ice cream','🍦'],['J','juice','🧃'],['K','kite','🪁'],['L','lion','🦁'],['M','milk','🥛'],['N','nose','👃'],['O','orange','🍊'],['P','pencil','✏️'],['Q','queen','👸'],['R','rabbit','🐰'],['S','sun','☀️'],['T','tiger','🐯'],['U','umbrella','☂️'],['V','van','🚐'],['W','window','🪟'],['X','box','📦'],['Y','yoyo','🪀'],['Z','zebra','🦓']];
 const ALPHABET_Q=[{q:'Apple starts with ___.',choices:['A','B','C'],a:0},{q:'Cat starts with ___.',choices:['C','D','B'],a:0},{q:'Dog starts with ___.',choices:['D','C','B'],a:0},{q:'Fish starts with ___.',choices:['F','G','H'],a:0},{q:'Kite starts with ___.',choices:['L','M','K'],a:2},{q:'Tiger starts with ___.',choices:['S','U','T'],a:2},{q:'___ is for orange.',choices:['O','P','Q'],a:0},{q:'Z is for ___.',choices:['zoo','zero','zebra'],a:2}];
@@ -118,3 +119,110 @@ const BODY_Q=[{q:'Touch your ___.',choices:['head','hand','foot'],a:0},{q:'I hav
 const FESTIVALS_Q=[{q:'Happy ___!',choices:['birthday','holiday','Christmas'],a:0},{q:'I have a ___.',choices:['present','cake','party'],a:2},{q:'I have got a ___.',choices:['present','party','card'],a:0},{q:'The ___ is sweet.',choices:['balloon','present','cake'],a:2},{q:'Merry ___!',choices:['Christmas','Halloween','birthday'],a:0},{q:'Happy ___!',choices:['Halloween','Christmas','birthday'],a:0},{q:'I have got a ___.',choices:['card','cake','present'],a:0},{q:'The ___ is red.',choices:['card','party','balloon'],a:2}];
 const TECHNOLOGY_Q=[{q:'I use a ___.',choices:['phone','TV','game'],a:0},{q:'I use a ___.',choices:['phone','photo','computer'],a:2},{q:'I watch ___.',choices:['TV','video','game'],a:0},{q:'I play a ___.',choices:['game','phone','tablet'],a:0},{q:'I use the ___.',choices:['TV','video','internet'],a:2},{q:'I take a ___.',choices:['photo','game','computer'],a:0},{q:'I watch a ___.',choices:['video','photo','internet'],a:0},{q:'I use a ___.',choices:['phone','TV','tablet'],a:2}];
 Object.assign(WORKSHEET_TOPICS,{subjects:{label:'🏫 Subjects',pool:SUBJECTS_Q},sports:{label:'⚽ Sports',pool:SPORTS_Q},musicart:{label:'🎵 Music & Art',pool:MUSICART_Q},travel:{label:'🧳 Travel',pool:TRAVEL_Q},nature:{label:'🌿 Nature',pool:NATURE_Q},shopping:{label:'💰 Shopping',pool:SHOPPING_Q},body:{label:'🧍 Body',pool:BODY_Q},festivals:{label:'🎉 Festivals',pool:FESTIVALS_Q},technology:{label:'💻 Technology',pool:TECHNOLOGY_Q}});
+// ================= GRAMMAR LAB QUIZ POOLS =================
+const G1_Q=[
+ {q:'one book → two ___',choices:['book','books','bookes'],a:1},
+ {q:'one box → two ___',choices:['boxes','boxs','box'],a:0},
+ {q:'one baby → two ___',choices:['babies','babys','baby'],a:0},
+ {q:'one man → two ___',choices:['mans','men','man'],a:1},
+ {q:'one child → two ___',choices:['childs','children','child'],a:1},
+ {q:'one foot → two ___',choices:['feet','foots','foot'],a:0},
+ {q:'one watch → two ___',choices:['watches','watchs','watch'],a:0},
+ {q:'one cat → two ___',choices:['cates','cat','cats'],a:2}];
+const G2_Q=[
+ {q:'___ apple 🍎',choices:['a','an','the'],a:1},
+ {q:'___ book 📖',choices:['a','an','the'],a:0},
+ {q:'___ egg 🥚',choices:['an','a','the'],a:0},
+ {q:'___ cat 🐱',choices:['an','a','the'],a:1},
+ {q:'___ orange 🍊',choices:['a','an','the'],a:1},
+ {q:'I have ___ pen. 🖊',choices:['a','an'],a:0},
+ {q:'She has ___ umbrella. ☂️',choices:['a','an'],a:1},
+ {q:'___ sun is hot. ☀️',choices:['A','The','An'],a:1}];
+const G3_Q=[
+ {q:'___ a cat on the sofa.',choices:['There is','There are'],a:0},
+ {q:'___ two dogs in the garden.',choices:['There is','There are'],a:1},
+ {q:'___ a book on the desk.',choices:['There is','There are'],a:0},
+ {q:'___ three apples.',choices:['There are','There is'],a:0},
+ {q:'___ a lamp?',choices:['Are there','Is there'],a:1},
+ {q:'___ any milk?',choices:['Is there','Are there'],a:0},
+ {q:'There ___ a big tree.',choices:['are','is'],a:1},
+ {q:'There ___ many stars.',choices:['are','is'],a:0}];
+const G4_Q=[
+ {q:'I ___ a bike.',choices:['have got','has got'],a:0},
+ {q:'She ___ a cat.',choices:['have got','has got'],a:1},
+ {q:'They ___ two dogs.',choices:['have got','has got'],a:0},
+ {q:'He ___ a brother.',choices:['has got','have got'],a:0},
+ {q:'___ you got a pen?',choices:['Have','Has'],a:0},
+ {q:'___ she got a doll?',choices:['Have','Has'],a:1},
+ {q:'I ___ got a sister.',choices:['has','have'],a:1},
+ {q:'It ___ got four legs.',choices:['has','have'],a:0}];
+const G5_Q=[
+ {q:'I ___ swim. 🏊',choices:['can','cans','can to'],a:0},
+ {q:'She ___ dance. 💃',choices:['cans','can','canning'],a:1},
+ {q:'A fish ___ fly. 🐟',choices:['cannot','can','can to'],a:0},
+ {q:'___ you run? 🏃',choices:['Do','Can','Is'],a:1},
+ {q:'A bird ___ fly. 🦜',choices:['can','cannot','cans'],a:0},
+ {q:'They ___ play football.',choices:['can','cans','canning'],a:0},
+ {q:'He ___ fly. (no wings!) 🙅',choices:['can','cannot','cans'],a:1},
+ {q:'I ___ ride a bike. 🚲',choices:['can to','can','cans'],a:1}];
+const G6_Q=[
+ {q:'This is ___ book. (I)',choices:['my','your','his'],a:0},
+ {q:'___ name is Mia. (she)',choices:['His','Her','Your'],a:1},
+ {q:'___ dog is big. (he)',choices:['His','Her','Your'],a:0},
+ {q:'This is ___ pen. (you)',choices:['my','your','his'],a:1},
+ {q:'___ house is new. (they)',choices:['His','Their','Her'],a:1},
+ {q:'___ school is big. (we)',choices:['Our','Their','His'],a:0},
+ {q:'The cat likes ___ food. (it)',choices:['their','its','her'],a:1},
+ {q:'___ mum is kind. (I)',choices:['My','Your','His'],a:0}];
+const G7_Q=[
+ {q:'The cat is ___ the box. 📦',choices:['on','in','under'],a:1},
+ {q:'The book is ___ the desk. 📖',choices:['on','in','under'],a:0},
+ {q:'The ball is ___ the chair. ⚽',choices:['on','under','in'],a:1},
+ {q:'The lamp is ___ the bed. 💡',choices:['in','next to','under'],a:1},
+ {q:'The tree is ___ the house. 🌳',choices:['in','on','behind'],a:2},
+ {q:'The dog is ___ the table. 🐶',choices:['under','on','in'],a:0},
+ {q:'The picture is ___ the wall. 🖼️',choices:['on','in','under'],a:0},
+ {q:'The car is ___ the garage. 🚗',choices:['on','in','under'],a:1}];
+const G8_Q=[
+ {q:'___ is your name? 👤',choices:['Where','What','Who'],a:1},
+ {q:'___ do you live? 🏠',choices:['Where','What','Who'],a:0},
+ {q:'___ is that boy? 👦',choices:['What','Who','Where'],a:1},
+ {q:'___ is your birthday? 🎂',choices:['Where','When','Who'],a:1},
+ {q:'___ are you sad? 😢',choices:['Why','What','How'],a:0},
+ {q:'___ are you? I am fine. 😄',choices:['What','How','Who'],a:1},
+ {q:'___ is this? It is a book. 📖',choices:['What','Who','Where'],a:0},
+ {q:'___ old are you? 🔢',choices:['What','Who','How'],a:2}];
+const G9_Q=[
+ {q:'I like ___. 🏊',choices:['swim','swimming','to swim'],a:1},
+ {q:'She loves ___. 🎨',choices:['draw','drawing','to draw'],a:1},
+ {q:'He doesn’t like ___. 🍳',choices:['cooking','cook','to cook'],a:0},
+ {q:'___ you like dancing? 💃',choices:['Does','Do','Are'],a:1},
+ {q:'I like ___. ⚽',choices:['playing','play','to play'],a:0},
+ {q:'She likes ___. 📖',choices:['reading','read','to read'],a:0},
+ {q:'I don’t like ___. 🏃',choices:['run','running','to run'],a:1},
+ {q:'They like ___. 🎤',choices:['sing','singing','to sing'],a:1}];
+const G10_Q=[
+ {q:'___ down, please. 🪑',choices:['Sit','Stand','Open'],a:0},
+ {q:'___ to the teacher. 👂',choices:['Look','Listen','Open'],a:1},
+ {q:'___ your book. 📖',choices:['Listen','Open','Sit'],a:1},
+ {q:'Don’t ___ in the classroom. 🙅',choices:['run','sit','listen'],a:0},
+ {q:'___ up! ⬆️',choices:['Sit','Stand','Listen'],a:1},
+ {q:'Don’t ___. 🤫',choices:['sit','shout','open'],a:1},
+ {q:'___ your eyes. 😴',choices:['Open','Close','Sit'],a:1},
+ {q:'Please ___. ⏳',choices:['Run','Wait','Open'],a:1}];
+// ================= NEW VOCAB TOPICS =================
+const SHAPES=[['⭕','circle','A ball is a circle.'],['⬜','square','A tile is a square.'],['🔺','triangle','A slice is a triangle.'],['▭','rectangle','A door is a rectangle.'],['⭐','star','The star is yellow.'],['❤️','heart','The heart is pink.'],['🥚','oval','An egg is an oval.'],['🔷','diamond','The diamond is blue.']];
+const SHAPES_Q=[{q:'A ball is a ___.',choices:['circle','square','triangle'],a:0},{q:'A ___ has three sides.',choices:['triangle','square','circle'],a:0},{q:'A door is a ___.',choices:['circle','heart','rectangle'],a:2},{q:'A ___ has four sides.',choices:['square','oval','star'],a:0},{q:'A star has ___ points.',choices:['five','three','two'],a:0},{q:'An egg is an ___.',choices:['oval','square','circle'],a:0},{q:'A heart is ___.',choices:['pink','blue','green'],a:0},{q:'A ___ has four equal sides.',choices:['diamond','circle','oval'],a:0}];
+const JOBS=[['👩⚕️','doctor','The doctor helps sick people.'],['👩‍🏫','teacher','The teacher helps us learn.'],['👨‍🌾','farmer','The farmer grows food.'],['👮','police officer','The police officer keeps us safe.'],['👨‍🍳','chef','The chef cooks food.'],['🚒','firefighter','The firefighter puts out fires.'],['🚗','driver','The driver drives a bus.'],['👷','builder','The builder makes houses.']];
+const JOBS_Q=[{q:'The ___ helps sick people.',choices:['doctor','driver','chef'],a:0},{q:'The ___ helps us learn.',choices:['teacher','farmer','builder'],a:0},{q:'The ___ grows food.',choices:['farmer','doctor','driver'],a:0},{q:'The ___ puts out fires.',choices:['chef','firefighter','teacher'],a:1},{q:'The ___ cooks food.',choices:['builder','chef','police officer'],a:1},{q:'The ___ keeps us safe.',choices:['farmer','police officer','chef'],a:1},{q:'The ___ drives a bus.',choices:['driver','doctor','farmer'],a:0},{q:'The ___ makes houses.',choices:['builder','chef','teacher'],a:0}];
+const SCRAMBLE_WORDS=[{em:'🐱',w:'cat',hint:'Says meow.'},{em:'🌞',w:'sun',hint:'Up in the sky.'},{em:'🏠',w:'house',hint:'You live here.'},{em:'🍎',w:'apple',hint:'A red fruit.'},{em:'⚽',w:'ball',hint:'You kick it.'},{em:'🐶',w:'dog',hint:'Says woof.'},{em:'📖',w:'book',hint:'You read it.'},{em:'🌳',w:'tree',hint:'It is tall and green.'}];
+const SPEAK_QS3=[{q:'What is your favourite shape?',a:'My favourite shape is a star.'},{q:'Who helps you at home?',a:'My mum and my dad help me.'},{q:'What does a doctor do?',a:'A doctor helps sick people.'},{q:'What can you do well?',a:'I can swim and draw.'},{q:'What is your favourite colour?',a:'My favourite colour is blue.'},{q:'What is your favourite food?',a:'My favourite food is pasta.'},{q:'Do you like swimming?',a:'Yes, I like swimming.'},{q:'What is the weather like today?',a:'It is sunny.'},{q:'Where do you live?',a:'I live in a house.'},{q:'How do you go to school?',a:'I go by bus.'},{q:'What is your favourite subject?',a:'My favourite subject is English.'},{q:'What do you do after school?',a:'I do my homework.'},{q:'What is in your room?',a:'There is a bed and a lamp.'},{q:'What is your favourite animal?',a:'My favourite animal is a cat.'},{q:'What did you do this morning?',a:'I woke up and had breakfast.'},{q:'What is your favourite place?',a:'My favourite place is the park.'},{q:'Do you have a pet?',a:'Yes, I have a dog.'},{q:'What is your name?',a:'My name is ...'},{q:'How many brothers have you got?',a:'I have got one brother.'},{q:'What do you like to eat for breakfast?',a:'I like bread and milk.'}];
+const ROLEPLAYS3=[
+ {em:'☕',title:'At the café',scene:'You go to a café. Order something to eat.',roles:'You and a waiter.',phrases:['Hello! I would like a juice, please.','How much is it?','Here you are.','Thank you!'],goal:'Order food politely.'},
+ {em:'🧭',title:'Asking directions',scene:'You are lost. Ask where the park is.',roles:'You and a stranger.',phrases:['Excuse me, where is the park?','Go straight, then left.','It is next to the shop.','Thank you very much!'],goal:'Ask for and give directions.'},
+ {em:'📚',title:'In the library',scene:'You want to borrow a book.',roles:'You and a librarian.',phrases:['Hello, I want a book, please.','Which one?','This one, please.','Can I borrow it? Yes!'],goal:'Borrow a book.'},
+ {em:'🎂',title:'At a birthday party',scene:'A friend has a party. Say happy birthday.',roles:'You and a friend.',phrases:['Happy birthday!','Thank you!','Here is your present.','Wow, thank you!'],goal:'Celebrate and give a present.'}
+];
+
+// ---------- worksheet topics: Grammar Lab + new vocab ----------
+Object.assign(WORKSHEET_TOPICS,{g1:{label:'🔢 Plural Nouns',pool:G1_Q},g2:{label:'🅰️ A / An / The',pool:G2_Q},g3:{label:'📍 There is / are',pool:G3_Q},g4:{label:'🎁 Have got',pool:G4_Q},g5:{label:"💪 Can / Can't",pool:G5_Q},g6:{label:'👉 Possessive',pool:G6_Q},g7:{label:'📍 Prepositions',pool:G7_Q},g8:{label:'❓ Wh- Questions',pool:G8_Q},g9:{label:'❤️ Like + -ing',pool:G9_Q},g10:{label:'👂 Imperatives',pool:G10_Q},shapes:{label:'🔷 Shapes',pool:SHAPES_Q},jobs:{label:'👷 Jobs',pool:JOBS_Q}});

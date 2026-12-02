@@ -152,4 +152,13 @@ section{background:rgba(255,255,255,.88);backdrop-filter:blur(4px)}
 .drawer .mod a:hover{background:#f7f2ff}
 .drawer .mod a.done{color:#0f9d6b}
 .drawer .mod a .st{font-size:.75rem}
+.drawer-search{width:100%;box-sizing:border-box;margin:0 0 .9rem;padding:.55rem .8rem;border:2px solid #e9e2f6;border-radius:12px;font-family:inherit;font-weight:600;font-size:.92rem;color:var(--ink);background:#f8f5ff}
+.drawer-search:focus{border-color:var(--purple);background:#fff;outline:none}
 @media (max-width:640px){.hero{padding:1.3rem 1rem}.hero h2{font-size:1.45rem}.mod-grid{grid-template-columns:1fr 1fr}}
+/* ---------- accessibility & reduced motion ---------- */
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px;border-radius:8px}
+.speak:focus-visible,.choice:focus-visible,.chip:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  html{scroll-behavior:auto}
+}

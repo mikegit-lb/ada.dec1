@@ -49,9 +49,21 @@
   <a href="#body">🧍 Body</a>
   <a href="#festivals">🎉 Festivals</a>
   <a href="#technology">💻 Technology</a>
+<a href="#shapes">🔷 Shapes</a>
+<a href="#jobs">👷 Jobs</a>
   <a href="#numbers">🔢 Numbers</a>
   <a href="#alphabet">🔤 Alphabet</a>
   <a href="#classroom">🏫 Classroom</a>
+  <a href="#g1">🔢 Plural</a>
+  <a href="#g2">🅰️ A/An/The</a>
+  <a href="#g3">📍 There is/are</a>
+  <a href="#g4">🎁 Have got</a>
+  <a href="#g5">💪 Can</a>
+  <a href="#g6">👉 Possessive</a>
+  <a href="#g7">📍 Prepositions</a>
+  <a href="#g8">❓ Wh- Questions</a>
+  <a href="#g9">❤️ Like + ing</a>
+  <a href="#g10">👂 Imperatives</a>
   <a href="#reading">📖 Reading</a>
   <a href="#speaking">🗣 Speaking</a>
   <a href="#roleplays">🎭 Role Plays</a>
@@ -94,9 +106,22 @@
       <a href="#body" class="map-go">🧍 Body</a>
       <a href="#festivals" class="map-go">🎉 Festivals</a>
       <a href="#technology" class="map-go">💻 Technology</a>
+      <a href="#shapes" class="map-go">🔷 Shapes</a>
+      <a href="#jobs" class="map-go">👷 Jobs</a>
       <a href="#numbers" class="map-go">🔢 Numbers</a>
       <a href="#alphabet" class="map-go">🔤 Alphabet</a>
       <a href="#classroom" class="map-go">🏫 Classroom</a>
+      <div class="map-group">🧩 Grammar Lab</div>
+      <a href="#g1" class="map-go">🔢 Plural Nouns</a>
+      <a href="#g2" class="map-go">🅰️ A / An / The</a>
+      <a href="#g3" class="map-go">📍 There is / are</a>
+      <a href="#g4" class="map-go">🎁 Have got</a>
+      <a href="#g5" class="map-go">💪 Can / Can't</a>
+      <a href="#g6" class="map-go">👉 Possessive</a>
+      <a href="#g7" class="map-go">📍 Prepositions</a>
+      <a href="#g8" class="map-go">❓ Wh- Questions</a>
+      <a href="#g9" class="map-go">❤️ Like + -ing</a>
+      <a href="#g10" class="map-go">👂 Imperatives</a>
       <div class="map-group">🎮 Practice</div>
       <a href="#reading" class="map-go">📖 Reading</a>
       <a href="#speaking" class="map-go">🗣 Speaking</a>
@@ -115,14 +140,16 @@
 <aside class="drawer" id="courseDrawer">
   <button class="btn small ghost drawer-close" id="drawerClose">✖ Close</button>
   <h2>📚 Course Outline</h2>
+  <input type="search" id="drawerSearch" class="drawer-search" placeholder="🔍 Find a topic… (e.g. plural, food)" autocomplete="off" aria-label="Search topics">
   <div id="drawerContent"></div>
+  <p id="drawerEmpty" class="muted center" style="display:none;padding:1rem">No topics found. Try another word! 🔎</p>
 </aside>
 <main>
 <section id="welcome" class="hero" data-progress>
   <h2>🐱 Luna's English Adventure</h2>
   <p>Hi! I'm <b>Luna</b>, your English buddy. This is a <b>A1 English course</b> made just for <b>you</b>: a 10-year-old star who is learning English.</p>
   <div class="hero-stats">
-    <div class="stat"><b id="statTopics">28</b><span>topics</span></div>
+    <div class="stat"><b id="statTopics">50</b><span>topics</span></div>
     <div class="stat"><b id="statWords">0</b><span>words</span></div>
     <div class="stat"><b id="statQuestions">0</b><span>questions</span></div>
     <div class="stat"><b id="statGames">10</b><span>games</span></div>
@@ -322,7 +349,7 @@
     <li>🖍 <b>Gallery:</b> make a class art gallery.</li>
   </ul></div>
 </section>
-<div class="module-head"><span class="mod-no">MODULE 3 · 16 TOPICS</span><h2>My World</h2><span class="line"></span><span class="mod-prog" data-mod="m3"></span></div>
+<div class="module-head"><span class="mod-no">MODULE 3 · 18 TOPICS</span><h2>My World</h2><span class="line"></span><span class="mod-prog" data-mod="m3"></span></div>
 <section id="countries" data-progress>
   <h2>🌍 Countries & Nationalities</h2>
   <div class="box rule">💬 We say: <span class="example">I live in <span class="hl">Spain</span>. I am <span class="hl">Spanish</span>.</span></div>
@@ -353,7 +380,188 @@
     <li>⚖️ <b>Like / don't like:</b> “I like cycling. I don't like cooking.”</li>
     <li>🎭 <b>Mime it:</b> act your hobby, friends guess.</li>
   </ul></div>
-</section><div class="module-head"><span class="mod-no">MODULE 5 · 5 TOPICS</span><h2>Practice & Fun</h2><span class="line"></span><span class="mod-prog" data-mod="m5"></span></div>
+</section><div class="module-head"><span class="mod-no">MODULE 5 · 10 TOPICS</span><h2>Grammar Lab</h2><span class="line"></span><span class="mod-prog" data-mod="m5"></span></div>
+<section id="g1" data-progress>
+  <h2>🔢 Plural Nouns <span class="tag">Grammar</span></h2>
+  <div class="box rule"><b>One → many:</b> add <span class="hl">-s</span>.<br>book → book<span class="hl">s</span> · watch → watch<span class="hl">es</span> · baby → bab<span class="hl">ies</span> · man → <span class="hl">men</span> · child → <span class="hl">children</span></div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="I have two books.">▶</button> I have two <b>books</b>.</li>
+    <li><button class="btn small ghost speak" data-say="There are three boxes.">▶</button> There are three <b>boxes</b>.</li>
+    <li><button class="btn small ghost speak" data-say="Two babies are sleeping.">▶</button> Two <b>babies</b> are sleeping.</li>
+    <li><button class="btn small ghost speak" data-say="Three men are running.">▶</button> Three <b>men</b> are running.</li>
+  </ul>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="g1Quiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🔢 <b>Count it:</b> count 5 things in the room and say the plural.</li>
+    <li>🖍 <b>Draw two:</b> draw two cats, two books, two apples.</li>
+    <li>🎭 <b>Plural game:</b> a friend says “one cat”, you say “two cats”.</li>
+  </ul></div>
+</section>
+<section id="g2" data-progress>
+  <h2>🅰️ A / An / The <span class="tag">Grammar</span></h2>
+  <div class="box rule"><b>a</b> + consonant sound: a book, a cat.<br><b>an</b> + vowel sound: an apple, an egg.<br><b>the</b> = a special thing: the sun, the door.</div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="I have a pen.">▶</button> I have <b>a</b> pen.</li>
+    <li><button class="btn small ghost speak" data-say="She has an orange.">▶</button> She has <b>an</b> orange.</li>
+    <li><button class="btn small ghost speak" data-say="This is an egg.">▶</button> This is <b>an</b> egg.</li>
+    <li><button class="btn small ghost speak" data-say="The sun is hot.">▶</button> <b>The</b> sun is hot.</li>
+  </ul>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="g2Quiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🅰️ <b>Sort it:</b> put 6 words into “a” and “an”.</li>
+    <li>🖍 <b>Draw it:</b> draw “a cat” and “an apple”.</li>
+    <li>🗣 <b>Say it:</b> “a book, an egg, the door”.</li>
+  </ul></div>
+</section>
+<section id="g3" data-progress>
+  <h2>📍 There is / There are <span class="tag">Grammar</span></h2>
+  <div class="box rule"><b>There is</b> + one thing: There is a cat.<br><b>There are</b> + many things: There are two dogs.<br><b>−</b> There isn't / There aren't · <b>?</b> Is there...? / Are there...?</div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="There is a cat on the sofa.">▶</button> <b>There is</b> a cat on the sofa.</li>
+    <li><button class="btn small ghost speak" data-say="There are two dogs in the garden.">▶</button> <b>There are</b> two dogs in the garden.</li>
+    <li><button class="btn small ghost speak" data-say="Is there a book on the desk?">▶</button> <b>Is there</b> a book on the desk?</li>
+    <li><button class="btn small ghost speak" data-say="There aren't any apples.">▶</button> <b>There aren't</b> any apples.</li>
+  </ul>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="g3Quiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>👀 <b>Look and say:</b> “There is a ... There are two ...”.</li>
+    <li>🖍 <b>My room:</b> draw it and write 3 “There is/are”.</li>
+    <li>❓ <b>Ask:</b> “Is there a TV in your room?”</li>
+  </ul></div>
+</section>
+<section id="g4" data-progress>
+  <h2>🎁 Have got / Has got <span class="tag">Grammar</span></h2>
+  <div class="box rule"><b>I / you / we / they have got</b> a bike.<br><b>he / she / it has got</b> a bike.<br><b>−</b> haven't got / hasn't got · <b>?</b> Have you got...? / Has she got...?</div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="I have got a bike.">▶</button> I <b>have got</b> a bike.</li>
+    <li><button class="btn small ghost speak" data-say="She has got a cat.">▶</button> She <b>has got</b> a cat.</li>
+    <li><button class="btn small ghost speak" data-say="He hasn't got a dog.">▶</button> He <b>hasn't got</b> a dog.</li>
+    <li><button class="btn small ghost speak" data-say="Have you got a pen?">▶</button> <b>Have</b> you <b>got</b> a pen?</li>
+  </ul>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="g4Quiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎒 <b>Show and tell:</b> “I have got a ...”.</li>
+    <li>❓ <b>Survey:</b> “Have you got a pet?”</li>
+    <li>🖍 <b>Draw:</b> draw 3 things you have got.</li>
+  </ul></div>
+</section>
+<section id="g5" data-progress>
+  <h2>💪 Can / Can't <span class="tag">Grammar</span></h2>
+  <div class="box rule"><b>can + verb</b> (no -s): I can swim.<br><b>can't</b> = cannot: He can't fly.<br><b>?</b> Can you...? Yes, I can. / No, I can't.</div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="I can swim.">▶</button> I <b>can swim</b>.</li>
+    <li><button class="btn small ghost speak" data-say="She can dance.">▶</button> She <b>can dance</b>.</li>
+    <li><button class="btn small ghost speak" data-say="A bird can fly.">▶</button> A bird <b>can fly</b>.</li>
+    <li><button class="btn small ghost speak" data-say="Can you run? Yes, I can.">▶</button> <b>Can</b> you run? Yes, I can.</li>
+  </ul>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="g5Quiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🏆 <b>I can:</b> say 3 things you can do.</li>
+    <li>🙅 <b>I can't:</b> say 2 things you can't do.</li>
+    <li>🎭 <b>Act it:</b> mime “I can swim”.</li>
+  </ul></div>
+</section>
+<section id="g6" data-progress>
+  <h2>👉 Possessive Adjectives <span class="tag">Grammar</span></h2>
+  <div class="box rule"><b>my / your / his / her / its / our / their</b><br>I → <span class="hl">my</span> · you → <span class="hl">your</span> · he → <span class="hl">his</span> · she → <span class="hl">her</span> · it → <span class="hl">its</span> · we → <span class="hl">our</span> · they → <span class="hl">their</span></div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="This is my book.">▶</button> This is <b>my</b> book.</li>
+    <li><button class="btn small ghost speak" data-say="Her name is Mia.">▶</button> <b>Her</b> name is Mia.</li>
+    <li><button class="btn small ghost speak" data-say="Their house is big.">▶</button> <b>Their</b> house is big.</li>
+    <li><button class="btn small ghost speak" data-say="Our cat is small.">▶</button> <b>Our</b> cat is small.</li>
+  </ul>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="g6Quiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎒 <b>My things:</b> “This is my pen. That is your bag.”</li>
+    <li>👨‍👩‍👧 <b>Family:</b> “Her name is Mum. His name is Dad.”</li>
+    <li>🖍 <b>Label it:</b> label 5 things with “my / your”.</li>
+  </ul></div>
+</section>
+<section id="g7" data-progress>
+  <h2>📍 Prepositions of Place <span class="tag">Grammar</span></h2>
+  <div class="box rule"><b>in / on / under / next to / behind / in front of</b><br>The book is <span class="hl">on</span> the desk. · The cat is <span class="hl">under</span> the chair.</div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="The book is on the desk.">▶</button> The book is <b>on</b> the desk.</li>
+    <li><button class="btn small ghost speak" data-say="The cat is under the chair.">▶</button> The cat is <b>under</b> the chair.</li>
+    <li><button class="btn small ghost speak" data-say="The bag is next to the door.">▶</button> The bag is <b>next to</b> the door.</li>
+    <li><button class="btn small ghost speak" data-say="The ball is behind the box.">▶</button> The ball is <b>behind</b> the box.</li>
+  </ul>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="g7Quiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🧸 <b>Hide it:</b> hide a toy and say where it is.</li>
+    <li>🖍 <b>Draw:</b> draw a cat under a table.</li>
+    <li>🎭 <b>Simon says:</b> “Put your hand on your head.”</li>
+  </ul></div>
+</section>
+<section id="g8" data-progress>
+  <h2>❓ Wh- Questions <span class="tag">Grammar</span></h2>
+  <div class="box rule"><b>What</b> = thing · <b>Who</b> = person · <b>Where</b> = place · <b>When</b> = time · <b>Why</b> = reason · <b>How</b> = way · <b>How many</b> = number</div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="What is your name?">▶</button> <b>What</b> is your name?</li>
+    <li><button class="btn small ghost speak" data-say="Where do you live?">▶</button> <b>Where</b> do you live?</li>
+    <li><button class="btn small ghost speak" data-say="How old are you?">▶</button> <b>How</b> old are you?</li>
+    <li><button class="btn small ghost speak" data-say="How many brothers have you got?">▶</button> <b>How many</b> brothers have you got?</li>
+  </ul>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="g8Quiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>❓ <b>Ask 5 questions:</b> about a friend.</li>
+    <li>🎭 <b>Interview:</b> ask and answer.</li>
+    <li>🖍 <b>Write:</b> 5 questions about you.</li>
+  </ul></div>
+</section>
+<section id="g9" data-progress>
+  <h2>❤️ Like + Verb-ing <span class="tag">Grammar</span></h2>
+  <div class="box rule"><b>like / love + verb-ing</b><br>I <span class="hl">like swimming</span>. · She <span class="hl">loves drawing</span>.<br><b>don't like / doesn't like + verb-ing</b><br>I <span class="hl">don't like cooking</span>.</div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="I like swimming.">▶</button> I <b>like swimming</b>.</li>
+    <li><button class="btn small ghost speak" data-say="She loves drawing.">▶</button> She <b>loves drawing</b>.</li>
+    <li><button class="btn small ghost speak" data-say="He doesn't like cooking.">▶</button> He <b>doesn't like cooking</b>.</li>
+    <li><button class="btn small ghost speak" data-say="Do you like dancing?">▶</button> <b>Do</b> you <b>like dancing</b>?</li>
+  </ul>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="g9Quiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>⭐ <b>My favourites:</b> say 3 things you like.</li>
+    <li>🙅 <b>Don't like:</b> say 2 things you don't like.</li>
+    <li>❓ <b>Ask:</b> “Do you like ...?”</li>
+  </ul></div>
+</section>
+<section id="g10" data-progress>
+  <h2>👂 Imperatives <span class="tag">Grammar</span></h2>
+  <div class="box rule"><b>Verb!</b> = do it: <span class="hl">Sit down!</span> · <span class="hl">Listen!</span><br><b>Don't + verb!</b> = not: <span class="hl">Don't run!</span> · <span class="hl">Don't shout!</span></div>
+  <h3>Examples</h3>
+  <ul>
+    <li><button class="btn small ghost speak" data-say="Sit down, please.">▶</button> <b>Sit down</b>, please.</li>
+    <li><button class="btn small ghost speak" data-say="Listen to the teacher.">▶</button> <b>Listen</b> to the teacher.</li>
+    <li><button class="btn small ghost speak" data-say="Don't run in the classroom.">▶</button> <b>Don't run</b> in the classroom.</li>
+    <li><button class="btn small ghost speak" data-say="Open your book.">▶</button> <b>Open</b> your book.</li>
+  </ul>
+  <h3>🎮 Practice (6 random questions)</h3>
+  <div id="g10Quiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎭 <b>Simon says:</b> “Stand up! Sit down!”</li>
+    <li>🚫 <b>Rules:</b> write 3 classroom rules.</li>
+    <li>🗣 <b>Act it:</b> mime “Don't run!”</li>
+  </ul></div>
+</section>
+<div class="module-head"><span class="mod-no">MODULE 6 · 5 TOPICS</span><h2>Practice & Fun</h2><span class="line"></span><span class="mod-prog" data-mod="m6"></span></div>
 <section id="reading" data-progress>
   <h2>📖 Reading Time</h2>
   <p>Read (or listen 🔊) and answer. Don't worry about every word — look for the big ideas!</p>
@@ -412,6 +620,9 @@
   <h3>Part 3 · More questions (20)</h3>
   <p class="muted">More things to say about food, animals, clothes, weather and more.</p>
   <div id="speakQuestions2"></div>
+  <h3>Part 4 · Even more questions (20)</h3>
+  <p class="muted">Shapes, jobs, abilities and favourites — talk more!</p>
+  <div id="speakQuestions3"></div>
   <div class="box tip">🏅 <b>I can say:</b> <span id="speakScore">0</span> / <span id="speakTotal">0</span> phrases</div>
   <div class="box ideas"><b>💡 More ideas</b><ul>
     <li>📱 <b>Record yourself:</b> say 3 sentences and listen.</li>
@@ -427,6 +638,8 @@
   <div id="roleplayList"></div>
   <h3>More role plays</h3>
   <div id="roleplayList2"></div>
+  <h3>Even more role plays</h3>
+  <div id="roleplayList3"></div>
   <div class="box ideas"><b>💡 More ideas</b><ul>
     <li>🪪 <b>Name tag:</b> make a name tag for your character.</li>
     <li>🎬 <b>Film it:</b> act and record your role play.</li>
@@ -435,7 +648,7 @@
   </ul></div>
 </section><section id="games" data-progress>
   <h2>🎮 Game Zone</h2>
-  <p>Ten fun games. Play in any order — earn lots of stars! ⭐</p>
+  <p>Eleven fun games. Play in any order — earn lots of stars! ⭐</p>
   <h3>1 · Word match 🔗 (8 pairs)</h3>
   <div id="gameMatch"></div>
   <h3>2 · Sentence builder 🧩 (5 sentences)</h3>
@@ -456,6 +669,8 @@
   <div id="gameBank" class="quiz"></div>
   <h3>10 · Food word match 🍎 (8 pairs)</h3>
   <div id="gameMatch2"></div>
+  <h3>11 · Word scramble 🔀 (8 words)</h3>
+  <div id="game11"></div>
   <div class="box ideas"><b>💡 More ideas</b><ul>
     <li>🏃 <b>Run and write:</b> run to the board, write a word, run back.</li>
     <li>🎴 <b>Make cards:</b> make your own word cards and play memory.</li>
@@ -666,6 +881,32 @@
     <li>🖍 <b>Design it:</b> draw your dream computer.</li>
   </ul></div>
 </section>
+<section id="shapes" data-progress>
+  <h2>🔷 Shapes</h2>
+  <p>Look, say and draw the shapes!</p>
+  <div class="grid vocab" id="shapeVocab"></div>
+  <div class="box rule">💬 <b>It is a ...:</b> <span class="example">It is a <span class="hl">circle</span>. · It is a <span class="hl">star</span>.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="shapeQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🖍 <b>Draw it:</b> draw 4 shapes.</li>
+    <li>🔍 <b>Find it:</b> find shapes at home.</li>
+    <li>🏗 <b>Build it:</b> make shapes with blocks.</li>
+  </ul></div>
+</section>
+<section id="jobs" data-progress>
+  <h2>👷 Jobs & People Who Help Us</h2>
+  <p>People who help every day.</p>
+  <div class="grid vocab" id="jobVocab"></div>
+  <div class="box rule">💬 <b>He / She is a ...:</b> <span class="example">He is a <span class="hl">doctor</span>. · She is a <span class="hl">teacher</span>.</span></div>
+  <h3>🎮 Quick quiz (6 random questions)</h3>
+  <div id="jobQuiz" class="quiz"></div>
+  <div class="box ideas"><b>💡 More ideas</b><ul>
+    <li>🎭 <b>Act it:</b> mime a job.</li>
+    <li>❓ <b>Ask:</b> “What is your mum’s job?”</li>
+    <li>🖍 <b>Draw:</b> draw someone who helps you.</li>
+  </ul></div>
+</section>
 <div class="module-head"><span class="mod-no">MODULE 4 · 3 TOPICS</span><h2>Time, Letters & Classroom</h2><span class="line"></span><span class="mod-prog" data-mod="m4"></span></div>
 <section id="numbers" data-progress>
   <h2>🔢 Numbers, Days & Time</h2>
@@ -685,7 +926,7 @@
 </section>
 <section id="ideabank" data-progress>
   <h2>💡 Idea Bank</h2>
-  <p>30 quick ideas for parents and teachers. Pick one when the learner needs a change! 🎈</p>
+  <p>36 quick ideas for parents and teachers. Pick one when the learner needs a change! 🎈</p>
   <h3>🚀 Warm-ups</h3>
   <ul>
     <li>🗣 Say hello and ask “How are you?”</li>
@@ -734,6 +975,15 @@
     <li>🍎 Offer a small healthy snack.</li>
     <li>🎵 Finish with a song or dance.</li>
   </ul>
+  <h3>🧠 Grammar & more</h3>
+  <ul>
+    <li>🔢 Turn a word into its plural: one cat → two cats.</li>
+    <li>📍 Say where things are: “It is on / under / in …”.</li>
+    <li>❓ Make 3 questions: What / Where / Who …?</li>
+    <li>💪 List 3 things you can and can’t do.</li>
+    <li>🧩 Unscramble a word and say it.</li>
+    <li>🎲 Play “I have got / I haven’t got” with 3 objects.</li>
+  </ul>
 </section>
 <section id="alphabet" data-progress>
   <h2>🔤 The Alphabet</h2>
@@ -762,7 +1012,7 @@
     <li>⭐ <b>Star chart:</b> give yourself a star for using a phrase.</li>
   </ul></div>
 </section>
-<div class="module-head"><span class="mod-no">MODULE 6 · 3 TOPICS</span><h2>Finish & Celebrate</h2><span class="line"></span><span class="mod-prog" data-mod="m6"></span></div>
+<div class="module-head"><span class="mod-no">MODULE 7 · 3 TOPICS</span><h2>Finish & Celebrate</h2><span class="line"></span><span class="mod-prog" data-mod="m7"></span></div>
 <section id="progress" data-progress>
   <h2>📊 My Progress</h2>
   <p>See how much you have done! 🌟</p>

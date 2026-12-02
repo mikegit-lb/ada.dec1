@@ -46,38 +46,40 @@ Then visit `http://localhost:8000`.
 
 ## 🗺 The course
 
-A **course page** with a hero landing, a **Course Map** (6 modules) and a slide-in
+A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-in
 **Course Outline** (tap 📚 *Course*). Each module groups related topics and shows live progress.
 
 | Module | Topics |
 |---|---|
 | **1 · Me & Everyday English** | Daily activities · Present Simple · Present Continuous · Adjectives & Colours |
 | **2 · Home, School & Activities** | School objects · House objects · School subjects · Sports · Music & Art |
-| **3 · My World** | Countries · Hobbies · Food · Animals · Family · Clothes · Weather · Transport · Places · Feelings · Travel · Nature · Shopping · Body · Festivals · Technology |
+| **3 · My World** | Countries · Hobbies · Food · Animals · Family · Clothes · Weather · Transport · Places · Feelings · Travel · Nature · Shopping · Body · Festivals · Technology · Shapes · Jobs |
 | **4 · Time, Letters & Classroom** | Numbers, days & time · The alphabet · Classroom language |
-| **5 · Practice & Fun** | Reading · Speaking · Role plays · Game zone · Idea bank |
-| **6 · Finish & Celebrate** | My progress · Printable worksheet · Review & certificate |
+| **5 · Grammar Lab** | Plural nouns · A / An / The · There is / are · Have got · Can / Can't · Possessive · Prepositions · Wh- questions · Like + -ing · Imperatives |
+| **6 · Practice & Fun** | Reading · Speaking · Role plays · Game zone · Idea bank |
+| **7 · Finish & Celebrate** | My progress · Printable worksheet · Review & certificate |
 
-**38 sections · 343 vocabulary words · 330 questions** across the whole course.
+**50 sections · 359 vocabulary words · 426 questions** across the whole course.
 
 ### Skills & activities
 - Grammar boxes with examples and tap-to-hear audio 🔊
 - Vocabulary cards (emoji + word + example + audio)
 - 6 reading texts with comprehension quizzes
-- 40 speaking questions with model answers
-- 10 role plays with scenes, roles and useful phrases
-- 10 games: quizzes, matching, sorting, sentence builder, spelling bee, odd-one-out,
-  question→answer match, put-in-order, true/false, word-bank fill
-- 16 brain-break activities with a random picker
+- 60 speaking questions with model answers
+- 14 role plays with scenes, roles and useful phrases
+- 11 games: quizzes, matching, sorting, sentence builder, spelling bee, odd-one-out,
+  question→answer match, put-in-order, true/false, word-bank fill, word scramble
+- 24 brain-break activities with a random picker
 - Focus timer, star rewards, progress bar, saved progress (localStorage)
 
 ### Tools for parents & teachers
 - 🗺 Course map with module cards and live progress bars
 - 📚 Slide-in course outline (completed topics turn green)
+- 🔍 Topic search inside the course outline
 - 📊 My Progress report + print
-- 🖨 Printable worksheet generator (23 topics, 5/10/15 questions, answer key)
+- 🖨 Printable worksheet generator (35 topics, 5/10/15 questions, answer key)
 - 🏆 Printable certificate
-- 💡 Idea bank (30 quick activities)
+- 💡 Idea bank (36 quick activities)
 
 ---
 
