@@ -204,6 +204,21 @@ function renderSpeak2(){const q=$('#speakQuestions2');q.innerHTML='';SPEAK_QS2.f
 function renderRoleplays2(){const c=$('#roleplayList2');c.innerHTML='';ROLEPLAYS2.forEach(r=>{const d=document.createElement('div');d.className='roleplay';d.innerHTML=`<h3>${r.em} ${r.title}</h3><div class="scene"><b>Scene:</b> ${r.scene}<br><b>Roles:</b> ${r.roles}<br><b>Goal:</b> ${r.goal}</div><b>Useful phrases:</b><ul>${r.phrases.map(p=>`<li>${p}</li>`).join('')}</ul><div class="row"><button class="btn small ghost speak" data-say="${r.phrases.join(' ')}">🔊 Listen to phrases</button><button class="btn small alt rp-done2">✅ We did it!</button></div>`;$('.rp-done2',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('roleplays');d.style.borderColor='var(--green)'};c.appendChild(d)})}
 function renderSpeak3(){const q=$('#speakQuestions3');if(!q)return;q.innerHTML='';SPEAK_QS3.forEach(item=>{const d=document.createElement('div');d.className='speak-q';d.innerHTML=`<div class="q">❓ ${item.q}</div><div class="a">💬 ${item.a}</div><div class="row"><button class="btn small ghost speak" data-say="${item.a}">🔊 Listen</button><button class="btn small alt said-q3">🎤 I answered!</button></div>`;$('.said-q3',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('speaking');d.style.borderColor='var(--green)'};q.appendChild(d)})}
 function renderRoleplays3(){const c=$('#roleplayList3');if(!c)return;c.innerHTML='';ROLEPLAYS3.forEach(r=>{const d=document.createElement('div');d.className='roleplay';d.innerHTML=`<h3>${r.em} ${r.title}</h3><div class="scene"><b>Scene:</b> ${r.scene}<br><b>Roles:</b> ${r.roles}<br><b>Goal:</b> ${r.goal}</div><b>Useful phrases:</b><ul>${r.phrases.map(p=>`<li>${p}</li>`).join('')}</ul><div class="row"><button class="btn small ghost speak" data-say="${r.phrases.join(' ')}">🔊 Listen to phrases</button><button class="btn small alt rp-done3">✅ We did it!</button></div>`;$('.rp-done3',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('roleplays');d.style.borderColor='var(--green)'};c.appendChild(d)})}
+function renderSpeak4(){const q=$('#speakQuestions4');if(!q)return;q.innerHTML='';SPEAK_QS4.forEach(item=>{const d=document.createElement('div');d.className='speak-q';d.innerHTML=`<div class="q">❓ ${item.q}</div><div class="a">💬 ${item.a}</div><div class="row"><button class="btn small ghost speak" data-say="${item.a}">🔊 Listen</button><button class="btn small alt said-q4">🎤 I answered!</button></div>`;$('.said-q4',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('speaking');d.style.borderColor='var(--green)'};q.appendChild(d)})}
+function renderRoleplays4(){const c=$('#roleplayList4');if(!c)return;c.innerHTML='';ROLEPLAYS4.forEach(r=>{const d=document.createElement('div');d.className='roleplay';d.innerHTML=`<h3>${r.em} ${r.title}</h3><div class="scene"><b>Scene:</b> ${r.scene}<br><b>Roles:</b> ${r.roles}<br><b>Goal:</b> ${r.goal}</div><b>Useful phrases:</b><ul>${r.phrases.map(p=>`<li>${p}</li>`).join('')}</ul><div class="row"><button class="btn small ghost speak" data-say="${r.phrases.join(' ')}">🔊 Listen to phrases</button><button class="btn small alt rp-done4">✅ We did it!</button></div>`;$('.rp-done4',d).onclick=()=>{if(d.dataset.ok)return;d.dataset.ok=1;addStar();markDone('roleplays');d.style.borderColor='var(--green)'};c.appendChild(d)})}
+// ---------- memory match game ----------
+function memory(containerId,pairs,onDone){const c=document.getElementById(containerId);let cards=[],found=0,open=[],lock=false;
+ pairs.forEach((p,i)=>cards.push({pair:i,face:p[0]},{pair:i,face:p[1]}));cards=shuffle(cards);
+ c.innerHTML=`<div class="memory-grid"></div><div class="feedback"></div><div class="row"><button class="btn small ghost again">🔁 New game</button></div>`;
+ const grid=$('.memory-grid',c),f=$('.feedback',c);
+ function render(){grid.innerHTML='';cards.forEach((card,k)=>{const b=document.createElement('button');b.className='mem-card'+(card.open?' open':'')+(card.done?' done':'');b.textContent=card.open||card.done?card.face:'❓';b.onclick=()=>flip(k,b);grid.appendChild(b)})}
+ function flip(k,b){if(lock||cards[k].open||cards[k].done||open.length>=2)return;cards[k].open=true;b.classList.add('open');b.textContent=cards[k].face;open.push(k);
+  if(open.length===2){lock=true;const [a,z]=open;
+   if(cards[a].pair===cards[z].pair){cards[a].done=cards[z].done=true;found++;addStar();f.className='feedback ok';f.textContent=`✅ ${found}/${pairs.length} pairs`;open=[];lock=false;if(found===pairs.length){f.textContent='🎉 All matched!';if(onDone)onDone()}}
+   else{f.className='feedback no';f.textContent='🙈 Not a pair — try again!';setTimeout(()=>{cards[a].open=cards[z].open=false;render();open=[];lock=false},800)}}}
+ $('.again',c).onclick=()=>{cards.forEach(x=>x.open=x.done=false);found=0;open=[];render();f.textContent=''};
+ render()}
+
 function newBreak(idx){const b=ALL_BREAKS[idx===undefined?Math.floor(Math.random()*ALL_BREAKS.length):idx];breakLeft=b.t;$('#breakEmoji').textContent=b.em;$('#breakText').textContent=b.text;$('#breakTime').textContent=fmt(breakLeft);clearInterval(breakTimer);breakTimer=setInterval(()=>{breakLeft--;$('#breakTime').textContent=fmt(breakLeft);if(breakLeft<=0){clearInterval(breakTimer);correctSnd()}},1000)}
 function initMore(){
  vocabGrid('foodVocab',FOOD);vocabGrid('animalVocab',ANIMALS);vocabGrid('familyVocab',FAMILY);vocabGrid('clothesVocab',CLOTHES);vocabGrid('weatherVocab',WEATHER);vocabGrid('transportVocab',TRANSPORT);vocabGrid('placesVocab',PLACES);vocabGrid('feelingsVocab',FEELINGS);vocabGrid('numVocab',NUM);vocabGrid('dayWeekVocab',DAYS);colorGrid(COLORS);
@@ -239,6 +254,7 @@ function initMore(){
   quiz('g8Quiz',G8_Q,{count:6,onDone:()=>markDone('g8')});
   quiz('g9Quiz',G9_Q,{count:6,onDone:()=>markDone('g9')});
   quiz('g10Quiz',G10_Q,{count:6,onDone:()=>markDone('g10')});
+  quiz('g11Quiz',G11_Q,{count:6,onDone:()=>markDone('g11')});
   vocabGrid('shapeVocab',SHAPES);vocabGrid('jobVocab',JOBS);vocabGrid('toyVocab',TOYS);
   quiz('shapeQuiz',SHAPES_Q,{count:6,onDone:()=>markDone('shapes')});
   quiz('jobQuiz',JOBS_Q,{count:6,onDone:()=>markDone('jobs')});
@@ -246,13 +262,15 @@ function initMore(){
   scramble('game11',SCRAMBLE_WORDS,()=>markDone('games'));
  quiz('read5Quiz',READ5_Q,{count:4});
  quiz('read6Quiz',READ6_Q,{count:4,onDone:()=>markDone('reading')});
+ quiz('read7Quiz',READ7_Q,{count:4,onDone:()=>markDone('reading')});
  match('gameQaMatch',QA_PAIRS);
  sequence('gameOrder',ROUTINE,()=>markDone('games'));
  trueFalse('gameTrue',TRUE_Q,{count:6,onDone:()=>markDone('games')});
  bank('gameBank',BANK_Q,{count:6,onDone:()=>markDone('games')});
  match('gameMatch2',FOOD_PAIRS);
+ memory('game12',MEMORY_PAIRS,()=>markDone('games'));
  quiz('reviewQuiz',REVIEW_Q.concat(REVIEW2_Q),{count:8,onDone:(s,t)=>{markDone('review');const a=$('#certArea');if(s>=6){a.innerHTML=`<div class="box tip center"><h3>🎉 Wow! ${s}/${t}!</h3><p>You win the certificate!</p><button class="btn" id="getCert">🏆 Get my certificate</button></div>`;$('#getCert').onclick=()=>showCert(s,t)}else{a.innerHTML=`<div class="box warn center"><h3>💪 Good try! ${s}/${t}</h3><p>Review the games and try again — you can do it!</p></div>`}}});
- renderSpeak2();renderRoleplays2();renderSpeak3();renderRoleplays3();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();renderModuleGrid();renderModLabels();renderStats();applyModuleAccents();renderMistakeCards();
+ renderSpeak2();renderRoleplays2();renderSpeak3();renderRoleplays3();renderSpeak4();renderRoleplays4();alphaGrid(ALPHABET);phraseGrid('classroomList',CLASSROOM);renderProgress();buildWsTopics();renderModuleGrid();renderModLabels();renderStats();applyModuleAccents();renderMistakeCards();
 }
 // ---------- alphabet ----------
 function alphaGrid(items){const c=$('#alphaGrid');c.innerHTML='';items.forEach(([l,w,em])=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<span class="emoji" style="font-size:2.4rem;font-weight:800">${l}</span><div class="word">${w}</div><button class="btn small ghost speak" data-say="${l} is for ${w}.">🔊</button>`;c.appendChild(d)})}
@@ -272,7 +290,7 @@ const _wg=$('#wsGenerate');if(_wg)_wg.onclick=generateWorksheet;
 // ================= COURSE PAGE =================
 const MODULES=buildModules();
 const VOCAB_SETS=[DAY,SCHOOL,HOUSE,COUNTRIES,HOBBIES,ADJS,FOOD,ANIMALS,FAMILY,CLOTHES,WEATHER,TRANSPORT,PLACES,FEELINGS,NUM,DAYS,COLORS,SUBJECTS,SPORTS,MUSICART,TRAVEL,NATURE,SHOPPING,BODY,FESTIVALS,TECHNOLOGY,ALPHABET,CLASSROOM,SHAPES,JOBS,TOYS];
-const Q_SETS=[DAY_Q,SIMPLE_Q,CONT_Q,ADJ_Q,SCHOOL_Q,HOUSE_Q,COUNTRY_Q,HOBBY_Q,READ1_Q,READ2_Q,READ3_Q,READ4_Q,GAME_Q,ODD_Q,REVIEW_Q,REVIEW2_Q,FOOD_Q,ANIMAL_Q,FAMILY_Q,CLOTHES_Q,WEATHER_Q,TRANSPORT_Q,PLACES_Q,FEELINGS_Q,NUM_Q,COLOR_Q,READ5_Q,READ6_Q,ALPHABET_Q,CLASSROOM_Q,SUBJECTS_Q,SPORTS_Q,MUSICART_Q,TRAVEL_Q,NATURE_Q,SHOPPING_Q,BODY_Q,FESTIVALS_Q,TECHNOLOGY_Q,G1_Q,G2_Q,G3_Q,G4_Q,G5_Q,G6_Q,G7_Q,G8_Q,G9_Q,G10_Q,SHAPES_Q,JOBS_Q,TOYS_Q];
+const Q_SETS=[DAY_Q,SIMPLE_Q,CONT_Q,ADJ_Q,SCHOOL_Q,HOUSE_Q,COUNTRY_Q,HOBBY_Q,READ1_Q,READ2_Q,READ3_Q,READ4_Q,GAME_Q,ODD_Q,REVIEW_Q,REVIEW2_Q,FOOD_Q,ANIMAL_Q,FAMILY_Q,CLOTHES_Q,WEATHER_Q,TRANSPORT_Q,PLACES_Q,FEELINGS_Q,NUM_Q,COLOR_Q,READ5_Q,READ6_Q,READ7_Q,ALPHABET_Q,CLASSROOM_Q,SUBJECTS_Q,SPORTS_Q,MUSICART_Q,TRAVEL_Q,NATURE_Q,SHOPPING_Q,BODY_Q,FESTIVALS_Q,TECHNOLOGY_Q,G1_Q,G2_Q,G3_Q,G4_Q,G5_Q,G6_Q,G7_Q,G8_Q,G9_Q,G10_Q,G11_Q,SHAPES_Q,JOBS_Q,TOYS_Q];
 function modProgress(ids){return {d:ids.filter(id=>done.has(id)).length,t:ids.length}}
 function renderModLabels(){MODULES.forEach((m,i)=>{const el=document.querySelector('[data-mod="m'+(i+1)+'"]');if(el){const p=modProgress(m.ids);el.textContent=p.d+'/'+p.t}})}
 function renderModuleGrid(){const c=$('#moduleGrid');if(!c)return;c.innerHTML='';MODULES.forEach(m=>{const p=modProgress(m.ids);const topics=m.ids.map(id=>{const s=document.getElementById(id);return s?secTitle(s):''}).filter(Boolean);const card=document.createElement('div');card.className='mod-card';card.innerHTML=`<h3>${m.no} · ${m.title}</h3><p>${m.ids.length} topics: ${topics.slice(0,4).join(', ')}${topics.length>4?' …':''}</p><div class="bar"><i style="width:${Math.round(p.d/p.t*100)}%"></i></div><a class="go" href="#${m.ids[0]}">Start module ▶</a>`;c.appendChild(card)})}

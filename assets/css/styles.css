@@ -184,3 +184,10 @@ section[class*="mod-a"]{border-top:6px solid var(--accent);border-left:2px solid
 #mistakeBox .btn{margin-right:.3rem}
 @media (max-width:640px){#mistakeBox .row{gap:.35rem}}
 
+/* ============ memory match game ============ */
+.memory-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:.5rem;margin-top:.6rem}
+.mem-card{aspect-ratio:1;background:#fff;border:2px solid #e7dfff;border-radius:12px;font-size:1.6rem;font-weight:800;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;padding:0}
+.mem-card.open{border-color:var(--purple);background:#f7f2ff}
+.mem-card.done{border-color:var(--green);background:#dcfcec;opacity:.85;pointer-events:none}
+.mem-card:hover:not(.done){border-color:var(--pink)}
+

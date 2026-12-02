@@ -56,6 +56,7 @@ const TOPICS = [
   { id: 'g8',  mod: 5, icon: '❓', title: 'Wh- Questions' },
   { id: 'g9',  mod: 5, icon: '❤️', title: 'Like + -ing' },
   { id: 'g10', mod: 5, icon: '👂', title: 'Imperatives' },
+  { id: 'g11', mod: 5, icon: '🖐️', title: 'This / These / That / Those' },
 
   // ── Module 6 · Practice & Fun ──
   { id: 'reading',   mod: 6, icon: '📖', title: 'Reading' },

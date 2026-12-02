@@ -55,20 +55,21 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 | **2 · Home, School & Activities** | School objects · House objects · School subjects · Sports · Music & Art |
 | **3 · My World** | Countries · Hobbies · Food · Animals · Family · Clothes · Weather · Transport · Places · Feelings · Travel · Nature · Shopping · Body · Festivals · Technology · Shapes · Jobs · Toys |
 | **4 · Time, Letters & Classroom** | Numbers, days & time · The alphabet · Classroom language |
-| **5 · Grammar Lab** | Plural nouns · A / An / The · There is / are · Have got · Can / Can't · Possessive · Prepositions · Wh- questions · Like + -ing · Imperatives |
+| **5 · Grammar Lab** | Plural nouns · A / An / The · There is / are · Have got · Can / Can't · Possessive · Prepositions · Wh- questions · Like + -ing · Imperatives · This / These / That / Those |
 | **6 · Practice & Fun** | Reading · Speaking · Role plays · Game zone · Idea bank |
 | **7 · Finish & Celebrate** | My progress · Printable worksheet · Review & certificate |
 
-**51 sections · 375 vocabulary words · 436 questions** across the whole course.
+**52 sections · 424 vocabulary words · 451 questions** across the whole course.
 
 ### Skills & activities
 - Grammar boxes with examples and tap-to-hear audio 🔊
 - Vocabulary cards (emoji + word + example + audio)
-- 6 reading texts with comprehension quizzes
-- 60 speaking questions with model answers
-- 14 role plays with scenes, roles and useful phrases
-- 11 games: quizzes, matching, sorting, sentence builder, spelling bee, odd-one-out,
-  question→answer match, put-in-order, true/false, word-bank fill, word scramble
+- 7 reading texts with comprehension quizzes
+- 80 speaking questions with model answers
+- 18 role plays with scenes, roles and useful phrases
+- 12 games: quizzes, matching, sorting, sentence builder, spelling bee, odd-one-out,
+  question→answer match, put-in-order, true/false, word-bank fill, word scramble,
+  memory match
 - 24 brain-break activities with a random picker
 - 🧠 Mistake review: wrong answers are remembered, and she can practise them again
 - Focus timer, star rewards, progress bar, saved progress (localStorage)
@@ -79,7 +80,7 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 - 🔍 Topic search inside the course outline
 - 🎨 Module accent colours & coursebook-style layout
 - 📊 My Progress report + print
-- 🖨 Printable worksheet generator (36 topics, 5/10/15 questions, answer key)
+- 🖨 Printable worksheet generator (37 topics, 5/10/15 questions, answer key)
 - 🏆 Printable certificate
 - 💡 Idea bank (36 quick activities)
 - 🌐 Optional parent/teacher tracking dashboard (see `backend/` — Neon Postgres)
