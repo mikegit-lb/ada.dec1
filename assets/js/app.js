@@ -2,6 +2,17 @@
 // app.js — engines, rendering and initialisation
 // ============================================================
 
+// Always open the course at the very top. Browsers otherwise restore
+// the previous scroll position on reload, which can land mid-page.
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+if (!location.hash) {
+  const _html = document.documentElement;
+  const _prev = _html.style.scrollBehavior;
+  _html.style.scrollBehavior = 'auto';
+  window.scrollTo(0, 0);
+  _html.style.scrollBehavior = _prev;
+}
+
 // ---------- helpers ----------
 const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -87,7 +98,7 @@ function builder(containerId,sentences,onDone){const c=document.getElementById(c
 function spell(containerId,items,onDone){const c=document.getElementById(containerId);let i=0,score=0;
  function render(){const it=items[i];
   c.innerHTML=`<div class="q-meta">Word ${i+1} / ${items.length}</div><div class="center"><span style="font-size:4rem">${it.em}</span><p class="muted">${it.hint}</p></div><div class="row" style="justify-content:center"><input id="spIn" class="choice" style="max-width:260px;text-align:center" placeholder="type the word" autocomplete="off"><button class="btn small check">✔</button></div><div class="feedback center"></div>`;
-  const inp=$('#spIn',c);inp.focus();
+  const inp=$('#spIn',c);
   const go=()=>{const v=inp.value.trim().toLowerCase();const f=$('.feedback',c);
    if(v===it.a.toLowerCase()){score++;addStar();inp.style.borderColor='var(--green)';f.className='feedback ok center';f.textContent='🎉 Correct!';setTimeout(next,900)}
    else{wrongSnd();inp.style.borderColor='var(--red)';inp.classList.add('shake');setTimeout(()=>inp.classList.remove('shake'),350);f.className='feedback no center';f.textContent='🙈 Try again!'}};
