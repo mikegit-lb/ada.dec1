@@ -398,3 +398,95 @@ Object.assign(WORKSHEET_TOPICS,{g12:{label:'🔁 Adverbs of Frequency',pool:G12_
 
 // ================= DICTATION (listen & spell) =================
 const DICTATE=['apple','school','window','teacher','banana','garden','kitchen','morning','friend','pencil'];
+// ================= A1 PAST SIMPLE =================
+const PAST_VERBS=[['🎮','played','I played football yesterday.'],['🎬','watched','We watched a film.'],['🍽️','cooked','Mum cooked dinner.'],['🚶','walked','I walked to school.'],['📚','studied','She studied English.'],['😴','slept','He slept well.'],['🧹','cleaned','I cleaned my room.'],['🎤','sang','We sang a song.'],['🏊','swam','They swam in the pool.'],['🎁','gave','Dad gave me a book.']];
+const PAST_Q=[
+ {q:'Yesterday I ___ football.',choices:['play','played','plays'],a:1},
+ {q:'She ___ TV last night.',choices:['watch','watches','watched'],a:2},
+ {q:'We ___ to the park yesterday.',choices:['walk','walked','walks'],a:1},
+ {q:'He ___ his homework yesterday.',choices:['do','did','does'],a:1},
+ {q:'Mum ___ dinner yesterday.',choices:['cook','cooked','cooks'],a:1},
+ {q:'They ___ a song at the party.',choices:['sing','sang','sung'],a:1},
+ {q:'I ___ a book last week.',choices:['read','reads','readed'],a:0},
+ {q:'You ___ English yesterday.',choices:['study','studied','studies'],a:1},
+ {q:'We ___ in the sea last summer.',choices:['swim','swam','swimmed'],a:1},
+ {q:'Dad ___ me a present.',choices:['give','gave','gived'],a:1}
+];
+const PAST_BE_Q=[
+ {q:'I ___ at home yesterday.',choices:['was','were','am'],a:0},
+ {q:'She ___ happy yesterday.',choices:['was','were','is'],a:0},
+ {q:'They ___ at school yesterday.',choices:['was','were','are'],a:1},
+ {q:'We ___ tired after the game.',choices:['was','were','are'],a:1},
+ {q:'He ___ at the park.',choices:['was','were','is'],a:0},
+ {q:'You ___ late yesterday.',choices:['was','were','are'],a:1},
+ {q:'The cat ___ on the sofa.',choices:['was','were','is'],a:0},
+ {q:'My friends ___ at my house.',choices:['was','were','are'],a:1}
+];
+
+// ================= A1 SUPERLATIVES (g20) =================
+const G20_Q=[
+ {q:'The elephant is the ___ animal in the zoo.',choices:['bigger','biggest','big'],a:1},
+ {q:'A giraffe is the ___ animal.',choices:['taller','tallest','tall'],a:1},
+ {q:'A cheetah is the ___ runner.',choices:['faster','fastest','fast'],a:1},
+ {q:'This is the ___ book in the library.',choices:['easier','easiest','easy'],a:1},
+ {q:'Summer is the ___ season.',choices:['hotter','hottest','hot'],a:1},
+ {q:'My sister is the ___ in the family.',choices:['younger','youngest','young'],a:1},
+ {q:'This is the ___ day of my life!',choices:['better','best','good'],a:1},
+ {q:'The blue whale is the ___ animal in the world.',choices:['bigger','biggest','big'],a:1}
+];
+
+// ================= A1 GOING TO (g21) =================
+const G21_Q=[
+ {q:'I ___ going to play football.',choices:['am','is','are'],a:0},
+ {q:'She ___ going to read a book.',choices:['am','is','are'],a:1},
+ {q:'They ___ going to watch TV.',choices:['am','is','are'],a:2},
+ {q:'We ___ going to have lunch.',choices:['am','is','are'],a:2},
+ {q:'He ___ going to swim.',choices:['am','is','are'],a:1},
+ {q:'I am going ___ visit my grandma.',choices:['to','for','at'],a:0},
+ {q:'Are you going to ___ TV?',choices:['watch','watches','watching'],a:0},
+ {q:'She is going to ___ a cake.',choices:['make','makes','making'],a:0}
+];
+
+// ================= A1 WHOSE (g22) =================
+const G22_Q=[
+ {q:'___ bag is this?',choices:['Who','Whose','What'],a:1},
+ {q:'___ pencil is that?',choices:['Who','Whose','Where'],a:1},
+ {q:'___ book is this? It is Mia\'s.',choices:['Whose','Who','Which'],a:0},
+ {q:'___ toy is that? It is Tom\'s.',choices:['Whose','Who','What'],a:0},
+ {q:'___ phone is this?',choices:['Who','Whose','When'],a:1},
+ {q:'___ jacket is that?',choices:['Who','Whose','How'],a:1}
+];
+
+// ================= A1 HEALTH =================
+const HEALTH=[['🤒','headache','I have a headache.'],['🤧','cold','I have a cold.'],['🤮','stomach ache','I have a stomach ache.'],['🤕','toothache','I have a toothache.'],['🤒','fever','I have a fever.'],['😷','cough','I have a cough.'],['🤒','sick','I am sick.'],['💊','medicine','Take some medicine.'],['🏥','doctor','Go to the doctor.'],['😴','rest','You need rest.']];
+const HEALTH_Q=[
+ {q:'I have a ___. My head hurts.',choices:['headache','cold','fever'],a:0},
+ {q:'I have a ___. I am sneezing.',choices:['cold','toothache','cough'],a:0},
+ {q:'I have a ___. My stomach hurts.',choices:['stomach ache','headache','fever'],a:0},
+ {q:'I have a ___. My tooth hurts.',choices:['toothache','cold','headache'],a:0},
+ {q:'I am ___. I need to stay in bed.',choices:['sick','happy','hungry'],a:0},
+ {q:'You should see a ___.',choices:['doctor','teacher','friend'],a:0},
+ {q:'Take some ___.',choices:['medicine','food','water'],a:0},
+ {q:'You need ___.',choices:['rest','play','run'],a:0}
+];
+
+// ================= A1 ORDINAL NUMBERS =================
+const ORDINALS=[['1️⃣','first','1st'],['2️⃣','second','2nd'],['3️⃣','third','3rd'],['4️⃣','fourth','4th'],['5️⃣','fifth','5th'],['6️⃣','sixth','6th'],['7️⃣','seventh','7th'],['8️⃣','eighth','8th'],['9️⃣','ninth','9th'],['🔟','tenth','10th'],['1️⃣1️⃣','eleventh','11th'],['1️⃣2️⃣','twelfth','12th']];
+const ORDINALS_Q=[
+ {q:'The first day of the week is ___.',choices:['first','second','third'],a:0},
+ {q:'After first comes ___.',choices:['second','third','fourth'],a:0},
+ {q:'The ___ day of January is New Year.',choices:['first','second','third'],a:0},
+ {q:'1st = ___',choices:['first','one','won'],a:0},
+ {q:'2nd = ___',choices:['second','two','twice'],a:0},
+ {q:'3rd = ___',choices:['third','three','tree'],a:0},
+ {q:'The ___ month is February.',choices:['first','second','third'],a:1},
+ {q:'The ___ month is December.',choices:['tenth','eleventh','twelfth'],a:2}
+];
+Object.assign(WORKSHEET_TOPICS,{
+ past:{label:'⏪ Past Simple',pool:PAST_Q.concat(PAST_BE_Q)},
+ health:{label:'🤒 Health',pool:HEALTH_Q},
+ ordinals:{label:'1️⃣ Ordinal Numbers',pool:ORDINALS_Q},
+ g20:{label:'🏆 Superlatives',pool:G20_Q},
+ g21:{label:'🚀 Going to',pool:G21_Q},
+ g22:{label:'👜 Whose?',pool:G22_Q}
+});

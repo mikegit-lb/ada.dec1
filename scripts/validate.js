@@ -31,11 +31,11 @@ function loadBindings(file, names) {
 }
 
 const KIND = {
-  vocab: ['DAY','SCHOOL','HOUSE','HOBBIES','FOOD','ANIMALS','FAMILY','CLOTHES','WEATHER','TRANSPORT','PLACES','FEELINGS','NUM','DAYS','SUBJECTS','SPORTS','MUSICART','TRAVEL','NATURE','SHOPPING','BODY','FESTIVALS','TECHNOLOGY','SHAPES','JOBS','TOYS','VERBS','ROOMS','MONTHS','TIMES'],
+  vocab: ['DAY','SCHOOL','HOUSE','HOBBIES','FOOD','ANIMALS','FAMILY','CLOTHES','WEATHER','TRANSPORT','PLACES','FEELINGS','NUM','DAYS','SUBJECTS','SPORTS','MUSICART','TRAVEL','NATURE','SHOPPING','BODY','FESTIVALS','TECHNOLOGY','SHAPES','JOBS','TOYS','VERBS','ROOMS','MONTHS','TIMES','PAST_VERBS','HEALTH','ORDINALS'],
   // special vocab shapes handled by dedicated renderers
   vocab2: ['ADJS','COLORS'],        // [word, emoji]
   vocab4: ['COUNTRIES'],             // [flag, country, nationality, capital]
-  quiz: ['DAY_Q','SIMPLE_Q','CONT_Q','ADJ_Q','SCHOOL_Q','HOUSE_Q','COUNTRY_Q','HOBBY_Q','READ1_Q','READ2_Q','READ3_Q','READ4_Q','READ5_Q','READ6_Q','READ7_Q','GAME_Q','ODD_Q','REVIEW_Q','REVIEW2_Q','FOOD_Q','ANIMAL_Q','FAMILY_Q','CLOTHES_Q','WEATHER_Q','TRANSPORT_Q','PLACES_Q','FEELINGS_Q','NUM_Q','COLOR_Q','ALPHABET_Q','CLASSROOM_Q','SUBJECTS_Q','SPORTS_Q','MUSICART_Q','TRAVEL_Q','NATURE_Q','SHOPPING_Q','BODY_Q','FESTIVALS_Q','TECHNOLOGY_Q','G1_Q','G2_Q','G3_Q','G4_Q','G5_Q','G6_Q','G7_Q','G8_Q','G9_Q','G10_Q','G11_Q','G12_Q','G13_Q','G14_Q','G15_Q','G16_Q','G17_Q','G18_Q','G19_Q','SHAPES_Q','JOBS_Q','TOYS_Q','VERBS_Q','ROOMS_Q','MONTHS_Q','TIMES_Q'],
+  quiz: ['DAY_Q','SIMPLE_Q','CONT_Q','ADJ_Q','SCHOOL_Q','HOUSE_Q','COUNTRY_Q','HOBBY_Q','READ1_Q','READ2_Q','READ3_Q','READ4_Q','READ5_Q','READ6_Q','READ7_Q','GAME_Q','ODD_Q','REVIEW_Q','REVIEW2_Q','FOOD_Q','ANIMAL_Q','FAMILY_Q','CLOTHES_Q','WEATHER_Q','TRANSPORT_Q','PLACES_Q','FEELINGS_Q','NUM_Q','COLOR_Q','ALPHABET_Q','CLASSROOM_Q','SUBJECTS_Q','SPORTS_Q','MUSICART_Q','TRAVEL_Q','NATURE_Q','SHOPPING_Q','BODY_Q','FESTIVALS_Q','TECHNOLOGY_Q','G1_Q','G2_Q','G3_Q','G4_Q','G5_Q','G6_Q','G7_Q','G8_Q','G9_Q','G10_Q','G11_Q','G12_Q','G13_Q','G14_Q','G15_Q','G16_Q','G17_Q','G18_Q','G19_Q','SHAPES_Q','JOBS_Q','TOYS_Q','VERBS_Q','ROOMS_Q','MONTHS_Q','TIMES_Q','PAST_Q','PAST_BE_Q','HEALTH_Q','ORDINALS_Q','G20_Q','G21_Q','G22_Q'],
   bank: ['BANK_Q'],
   tf: ['TRUE_Q'],
   pairs: ['ADJ_PAIRS','COUNTRY_PAIRS','HOBBY_PAIRS','QA_PAIRS','MEMORY_PAIRS'],
@@ -183,6 +183,14 @@ R.forEach((t, i) => {
 });
 
 const regIds = new Set(R.map(t => t.id));
+const duplicateRegIds = R.map(t => t.id).filter((id, i, all) => all.indexOf(id) !== i);
+if (duplicateRegIds.length) bad(`duplicate registry ids: ${[...new Set(duplicateRegIds)].join(', ')}`);
+const expectedSectionOrder = ['welcome', 'coursemap', ...R.map(t => t.id)];
+if (secIds.join('|') !== expectedSectionOrder.join('|')) bad('index.html section order does not follow TOPICS');
+const appSource = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'app.js'), 'utf8');
+const completionIds = new Set([...appSource.matchAll(/markDone\('([^']+)'\)/g)].map(m => m[1]));
+const missingCompletion = R.filter(t => !completionIds.has(t.id)).map(t => t.id);
+if (missingCompletion.length) bad(`topics without completion paths: ${missingCompletion.join(', ')}`);
 const missingSections = R.filter(t => !secIds.includes(t.id)).map(t => t.id);
 if (missingSections.length) bad(`registry ids missing a section in index.html: ${missingSections.join(', ')}`);
 else ok('every registry id has a matching section');

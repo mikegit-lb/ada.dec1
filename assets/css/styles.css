@@ -1,4 +1,4 @@
-:root{--pink:#ff8fb1;--pink-d:#e76a94;--purple:#a78bfa;--purple-d:#8b5cf6;--yellow:#ffd166;--green:#4fd1a0;--blue:#6cc4ff;--red:#ff7a7a;--ink:#2b2440;--muted:#6f6a85;--card:#fff;--bg1:#fff0f6;--bg2:#eef2ff;--shadow:0 6px 18px rgba(80,60,120,.12);--radius:18px}
+:root{--pink:#ff8fb1;--pink-d:#b83268;--purple:#a78bfa;--purple-d:#7c3aed;--yellow:#ffd166;--green:#4fd1a0;--blue:#6cc4ff;--red:#ff7a7a;--ink:#2b2440;--muted:#6f6a85;--card:#fff;--bg1:#fff0f6;--bg2:#eef2ff;--shadow:0 6px 18px rgba(80,60,120,.12);--radius:18px}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;font-family:'Trebuchet MS','Comic Sans MS','Segoe UI',sans-serif;color:var(--ink);background:linear-gradient(160deg,#fff0f6 0%,#eef2ff 55%,#e8fff6 100%);background-attachment:fixed;min-height:100vh;line-height:1.55}
@@ -21,7 +21,7 @@ button{font-family:inherit;cursor:pointer}
 main{max-width:1000px;margin:0 auto;padding:1rem}
 section{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:1.1rem 1.1rem 1.3rem;margin:1rem 0;border:2px solid #fff;scroll-margin-top:180px}
 section h2{margin-top:0;display:flex;align-items:center;gap:.5rem;font-size:1.4rem;flex-wrap:wrap}
-.tag{font-size:.7rem;background:var(--purple);color:#fff;border-radius:999px;padding:.15rem .5rem;font-weight:700}
+.tag{font-size:.7rem;background:var(--purple-d);color:#fff;border-radius:999px;padding:.15rem .5rem;font-weight:700}
 .grid{display:grid;gap:.6rem}
 .grid.vocab{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .card{background:#fff;border:2px solid #f1e8ff;border-radius:14px;padding:.6rem;text-align:center;box-shadow:var(--shadow)}
@@ -30,9 +30,9 @@ section h2{margin-top:0;display:flex;align-items:center;gap:.5rem;font-size:1.4r
 .card .ex{font-size:.8rem;color:var(--muted)}
 .card button{margin-top:.35rem}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
-.btn{background:var(--pink);color:#fff;border:none;border-radius:14px;padding:.7rem 1.1rem;font-size:1rem;font-weight:800;box-shadow:var(--shadow);transition:transform .1s}
+.btn{background:var(--pink);color:var(--ink);border:none;border-radius:14px;padding:.7rem 1.1rem;font-size:1rem;font-weight:800;box-shadow:var(--shadow);transition:transform .1s}
 .btn:hover{transform:translateY(-2px)}
-.btn.alt{background:var(--purple)}
+.btn.alt{background:var(--purple-d);color:#fff}
 .btn.ghost{background:#fff;color:var(--ink);border:2px solid #e7dfff}
 .btn.small{padding:.35rem .7rem;font-size:.9rem;border-radius:10px}
 .center{text-align:center}
@@ -207,4 +207,9 @@ section[class*="mod-a"]{border-top:6px solid var(--accent);border-left:2px solid
 #writingPrompts .starters{color:var(--muted);font-style:italic}
 .write-box{width:100%;border:2px solid #e7dfff;border-radius:12px;padding:.6rem .8rem;font:inherit;background:#fbf9ff;margin-top:.4rem}
 .write-box:focus{border-color:var(--purple);background:#fff;outline:none}
+
+
+/* Keep offscreen course sections out of layout without breaking anchors or print. */
+main>section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 850px}
+@media print{main>section:not(.hero){content-visibility:visible;contain-intrinsic-size:none}}
 

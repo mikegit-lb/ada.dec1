@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS progress (
 CREATE TABLE IF NOT EXISTS answers (
   id          BIGSERIAL PRIMARY KEY,
   student_id  INT NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  event_id    TEXT NOT NULL,
   topic_id    TEXT NOT NULL REFERENCES topics(id) ON DELETE CASCADE,
   question    TEXT NOT NULL,
   correct     TEXT NOT NULL,
@@ -38,7 +39,13 @@ CREATE TABLE IF NOT EXISTS answers (
   was_correct BOOLEAN NOT NULL,
   answered_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+-- Migrate existing local installations before enabling idempotent sync.
+ALTER TABLE answers ADD COLUMN IF NOT EXISTS event_id TEXT;
+UPDATE answers SET event_id='legacy-' || id::text WHERE event_id IS NULL;
+ALTER TABLE answers ALTER COLUMN event_id SET NOT NULL;
 CREATE INDEX IF NOT EXISTS answers_student_idx ON answers(student_id, answered_at DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS answers_student_event_uq ON answers(student_id, event_id);
+CREATE UNIQUE INDEX IF NOT EXISTS students_name_uq ON students(name);
 
 -- Star totals per student
 CREATE TABLE IF NOT EXISTS stars (

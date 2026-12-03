@@ -59,7 +59,7 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 | **6 · Practice & Fun** | Reading · Speaking · Role plays · Game zone · Idea bank |
 | **7 · Finish & Celebrate** | My progress · Printable worksheet · Review & certificate |
 
-**65 sections · 474 vocabulary words · 547 questions** across the whole course.
+**69 topics · 506 vocabulary entries · 603 questions** across the whole course.
 
 ### Skills & activities
 - Grammar boxes with examples and tap-to-hear audio 🔊
@@ -83,7 +83,7 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 - 🔍 Topic search inside the course outline
 - 🎨 Module accent colours & coursebook-style layout
 - 📊 My Progress report + print
-- 🖨 Printable worksheet generator (49 topics, 5/10/15 questions, answer key)
+- 🖨 Printable worksheet generator (55 topics, 5/10/15 questions, answer key)
 - 🏆 Printable certificate
 - 💡 Idea bank (36 quick activities)
 - 🌐 Optional parent/teacher tracking dashboard (see `backend/` — Neon Postgres)

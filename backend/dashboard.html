@@ -75,8 +75,26 @@ let API, KEY;
 
 async function api(path, opts) {
   const r = await fetch(API + path, Object.assign({ headers: { 'x-admin-key': KEY, 'Content-Type': 'application/json' } }, opts));
-  if (!r.ok) throw new Error((await r.json()).error || r.status);
+  if (!r.ok) {
+    let message = `HTTP ${r.status}`;
+    try { message = (await r.json()).error || message; } catch {}
+    throw new Error(message);
+  }
   return r.json();
+}
+
+function cell(row, value, className = '') {
+  const td = document.createElement('td');
+  if (className) td.className = className;
+  td.textContent = value == null || value === '' ? '—' : String(value);
+  row.appendChild(td);
+  return td;
+}
+
+function headerRow(labels) {
+  const tr = document.createElement('tr');
+  labels.forEach(label => { const th = document.createElement('th'); th.textContent = label; tr.appendChild(th); });
+  return tr;
 }
 
 $('#connectBtn').onclick = async () => {
@@ -86,12 +104,24 @@ $('#connectBtn').onclick = async () => {
   try {
     const { students } = await api('/api/students');
     $('#studentsCard').style.display = 'block';
-    $('#students').innerHTML = students.length
-      ? '<table><tr><th>ID</th><th>Name</th><th>Stars</th><th>Topics done</th><th></th></tr>' +
-        students.map(s => `<tr><td>${s.id}</td><td>${s.name}</td><td>${s.stars}</td><td>${s.topics_done}</td>` +
-        `<td><button data-id="${s.id}" data-name="${s.name}">View</button></td></tr>`).join('') + '</table>'
-      : '<p class="muted">No students yet — ADA needs to sync at least once.</p>';
-    document.querySelectorAll('#students button').forEach(b => b.onclick = () => loadStudent(b.dataset.id, b.dataset.name));
+    const container = $('#students');
+    container.replaceChildren();
+    if (!students.length) {
+      const empty = document.createElement('p'); empty.className = 'muted';
+      empty.textContent = 'No students yet — ADA needs to sync at least once.';
+      container.appendChild(empty);
+    } else {
+      const table = document.createElement('table');
+      table.appendChild(headerRow(['ID', 'Name', 'Stars', 'Topics done', '']));
+      students.forEach(s => {
+        const tr = document.createElement('tr');
+        cell(tr, s.id); cell(tr, s.name); cell(tr, s.stars); cell(tr, s.topics_done);
+        const action = document.createElement('td'), button = document.createElement('button');
+        button.textContent = 'View'; button.onclick = () => loadStudent(s.id, s.name);
+        action.appendChild(button); tr.appendChild(action); table.appendChild(tr);
+      });
+      container.appendChild(table);
+    }
   } catch (e) {
     $('#err').textContent = 'Connection failed: ' + e.message;
     $('#err').style.display = 'block';
@@ -108,9 +138,21 @@ async function loadStudent(id, name) {
     $('#sumMistakes').textContent = mistakes.length;
     $('#summaryCard').style.display = 'block';
     $('#mistakesCard').style.display = 'block';
-    $('#mistakesBody').innerHTML = mistakes.length
-      ? mistakes.map(m => `<tr><td>${m.topic_id}</td><td>${m.question}</td><td class="bad">${m.chosen || '—'}</td><td class="ok">${m.correct}</td><td class="muted">${new Date(m.answered_at).toLocaleString()}</td></tr>`).join('')
-      : '<tr><td colspan="5" class="muted">No mistakes recorded. 🎉</td></tr>';
+    const body = $('#mistakesBody');
+    body.replaceChildren();
+    if (!mistakes.length) {
+      const tr = document.createElement('tr'), td = document.createElement('td');
+      td.colSpan = 5; td.className = 'muted'; td.textContent = 'No mistakes recorded. 🎉';
+      tr.appendChild(td); body.appendChild(tr);
+    } else {
+      mistakes.forEach(m => {
+        const tr = document.createElement('tr');
+        cell(tr, m.topic_id); cell(tr, m.question); cell(tr, m.chosen, 'bad');
+        cell(tr, m.correct, 'ok');
+        cell(tr, m.answered_at ? new Date(m.answered_at).toLocaleString() : '—', 'muted');
+        body.appendChild(tr);
+      });
+    }
   } catch (e) {
     $('#err').textContent = 'Load failed: ' + e.message;
     $('#err').style.display = 'block';

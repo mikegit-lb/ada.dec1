@@ -10,13 +10,14 @@ const TOPICS = [
   { id: 'day',       mod: 1, icon: '🌞', title: 'My Day' },
   { id: 'simple',    mod: 1, icon: '✅', title: 'Present Simple' },
   { id: 'continuous', mod: 1, icon: '▶️', title: 'Present Continuous' },
+  { id: 'past',       mod: 1, icon: '⏪', title: 'Past Simple' },
   { id: 'adjectives', mod: 1, icon: '🎨', title: 'Adjectives' },
+  { id: 'verbs',     mod: 1, icon: '🏃', title: 'Action Verbs' },
 
   // ── Module 2 · Home, School & Activities ──
   { id: 'school',    mod: 2, icon: '🎒', title: 'School Objects' },
   { id: 'house',     mod: 2, icon: '🏡', title: 'House Objects' },
   { id: 'rooms',     mod: 2, icon: '🚪', title: 'Rooms in the House' },
-  { id: 'verbs',     mod: 1, icon: '🏃', title: 'Action Verbs' },
   { id: 'subjects',  mod: 2, icon: '🏫', title: 'School Subjects' },
   { id: 'sports',    mod: 2, icon: '⚽', title: 'Sports' },
   { id: 'musicart',  mod: 2, icon: '🎵', title: 'Music & Art' },
@@ -36,6 +37,7 @@ const TOPICS = [
   { id: 'nature',     mod: 3, icon: '🌿', title: 'Nature' },
   { id: 'shopping',   mod: 3, icon: '💰', title: 'Shopping' },
   { id: 'body',       mod: 3, icon: '🧍', title: 'Body' },
+  { id: 'health',     mod: 3, icon: '🤒', title: 'Health & Ailments' },
   { id: 'festivals',  mod: 3, icon: '🎉', title: 'Festivals' },
   { id: 'technology', mod: 3, icon: '💻', title: 'Technology' },
   { id: 'shapes',     mod: 3, icon: '🔷', title: 'Shapes' },
@@ -44,6 +46,7 @@ const TOPICS = [
 
   // ── Module 4 · Time, Letters & Classroom ──
   { id: 'numbers',   mod: 4, icon: '🔢', title: 'Numbers, Days & Time' },
+  { id: 'ordinals',  mod: 4, icon: '1️⃣', title: 'Ordinal Numbers' },
   { id: 'months',    mod: 4, icon: '🗓️', title: 'Months' },
   { id: 'times',     mod: 4, icon: '🕐', title: 'Parts of the Day' },
   { id: 'alphabet',  mod: 4, icon: '🔤', title: 'The Alphabet' },
@@ -69,6 +72,9 @@ const TOPICS = [
   { id: 'g17', mod: 5, icon: '🙋', title: 'Object Pronouns' },
   { id: 'g18', mod: 5, icon: '👤', title: "Possessive 's" },
   { id: 'g19', mod: 5, icon: '🔗', title: 'And / But / Or' },
+  { id: 'g20', mod: 5, icon: '🏆', title: 'Superlatives' },
+  { id: 'g21', mod: 5, icon: '🚀', title: 'Going to' },
+  { id: 'g22', mod: 5, icon: '👜', title: 'Whose?' },
 
   // ── Module 6 · Practice & Fun ──
   { id: 'reading',   mod: 6, icon: '📖', title: 'Reading' },
