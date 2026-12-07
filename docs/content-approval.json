@@ -1,0 +1,6 @@
+{
+  "reviewer": "",
+  "date": "",
+  "notes": "Fill in reviewer name and ISO date, then list every approved item ID from docs/content-review.md in the approved array. Run: node scripts/content-check.cjs --strict",
+  "approved": []
+}

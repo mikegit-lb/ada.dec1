@@ -9,6 +9,8 @@
     "check": "node scripts/validate.js",
     "audio:build": "python scripts/build-audio.py",
     "review:sheet": "node scripts/review-sheet.cjs",
+    "content:check": "node scripts/content-check.cjs",
+    "content:strict": "node scripts/content-check.cjs --strict",
     "deploy:pages": "node scripts/deploy-pages.cjs",
     "check:all": "node --check assets/js/course-state.js && node --check assets/js/storage.js && node --check assets/js/app.js && node --check assets/js/registry.js && node --check assets/js/data.js && node --check assets/js/map-view.js && node --check assets/js/router.js && node --check assets/js/sidebar.js && node --check assets/js/audio.js && node --check sw.js && node --check backend/server.mjs && node --check backend/test/api.test.mjs && node scripts/validate.js && npm test && npm --prefix backend test"
   },
