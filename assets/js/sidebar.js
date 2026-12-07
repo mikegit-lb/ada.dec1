@@ -34,6 +34,8 @@ function renderSidebar() {
     });
     window.addEventListener('pageshow', () => closeSidebar());
     window.addEventListener('hashchange', () => closeSidebar());
+    // Leaving the narrow layout (rotate / resize) must not leave the drawer open.
+    window.addEventListener('resize', () => { if (window.innerWidth > 900) closeSidebar(); });
   }
   let backdrop = document.getElementById('sidebarBackdrop');
   if (!backdrop) {
