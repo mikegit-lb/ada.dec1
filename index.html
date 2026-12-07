@@ -24,58 +24,19 @@
   </div>
   <div class="progress"><div id="progressBar"></div></div>
 </header>
-<nav class="menu" id="menu">
-  <a href="#welcome">🏠 Home</a>
-  <a href="#day">🌞 My Day</a>
-  <a href="#simple">✅ Present Simple</a>
-  <a href="#continuous">▶️ Present Continuous</a>
-  <a href="#adjectives">🎨 Adjectives</a>
-  <a href="#school">🎒 School</a>
-  <a href="#house">🏡 House</a>
-  <a href="#subjects">🏫 Subjects</a>
-  <a href="#sports">⚽ Sports</a>
-  <a href="#musicart">🎵 Music & Art</a>
-  <a href="#countries">🌍 Countries</a>
-  <a href="#hobbies">⭐ Hobbies</a>
-  <a href="#food">🍎 Food</a>
-  <a href="#animals">🐶 Animals</a>
-  <a href="#family">👨‍👩‍👧 Family</a>
-  <a href="#clothes">👕 Clothes</a>
-  <a href="#weather">🌦 Weather</a>
-  <a href="#transport">🚗 Transport</a>
-  <a href="#places">🏙 Town</a>
-  <a href="#feelings">😊 Feelings</a>
-  <a href="#travel">🧳 Travel</a>
-  <a href="#nature">🌿 Nature</a>
-  <a href="#shopping">💰 Shopping</a>
-  <a href="#body">🧍 Body</a>
-  <a href="#festivals">🎉 Festivals</a>
-  <a href="#technology">💻 Technology</a>
-<a href="#shapes">🔷 Shapes</a>
-<a href="#jobs">👷 Jobs</a>
-<a href="#toys">🎈 Toys</a>
-  <a href="#numbers">🔢 Numbers</a>
-  <a href="#alphabet">🔤 Alphabet</a>
-  <a href="#classroom">🏫 Classroom</a>
-  <a href="#g1">🔢 Plural</a>
-  <a href="#g2">🅰️ A/An/The</a>
-  <a href="#g3">📍 There is/are</a>
-  <a href="#g4">🎁 Have got</a>
-  <a href="#g5">💪 Can</a>
-  <a href="#g6">👉 Possessive</a>
-  <a href="#g7">📍 Prepositions</a>
-  <a href="#g8">❓ Wh- Questions</a>
-  <a href="#g9">❤️ Like + ing</a>
-  <a href="#g10">👂 Imperatives</a>
-  <a href="#reading">📖 Reading</a>
-  <a href="#speaking">🗣 Speaking</a>
-  <a href="#roleplays">🎭 Role Plays</a>
-  <a href="#games">🎮 Games</a>
-  <a href="#ideabank">💡 Idea Bank</a>
-  <a href="#progress">📊 Progress</a>
-  <a href="#worksheet">🖨 Worksheet</a>
-  <a href="#review">🏆 Review</a>
-</nav>
+<div id="appShell">
+  <aside id="sidebar" class="sidebar" aria-label="Module navigation"></aside>
+  <div id="main" class="main">
+    <section id="outline" class="outline" aria-label="Course outline map"></section>
+    <section id="module-m1" class="module-page" aria-label="Module 1: Me & Everyday English"></section>
+    <section id="module-m2" class="module-page" aria-label="Module 2: Home, School & Activities"></section>
+    <section id="module-m3" class="module-page" aria-label="Module 3: My World"></section>
+    <section id="module-m4" class="module-page" aria-label="Module 4: Time, Letters & Classroom"></section>
+    <section id="module-m5" class="module-page" aria-label="Module 5: Grammar Lab"></section>
+    <section id="module-m6" class="module-page" aria-label="Module 6: Practice & Fun"></section>
+    <section id="module-m7" class="module-page" aria-label="Module 7: Finish & Celebrate"></section>
+  </div>
+</div>
 </div>
 <div class="modal" id="mapModal">
   <div class="card" style="max-width:720px;text-align:left">
@@ -148,7 +109,7 @@
   <div id="drawerContent"></div>
   <p id="drawerEmpty" class="muted center" style="display:none;padding:1rem">No topics found. Try another word! 🔎</p>
 </aside>
-<main>
+<main id="content">
 <section id="welcome" class="hero">
   <h2>🐱 Luna's English Adventure</h2>
   <p>Hi! I'm <b>Luna</b>, your English buddy. This is a <b>A1 English course</b> made just for <b>you</b>: a 10-year-old star who is learning English.</p>
@@ -160,7 +121,7 @@
     <div class="stat"><b id="statStars">0</b><span>your ⭐</span></div>
   </div>
   <div class="row">
-    <button class="btn btn-light" onclick="document.getElementById('day').scrollIntoView({behavior:'smooth'})">▶ Start the course</button>
+    <button class="btn btn-light" onclick="navigateToTopic('day')">▶ Start the course</button>
     <button class="btn btn-light" onclick="openDrawer()">📚 Course outline</button>
     <button class="btn btn-light" onclick="openMap()">🗺 Lesson map</button>
   </div>
@@ -1391,6 +1352,9 @@
 <script src="assets/js/data.js"></script>
 <script src="assets/js/registry.js"></script>
 <script src="assets/js/course-state.js"></script>
+<script src="assets/js/map-view.js"></script>
+<script src="assets/js/router.js"></script>
+<script src="assets/js/sidebar.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

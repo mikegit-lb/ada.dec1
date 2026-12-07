@@ -206,7 +206,7 @@ toTop.onclick=()=>window.scrollTo({top:0,behavior:'smooth'});
 // ---------- init ----------
 function renderNavigation(){
  const menu=$('#menu');
- menu.innerHTML='<a href="#welcome">🏠 Home</a>'+TOPICS.map(t=>`<a href="#${t.id}">${t.icon} ${t.title}</a>`).join('');
+ if(menu)menu.innerHTML='<a href="#welcome">🏠 Home</a>'+TOPICS.map(t=>`<a href="#${t.id}">${t.icon} ${t.title}</a>`).join('');
   const grid=$('.map-grid',mapModal);
   grid.innerHTML='';const home=document.createElement('a');home.href='#welcome';home.className='map-go';home.textContent='🏠 Home';grid.appendChild(home);
   MODULES.forEach(m=>{const heading=document.createElement('div');heading.className='map-group';heading.textContent=`${m.no} · ${m.title}`;grid.appendChild(heading);m.ids.forEach(id=>{const t=TOPICS.find(x=>x.id===id);if(!t)return;const link=document.createElement('a');link.href='#'+id;link.className='map-go';link.textContent=`${t.icon} ${t.title}`;grid.appendChild(link)})});
@@ -439,4 +439,8 @@ document.addEventListener('keydown',e=>{
  if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('.card',modal))){e.preventDefault();last.focus()}
  else if(!e.shiftKey&&(document.activeElement===last||document.activeElement===$('.card',modal))){e.preventDefault();first.focus()}
 });
-document.addEventListener('DOMContentLoaded',initMore);
+document.addEventListener('DOMContentLoaded',()=>{
+  initMore();
+  if(typeof renderSidebar==='function')renderSidebar();
+  if(typeof initRouter==='function')initRouter();
+});

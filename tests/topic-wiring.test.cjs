@@ -38,8 +38,10 @@ test('new pools feed hero aggregates and worksheets', () => {
 });
 
 test('section order follows the topic registry', () => {
-  const actual = [...html.matchAll(/<section id="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(actual, ['welcome', 'coursemap', ...topics.map(t => t.id)]);
+  const structural = new Set(['welcome', 'coursemap', 'outline', 'module-m1', 'module-m2', 'module-m3', 'module-m4', 'module-m5', 'module-m6', 'module-m7']);
+  const actual = [...html.matchAll(/<section id="([^"]+)"/g)].map(m => m[1])
+    .filter(id => !structural.has(id));
+  assert.deepEqual(actual, [...topics.map(t => t.id)]);
 });
 
 test('each registered topic has a completion path', () => {
@@ -51,4 +53,12 @@ test('each registered topic has a completion path', () => {
 test('progress report and header renderer have separate names', () => {
   assert.equal((app.match(/function renderProgress\(/g) || []).length, 1);
   assert.ok(app.includes('function renderProgressReport('));
+});
+
+test('navigation scripts load as classic scripts', () => {
+  for (const file of ['map-view.js', 'router.js', 'sidebar.js']) {
+    assert.ok(html.includes(`<script src="assets/js/${file}"></script>`), `Missing script tag: ${file}`);
+  }
+  assert.ok(!/^\s*import\s/m.test(app), 'app.js must not use ESM imports in a classic script');
+  assert.ok(html.indexOf('assets/js/router.js') < html.indexOf('assets/js/app.js'), 'router.js must load before app.js');
 });

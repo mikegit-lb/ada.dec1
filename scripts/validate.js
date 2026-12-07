@@ -182,11 +182,13 @@ R.forEach((t, i) => {
     bad(`TOPICS[${i}] invalid entry (needs id/title/icon/mod 1-7)`);
 });
 
+const STRUCTURAL_SECTIONS = ['welcome', 'coursemap', 'outline', 'module-m1', 'module-m2', 'module-m3', 'module-m4', 'module-m5', 'module-m6', 'module-m7'];
 const regIds = new Set(R.map(t => t.id));
 const duplicateRegIds = R.map(t => t.id).filter((id, i, all) => all.indexOf(id) !== i);
 if (duplicateRegIds.length) bad(`duplicate registry ids: ${[...new Set(duplicateRegIds)].join(', ')}`);
-const expectedSectionOrder = ['welcome', 'coursemap', ...R.map(t => t.id)];
-if (secIds.join('|') !== expectedSectionOrder.join('|')) bad('index.html section order does not follow TOPICS');
+const expectedSectionOrder = R.map(t => t.id);
+const contentSections = secIds.filter(id => !STRUCTURAL_SECTIONS.includes(id));
+if (contentSections.join('|') !== expectedSectionOrder.join('|')) bad('index.html section order does not follow TOPICS');
 const appSource = fs.readFileSync(path.join(ROOT, 'assets', 'js', 'app.js'), 'utf8');
 const completionIds = new Set([...appSource.matchAll(/markDone\('([^']+)'\)/g)].map(m => m[1]));
 const missingCompletion = R.filter(t => !completionIds.has(t.id)).map(t => t.id);
@@ -195,7 +197,7 @@ const missingSections = R.filter(t => !secIds.includes(t.id)).map(t => t.id);
 if (missingSections.length) bad(`registry ids missing a section in index.html: ${missingSections.join(', ')}`);
 else ok('every registry id has a matching section');
 
-const unregistered = secIds.filter(id => !['welcome','coursemap'].includes(id) && !regIds.has(id));
+const unregistered = secIds.filter(id => !STRUCTURAL_SECTIONS.includes(id) && !regIds.has(id));
 if (unregistered.length) bad(`sections not in registry: ${unregistered.join(', ')}`);
 else ok('every section is registered');
 
