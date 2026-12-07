@@ -69,4 +69,13 @@ test('recorded audio covers the full course', () => {
   assert.ok(entries.length >= 600, `expected at least 600 recorded phrases, found ${entries.length}`);
   const missing = entries.filter(([, rel]) => !fs.existsSync(path.join(ROOT, rel)));
   assert.equal(missing.length, 0, `missing audio files: ${missing.slice(0, 5).map(([p]) => p).join(', ')}`);
+
+  // Offline audio: the service worker must precache every clip.
+  const sw = read('sw.js');
+  assert.ok(sw.includes('assets/audio/files.js'), 'sw.js should import the audio file list');
+  const filesSource = read('assets/audio/files.js');
+  const filesMatch = filesSource.match(/self\.LUNA_AUDIO_FILES\s*=\s*(\[[\s\S]*\]);/);
+  assert.ok(filesMatch, 'assets/audio/files.js missing LUNA_AUDIO_FILES');
+  const files = JSON.parse(filesMatch[1]);
+  assert.equal(files.length, entries.length, 'audio file list should match the manifest');
 });

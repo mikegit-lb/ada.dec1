@@ -1,7 +1,9 @@
 /* Service worker — makes Luna's English Adventure installable and offline-first.
  * Cache-first for app assets and audio, network fallback for anything else.
  */
-const VERSION = 'luna-a1-v1';
+const VERSION = 'luna-a1-v2';
+importScripts('./assets/audio/files.js');
+const AUDIO = (typeof self.LUNA_AUDIO_FILES === 'string') ? JSON.parse(self.LUNA_AUDIO_FILES) : (self.LUNA_AUDIO_FILES || []);
 const CORE = [
   './',
   './index.html',
@@ -23,11 +25,13 @@ const CORE = [
   './assets/icons/icon-maskable-512.png'
 ];
 
+const PRECACHE = CORE.concat(AUDIO);
+
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(VERSION).then(cache =>
       // addAll fails the whole install if one file is missing; add individually.
-      Promise.all(CORE.map(url => cache.add(url).catch(() => null)))
+      Promise.all(PRECACHE.map(url => cache.add(url).catch(() => null)))
     ).then(() => self.skipWaiting())
   );
 });
