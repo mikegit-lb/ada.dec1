@@ -42,6 +42,18 @@ start.
   questions, with answer key).
 - **🏆 Review** ends with a printable certificate.
 
+## Check it on your own phone or tablet
+
+1. Open **https://mikegit-lb.github.io/ada.dec1/** in Chrome (Android) or Safari
+   (iPhone/iPad). Use it online once so it caches.
+2. Tap the browser menu → **Install app** / **Add to Home screen**.
+3. Launch it from the home-screen icon, turn on airplane mode, and open it again —
+   it should still load and speak.
+4. In the footer tap **🔎 Device check** and **📋 Copy report**. It prints ✅/❌ for
+   saving, recorded clips, audio playback, the offline service worker, the offline
+   cache, install (standalone) mode and network. Send that report to confirm it
+   works on your device.
+
 ## If something looks wrong
 
 Run `npm run check:all` from the project folder — it validates the course

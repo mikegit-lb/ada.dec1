@@ -185,8 +185,12 @@ New to the course? Read **[the grown-ups guide](docs/PARENTS.md)** for a 10-minu
 session plan, how saving works and what the checks cover.
 
 Before paid use, a native speaker should approve the items in
-**[the content review sheet](docs/content-review.md)** (regenerate with
-`npm run review:sheet`).
+**[the content review sheet](docs/content-review.md)**. Every item has a stable ID;
+record sign-off in `docs/content-approval.json` and run `npm run content:strict`.
+
+To confirm the app on a real phone, open it, install it, go offline, then tap
+**🔎 Device check** in the footer and copy the report (see
+[the grown-ups guide](docs/PARENTS.md)).
 
 ---
 
