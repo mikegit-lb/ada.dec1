@@ -51,6 +51,13 @@ test('PWA manifest and service worker are wired up', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'sw.js')), 'sw.js missing');
 });
 
+test('learner profile and certificate personalization are wired', () => {
+  assert.ok(html.includes('assets/js/profile.js'), 'profile script missing');
+  assert.ok(html.includes('data-learner-name'), 'welcome should greet the learner by name');
+  assert.ok(html.includes('id="namePill"'), 'name editor button missing');
+  assert.ok(app.includes("LunaStore.get('lunaName'"), 'certificate should reuse the saved name');
+});
+
 test('recorded audio covers the full course', () => {
   const manifestPath = path.join(ROOT, 'assets', 'audio', 'manifest.js');
   assert.ok(fs.existsSync(manifestPath), 'assets/audio/manifest.js missing — run npm run audio:build');

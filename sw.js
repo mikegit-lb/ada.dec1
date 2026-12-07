@@ -16,6 +16,7 @@ const CORE = [
   './assets/js/storage.js',
   './assets/js/app.js',
   './assets/js/audio.js',
+  './assets/js/profile.js',
   './assets/audio/manifest.js',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png',

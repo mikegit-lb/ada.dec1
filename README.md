@@ -176,4 +176,9 @@ and a certificate.
 
 ---
 
+New to the course? Read **[the grown-ups guide](docs/PARENTS.md)** for a 10-minute
+session plan, how saving works and what the checks cover.
+
+---
+
 Made with 💜 · Luna's English Adventure

@@ -248,3 +248,12 @@ main#content{margin-left:240px;max-width:1000px}
 }
 @media print{.sidebar{display:none!important}main#content{margin-left:0!important;max-width:100%!important}}
 
+/* widget: speaking speed + install + onboarding */
+#speedBtn{white-space:nowrap}
+#installBtn{margin-left:.4rem}
+#onboarding .card h2{margin-top:0}
+@media (max-width:640px){
+  .brand .tag{display:none}
+  #namePill span{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+}
+

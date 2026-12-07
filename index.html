@@ -19,6 +19,7 @@
   <div class="brand"><span class="cat">🐱</span> Luna's English Adventure <span class="tag">A1 Mega Lesson</span></div>
   <div class="hud">
     <button class="pill sidebar-toggle" id="sidebarToggle" aria-label="Open module menu" aria-expanded="false" aria-controls="sidebar" title="Modules">☰</button>
+    <button class="pill" id="namePill" title="Set your name">👋 <span data-learner-name>friend</span></button>
     <div class="pill" title="Stars you earned">⭐ <b id="starCount">0</b></div>
     <div class="pill" title="Daily streak — learn a little every day!">🔥 <b id="streakCount">0</b></div>
     <button class="pill" id="soundBtn" title="Sound on/off">🔊</button>
@@ -118,7 +119,7 @@
 <main id="content">
 <section id="welcome" class="hero">
   <h2>🐱 Luna's English Adventure</h2>
-  <p>Hi! I'm <b>Luna</b>, your English buddy. This is a <b>A1 English course</b> made just for <b>you</b>: a 10-year-old star who is learning English.</p>
+  <p>Hi <b data-learner-name>friend</b>! I'm <b>Luna</b>, your English buddy. This is an <b>A1 English course</b> made just for <b>you</b>: a young star who is learning English.</p>
   <div class="hero-stats">
     <div class="stat"><b id="statTopics">50</b><span>topics</span></div>
     <div class="stat"><b id="statWords">0</b><span>words</span></div>
@@ -1388,5 +1389,6 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') {
 <script src="assets/js/app.js"></script>
 <script src="assets/audio/manifest.js"></script>
 <script src="assets/js/audio.js"></script>
+<script src="assets/js/profile.js"></script>
 </body>
 </html>
