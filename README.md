@@ -28,19 +28,33 @@ Then visit `http://localhost:8000`.
 
 ```
 .
-├── index.html              # course page: hero, course map, all topics, drawer
+├── index.html              # course page: shell, map, all topics, drawer
+├── manifest.webmanifest    # PWA metadata (installable, icons, theme)
+├── sw.js                   # service worker: offline cache
 ├── assets/
 │   ├── css/
 │   │   └── styles.css      # design, course layout, responsive rules, print styles
+│   ├── icons/              # installable app icons (192 / 512 / maskable)
+│   ├── audio/              # generated neural voice MP3s + manifest.js
 │   └── js/
 │       ├── data.js         # all course content (vocabulary, questions, games)
+│       ├── registry.js     # TOPICS + modules (source of truth for navigation)
+│       ├── course-state.js # pure progress/streak/daily rules (unit-tested)
+│       ├── storage.js      # localStorage with in-memory fallback
+│       ├── router.js       # hash router: map, module pages, topic views
+│       ├── map-view.js     # renders the course map
+│       ├── sidebar.js      # module navigation
+│       ├── audio.js        # plays recorded audio, browser-voice fallback
 │       └── app.js          # engines, rendering, timers, progress, worksheet
-└── README.md
+└── scripts/
+    ├── validate.js         # content + structure validator
+    └── build-audio.py      # pre-renders every phrase with Piper
 ```
 
 - **`data.js`** — the content file. Add words, questions or games here.
 - **`app.js`** — the behaviour file. Quiz/matching/sorting/builder engines + rendering.
 - **`styles.css`** — the design file. Background, layout, mobile rules and print rules.
+- **`build-audio.py`** — regenerate `assets/audio/` and its manifest from `data.js`.
 
 ---
 
@@ -87,6 +101,42 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 - 🏆 Printable certificate
 - 💡 Idea bank (36 quick activities)
 - 🌐 Optional parent/teacher tracking dashboard (see `backend/` — Neon Postgres)
+
+---
+
+## 📲 Install it like an app
+
+The course is an installable **PWA**:
+
+1. Serve the folder over HTTP (`npm run serve`, or any static host) — service
+   workers don't run from `file://`.
+2. Open it in Chrome/Edge and click **📲 Install app** in the footer (or the
+   install icon in the address bar). On a phone use *Add to Home screen*.
+
+Once installed it launches full-screen and works **offline** — the service
+worker (`sw.js`) caches the app shell and all audio on first visit. Progress is
+stored with a `localStorage` fallback to memory, so it still runs if storage is
+blocked.
+
+### 🔊 Real voice audio
+
+The course ships with **neural (Piper) audio** for every spoken phrase —
+vocabulary words, speaking prompts, classroom language, role-play lines and
+dictation words. `assets/js/audio.js` plays the matching MP3 and falls back to
+the browser voice only for phrases that have no recording.
+
+To re-render the audio (for example after adding content, or with a different
+voice):
+
+```bash
+python scripts/build-audio.py --voice en_US-amy-medium
+npm run audio:build        # same thing
+```
+
+It reads phrases straight from `assets/js/data.js`, writes MP3s into
+`assets/audio/`, and regenerates `assets/audio/manifest.js`. Available voices:
+`en_US-amy-medium` (default), `en_US-hfc_female-medium`, `en_US-ryan-medium`,
+`en_US-lessac-medium`, and the rest in `C:\Users\MIKE\piper\piper\voices`.
 
 ---
 

@@ -7,7 +7,8 @@
     "serve": "python -m http.server 8000",
     "test": "node --test tests/*.test.cjs",
     "check": "node scripts/validate.js",
-    "check:all": "node --check assets/js/course-state.js && node --check assets/js/app.js && node --check assets/js/registry.js && node --check assets/js/data.js && node --check backend/server.mjs && node --check backend/test/api.test.mjs && node scripts/validate.js && npm test && npm --prefix backend test"
+    "audio:build": "python scripts/build-audio.py",
+    "check:all": "node --check assets/js/course-state.js && node --check assets/js/storage.js && node --check assets/js/app.js && node --check assets/js/registry.js && node --check assets/js/data.js && node --check assets/js/map-view.js && node --check assets/js/router.js && node --check assets/js/sidebar.js && node --check assets/js/audio.js && node --check sw.js && node --check backend/server.mjs && node --check backend/test/api.test.mjs && node scripts/validate.js && npm test && npm --prefix backend test"
   },
   "license": "UNLICENSED"
 }

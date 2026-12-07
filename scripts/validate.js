@@ -216,6 +216,69 @@ else {
   ok(`${n} worksheet topics defined`);
 }
 
+/* ---------- content quality ---------- */
+console.log('\n\u2500\u2500 content quality \u2500\u2500');
+
+const stringsFound = [];
+function walkStrings(value, label) {
+  if (typeof value === 'string') stringsFound.push([label, value]);
+  else if (Array.isArray(value)) value.forEach((entry, i) => walkStrings(entry, `${label}[${i}]`));
+  else if (value && typeof value === 'object') Object.entries(value).forEach(([k, v]) => walkStrings(v, `${label}.${k}`));
+}
+Object.entries(D).forEach(([name, value]) => walkStrings(value, name));
+
+const broken = stringsFound.filter(([, s]) => s.includes('\uFFFD'));
+if (broken.length) bad(`replacement characters in: ${[...new Set(broken.map(([l]) => l))].slice(0, 6).join(', ')}`);
+else ok(`no replacement characters in ${stringsFound.length} strings`);
+
+const placeholders = stringsFound.filter(([, s]) => /^(undefined|NaN|null)$/.test(s.trim()));
+if (placeholders.length) bad(`placeholder strings in: ${placeholders.slice(0, 6).map(([l]) => l).join(', ')}`);
+else ok('no undefined/NaN placeholder values');
+
+let quizIssues = 0;
+for (const name of KIND.quiz) {
+  for (const [i, item] of (D[name] || []).entries()) {
+    if (!item) continue;
+    if (!String(item.q || '').trim()) { bad(`${name}[${i}] has an empty question`); quizIssues++; }
+    const seen = new Set();
+    for (const raw of item.choices || []) {
+      const choice = String(raw).trim().toLowerCase();
+      if (!choice) { bad(`${name}[${i}] has an empty choice`); quizIssues++; }
+      if (seen.has(choice)) { bad(`${name}[${i}] repeats choice ${JSON.stringify(choice)}`); quizIssues++; }
+      seen.add(choice);
+    }
+  }
+}
+if (!quizIssues) ok('quiz answer keys have unique, non-empty choices');
+
+let vocabIssues = 0;
+for (const name of [...KIND.vocab, ...KIND.alphabet]) {
+  const seen = new Set();
+  for (const item of (D[name] || [])) {
+    const word = String(Array.isArray(item) ? item[1] : '').trim().toLowerCase();
+    if (!word) continue;
+    if (seen.has(word)) { bad(`${name} repeats word ${JSON.stringify(word)}`); vocabIssues++; }
+    seen.add(word);
+  }
+}
+if (!vocabIssues) ok('vocabulary lists contain no duplicate words');
+
+let speakIssues = 0;
+for (const name of KIND.speak) {
+  for (const [i, item] of (D[name] || []).entries()) {
+    if (!String(item.q || '').trim() || !String(item.a || '').trim()) {
+      bad(`${name}[${i}] has an empty speaking prompt or answer`);
+      speakIssues++;
+    }
+  }
+}
+if (!speakIssues) ok('speaking prompts have a question and model answer');
+
+const letters = new Set((D.ALPHABET || []).map(x => x[0]));
+const missingLetters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').filter(l => !letters.has(l));
+if (missingLetters.length) bad(`ALPHABET missing letters: ${missingLetters.join('')}`);
+else ok('alphabet covers A\u2013Z');
+
 /* ---------- summary ---------- */
 console.log('');
 if (problems.length) {

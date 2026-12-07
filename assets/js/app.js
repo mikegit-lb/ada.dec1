@@ -18,7 +18,7 @@ const $=(s,r=document)=>r.querySelector(s);
 const $$=(s,r=document)=>[...r.querySelectorAll(s)];
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function makeChip(text,onClick){const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=text;b.onclick=onClick;return b}
-const store={get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const store=(typeof LunaStore!=='undefined')?{get:(k,d)=>LunaStore.get(k,d),set:(k,v)=>LunaStore.set(k,v)}:{get:(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 // ---------- sound ----------
 let soundOn=store.get('lunaSound',true),actx;
@@ -241,7 +241,7 @@ function init(){renderNavigation();renderStars();renderProgress();renderStreak()
 function renderSound(){const b=$('#soundBtn');b.textContent=soundOn?'🔊':'🔇';b.setAttribute('aria-pressed',String(soundOn));b.title=soundOn?'Sound effects on':'Sound effects off'}
 $('#soundBtn').onclick=function(){soundOn=!soundOn;store.set('lunaSound',soundOn);renderSound()};
 renderSound();
-$('#resetBtn').onclick=()=>{if(confirm('Reset stars, progress, streaks, daily tasks, writing and mistakes?')){CourseState.RESET_KEYS.forEach(k=>localStorage.removeItem(k));location.reload()}};
+$('#resetBtn').onclick=()=>{if(confirm('Reset stars, progress, streaks, daily tasks, writing and mistakes?')){CourseState.RESET_KEYS.forEach(k=>{store.set(k,null);try{localStorage.removeItem(k)}catch(e){}});location.reload()}};
 document.addEventListener('DOMContentLoaded',init);
 
 // ================= MORE ENGINES =================

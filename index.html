@@ -7,6 +7,10 @@
 <meta name="description" content="A playful, offline-friendly A1 English course for young learners, with short lessons, quizzes, games and printable practice.">
 <title>Luna's English Adventure · A1 Mega Lesson</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐱</text></svg>">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Luna A1">
 <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
@@ -14,9 +18,11 @@
 <header class="topbar">
   <div class="brand"><span class="cat">🐱</span> Luna's English Adventure <span class="tag">A1 Mega Lesson</span></div>
   <div class="hud">
+    <button class="pill sidebar-toggle" id="sidebarToggle" aria-label="Open module menu" aria-expanded="false" aria-controls="sidebar" title="Modules">☰</button>
     <div class="pill" title="Stars you earned">⭐ <b id="starCount">0</b></div>
     <div class="pill" title="Daily streak — learn a little every day!">🔥 <b id="streakCount">0</b></div>
     <button class="pill" id="soundBtn" title="Sound on/off">🔊</button>
+    <button class="pill" id="speedBtn" title="Speaking speed">🐇 1×</button>
     <button class="pill" id="timerBtn" title="Focus timer">⏱ <span id="timerText">5:00</span></button>
     <button class="pill" id="breakBtn" title="Brain break">🧘 Break</button>
     <button class="pill" id="courseBtn" title="Course outline">📚 Course</button>
@@ -1348,13 +1354,39 @@
 </section>
 </main>
 <button id="toTop" title="Back to top">⬆</button>
-<footer>Made with 💜 for a super A1 learner · Luna's English Adventure<br><button class="btn small ghost" id="resetBtn">🔁 Reset stars & progress</button></footer>
+<footer>Made with 💜 for a super A1 learner · Luna's English Adventure<br><button class="btn small ghost" id="resetBtn">🔁 Reset stars & progress</button> <button class="btn small ghost" id="installBtn" hidden>📲 Install app</button></footer>
+<script>
+// Register the service worker so the course installs and works offline.
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+}
+// Show an install button when the browser offers installation.
+(function () {
+  const btn = document.getElementById('installBtn');
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', event => {
+    event.preventDefault();
+    deferredPrompt = event;
+    if (btn) btn.hidden = false;
+  });
+  if (btn) btn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    try { await deferredPrompt.userChoice; } catch (e) { /* ignore */ }
+    deferredPrompt = null;
+    btn.hidden = true;
+  });
+})();
+</script>
 <script src="assets/js/data.js"></script>
 <script src="assets/js/registry.js"></script>
 <script src="assets/js/course-state.js"></script>
 <script src="assets/js/map-view.js"></script>
 <script src="assets/js/router.js"></script>
 <script src="assets/js/sidebar.js"></script>
+<script src="assets/js/storage.js"></script>
 <script src="assets/js/app.js"></script>
+<script src="assets/audio/manifest.js"></script>
+<script src="assets/js/audio.js"></script>
 </body>
 </html>
