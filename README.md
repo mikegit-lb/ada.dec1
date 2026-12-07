@@ -184,13 +184,11 @@ and a certificate.
 New to the course? Read **[the grown-ups guide](docs/PARENTS.md)** for a 10-minute
 session plan, how saving works and what the checks cover.
 
-Before paid use, a native speaker should approve the items in
-**[the content review sheet](docs/content-review.md)**. Every item has a stable ID;
-record sign-off in `docs/content-approval.json` and run `npm run content:strict`.
-
-To confirm the app on a real phone, open it, install it, go offline, then tap
-**🔎 Device check** in the footer and copy the report (see
-[the grown-ups guide](docs/PARENTS.md)).
+Before paid use, a native speaker should approve the content and it should be
+checked on a real phone. Step-by-step instructions:
+**[docs/HOW-TO-APPROVE.md](docs/HOW-TO-APPROVE.md)**. In short:
+`npm run content:approve -- --reviewer "Name" --all`, then `npm run content:strict`;
+and on the phone tap **🔎 Device check → Copy report** after installing offline.
 
 ---
 
