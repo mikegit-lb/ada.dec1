@@ -28,9 +28,12 @@ function renderSidebar() {
   const toggle = document.getElementById('sidebarToggle');
   if (toggle && !toggle.dataset.bound) {
     toggle.dataset.bound = '1';
+    // Bind the current tab's menu state (reset after a reload's bfcache restore).
     toggle.addEventListener('click', () => {
       if (sidebar.classList.contains('open')) closeSidebar(); else openSidebar();
     });
+    window.addEventListener('pageshow', () => closeSidebar());
+    window.addEventListener('hashchange', () => closeSidebar());
   }
   let backdrop = document.getElementById('sidebarBackdrop');
   if (!backdrop) {

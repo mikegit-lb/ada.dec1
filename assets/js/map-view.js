@@ -26,7 +26,10 @@ function renderMap() {
   progressWrap.className = 'progress-bar-container';
   const bar = document.createElement('div');
   bar.className = 'progress-bar';
+  const label = document.createElement('div');
+  label.className = 'progress-label';
   progressWrap.appendChild(bar);
+  progressWrap.appendChild(label);
   container.appendChild(progressWrap);
 
   MODULES.forEach((module, index) => {
@@ -75,5 +78,5 @@ function renderMap() {
   const completed = TOPICS.filter(t => done.has(t.id)).length;
   const percent = TOPICS.length ? Math.round((completed / TOPICS.length) * 100) : 0;
   bar.style.width = percent + '%';
-  bar.textContent = completed + '/' + TOPICS.length + ' topics completed (' + percent + '%)';
+  label.textContent = completed + '/' + TOPICS.length + ' topics completed (' + percent + '%)';
 }

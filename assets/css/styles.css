@@ -217,6 +217,10 @@ main>section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 850p
 #appShell{position:relative}
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:240px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-right:2px solid #ffe3ee;padding:1rem;overflow-y:auto;z-index:1000;box-shadow:var(--shadow)}
 .sidebar-item{display:block;width:100%;text-align:left;padding:.55rem .7rem;border:none;background:transparent;cursor:pointer;font-size:.92rem;font-weight:700;color:var(--ink);border-radius:10px;margin-bottom:.25rem}
+/* Keep the sticky header clear of the fixed sidebar on wide screens. */
+@media (min-width:901px){
+  .topbar{padding-left:266px}
+}
 .sidebar-item:hover,.sidebar-item.active{background:#f0e6ff;color:var(--purple-d)}
 .sidebar-item:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 .main{margin-left:240px;padding:1rem;max-width:1100px}
@@ -235,12 +239,14 @@ main#content{margin-left:240px;max-width:1000px}
 .status-badge.done{background:#dcfcec;color:#0f7a54}
 .status-badge.todo{background:#fff2cc;color:#8a6100}
 .progress-bar-container{margin:.4rem 0 1.4rem;height:12px;border-radius:999px;background:#e7dfff;overflow:hidden}
-.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple));color:#fff;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center;white-space:nowrap;transition:width .4s}
+.progress-bar-container{position:relative}
+.progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--purple));transition:width .4s}
+.progress-label{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;color:#4a1d5e;white-space:nowrap;pointer-events:none}
 .sidebar-toggle{display:none;font-size:1.05rem;line-height:1}
 .sidebar-backdrop{display:none}
 @media (max-width:900px){
-  .sidebar{transform:translateX(-100%);transition:transform .25s ease;width:280px;max-width:85vw}
-  .sidebar.open{transform:translateX(0)}
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;width:280px;max-width:85vw;visibility:hidden}
+  .sidebar.open{transform:translateX(0);visibility:visible}
   .sidebar-backdrop.show{display:block;position:fixed;inset:0;background:rgba(43,36,64,.45);z-index:990}
   .sidebar-toggle{display:inline-block}
   .main,main#content{margin-left:0;max-width:100%}
