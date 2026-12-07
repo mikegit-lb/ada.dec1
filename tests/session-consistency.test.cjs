@@ -22,7 +22,9 @@ test('scripts load in dependency order', () => {
     'assets/js/storage.js',
     'assets/js/app.js',
     'assets/audio/manifest.js',
-    'assets/js/audio.js'
+    'assets/js/audio.js',
+    'assets/js/devcheck.js',
+    'assets/js/parent-report.js'
   ];
   const positions = order.map(file => html.indexOf(`<script src="${file}"></script>`));
   positions.forEach((pos, i) => assert.ok(pos >= 0, `missing script tag: ${order[i]}`));
@@ -31,11 +33,31 @@ test('scripts load in dependency order', () => {
   }
 });
 
-test('audio player uses recorded audio and keeps a fallback', () => {
+test('audio player supports two voices and keeps a fallback', () => {
   assert.ok(audio.includes('function speak('), 'audio.js must define speak()');
-  assert.ok(audio.includes('AUDIO_MANIFEST'), 'audio.js should consult the manifest');
+  assert.ok(audio.includes('AUDIO_MANIFESTS'), 'audio.js should consult the voice manifests');
   assert.ok(audio.includes('speechSynthesis'), 'audio.js needs a browser-voice fallback');
   assert.ok(audio.includes('new Audio('), 'audio.js should play recorded files');
+  assert.ok(html.includes('id="voiceBtn"'), 'voice switch button missing');
+  assert.ok(/en_US-amy-medium/.test(audio) && /en_US-ryan-medium/.test(audio), 'both voices must be mapped');
+});
+
+test('every spoken phrase has audio in both voices', () => {
+  const manifestPath = path.join(ROOT, 'assets', 'audio', 'manifest.json');
+  assert.ok(fs.existsSync(manifestPath), 'assets/audio/manifest.json missing — run npm run audio:build');
+  const manifests = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+  const expectedVoices = ['en_US-amy-medium', 'en_US-ryan-medium'];
+  expectedVoices.forEach(voice => assert.ok(manifests[voice], `missing voice map: ${voice}`));
+  const phrases = Object.keys(manifests[expectedVoices[0]]).sort();
+  expectedVoices.forEach(voice => {
+    const got = Object.keys(manifests[voice]).sort();
+    assert.deepEqual(got, phrases, `voice ${voice} phrase set differs`);
+    const missing = phrases.filter(p => !fs.existsSync(path.join(ROOT, manifests[voice][p])));
+    assert.equal(missing.length, 0, `missing ${voice} clips: ${missing.slice(0, 3).join(', ')}`);
+  });
+  const dataSay = [...html.matchAll(/data-say="([^"]+)"/g)].map(m => m[1]);
+  const noClip = dataSay.filter(p => !manifests[expectedVoices[0]][p]);
+  assert.equal(noClip.length, 0, `data-say phrases without audio: ${noClip.slice(0, 2).join(' | ')}`);
 });
 
 test('reset clears every progress store', () => {
@@ -65,24 +87,16 @@ test('device self-check and content approval flow are wired', () => {
   assert.ok(fs.existsSync(path.join(ROOT, 'docs', 'content-review.md')), 'review sheet missing');
 });
 
-test('recorded audio covers the full course', () => {
-  const manifestPath = path.join(ROOT, 'assets', 'audio', 'manifest.js');
-  assert.ok(fs.existsSync(manifestPath), 'assets/audio/manifest.js missing — run npm run audio:build');
-  const source = fs.readFileSync(manifestPath, 'utf8');
-  const match = source.match(/const AUDIO_MANIFEST\s*=\s*(\{[\s\S]*\});/);
-  assert.ok(match, 'AUDIO_MANIFEST object missing');
-  const manifest = JSON.parse(match[1]);
-  const entries = Object.entries(manifest);
-  assert.ok(entries.length >= 600, `expected at least 600 recorded phrases, found ${entries.length}`);
-  const missing = entries.filter(([, rel]) => !fs.existsSync(path.join(ROOT, rel)));
-  assert.equal(missing.length, 0, `missing audio files: ${missing.slice(0, 5).map(([p]) => p).join(', ')}`);
-
-  // Offline audio: the service worker must precache every clip.
+test('service worker precaches every audio clip', () => {
+  const manifests = JSON.parse(read('assets/audio/manifest.json'));
+  const allClips = new Set();
+  Object.values(manifests).forEach(map => Object.values(map).forEach(rel => allClips.add(rel)));
   const sw = read('sw.js');
   assert.ok(sw.includes('assets/audio/files.js'), 'sw.js should import the audio file list');
   const filesSource = read('assets/audio/files.js');
   const filesMatch = filesSource.match(/self\.LUNA_AUDIO_FILES\s*=\s*(\[[\s\S]*\]);/);
   assert.ok(filesMatch, 'assets/audio/files.js missing LUNA_AUDIO_FILES');
-  const files = JSON.parse(filesMatch[1]);
-  assert.equal(files.length, entries.length, 'audio file list should match the manifest');
+  const files = new Set(JSON.parse(filesMatch[1]));
+  assert.equal(files.size, allClips.size, 'precache list should match all audio files');
+  [...allClips].forEach(rel => assert.ok(files.has(rel), 'not precached: ' + rel));
 });

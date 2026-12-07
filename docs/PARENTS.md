@@ -24,10 +24,17 @@ young A1 learner (roughly 9–11) who finds it hard to stay focused.
 
 ## Audio
 
-Every word and phrase has a recorded, natural-sounding voice. Use the
-**🐇 1×** button to slow speech to 0.75× or 0.5× when something is hard to
-catch. Encourage repeating aloud — the “I said it!” buttons count toward the
-speaking goal.
+Every word, reading passage and phrase has a recorded, natural-sounding voice in
+two options: **👧 Girl** and **👦 Boy** (switch in the top bar). Use **🐇 1×** to
+slow speech to 0.75× or 0.5× when something is hard to catch. Encourage
+repeating aloud — the “I said it!” buttons count toward the speaking goal.
+
+## Progress report for a grown-up
+
+In **📊 My Progress**, **🖨 Print my report** opens a grown-up summary: topics
+done, stars and streak, writing saved, mistakes to review, and a per-module
+checklist. **🖨 Print / PDF** saves it, and **📊 Copy table (CSV)** copies the
+topic list for a spreadsheet.
 
 ## What gets saved
 

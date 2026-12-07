@@ -125,23 +125,24 @@ blocked.
 
 ### 🔊 Real voice audio
 
-The course ships with **neural (Piper) audio** for every spoken phrase —
-vocabulary words, speaking prompts, classroom language, role-play lines and
-dictation words. `assets/js/audio.js` plays the matching MP3 and falls back to
-the browser voice only for phrases that have no recording.
+The course ships with **neural (Piper) audio** in **two voices** — 👧 Girl
+(`en_US-amy-medium`) and 👦 Boy (`en_US-ryan-medium`) — for every spoken phrase:
+vocabulary words, reading passages, speaking prompts, classroom language,
+role-play lines and dictation words (830 phrases × 2 voices). The **👧/👦** button
+in the top bar switches voice, and the **🐇** button slows playback. The player
+falls back to the browser voice only for phrases with no recording.
 
-To re-render the audio (for example after adding content, or with a different
-voice):
+To re-render the audio (after adding content, or for another voice):
 
 ```bash
 python scripts/build-audio.py --voice en_US-amy-medium
-npm run audio:build        # same thing
+python scripts/build-audio.py --voice en_US-ryan-medium
+npm run audio:build        # renders the default voice
 ```
 
-It reads phrases straight from `assets/js/data.js`, writes MP3s into
-`assets/audio/`, and regenerates `assets/audio/manifest.js`. Available voices:
-`en_US-amy-medium` (default), `en_US-hfc_female-medium`, `en_US-ryan-medium`,
-`en_US-lessac-medium`, and the rest in `C:\Users\MIKE\piper\piper\voices`.
+Phrases come from `assets/js/data.js` and every `data-say` in `index.html`.
+Clips are written to `assets/audio/<voice>/`, and `assets/audio/manifest.json`
+(plus `manifest.js` and the service-worker `files.js`) is regenerated.
 
 ---
 

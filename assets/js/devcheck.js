@@ -8,11 +8,19 @@
     return (ok === true ? '✅' : ok === false ? '❌' : '⚠️') + ' ' + label + (detail ? ' — ' + detail : '');
   }
 
+  function manifests() {
+    return (typeof window !== 'undefined' && window.AUDIO_MANIFESTS) ? window.AUDIO_MANIFESTS : {};
+  }
+
   async function playTest() {
     try {
-      const phrase = (typeof AUDIO_MANIFEST !== 'undefined') ? Object.keys(AUDIO_MANIFEST)[0] : null;
+      const maps = manifests();
+      const voices = Object.keys(maps);
+      const phrase = voices.length ? Object.keys(maps[voices[0]])[0] : null;
       if (!phrase) return { ok: false, detail: 'no audio manifest' };
-      const audio = new Audio(AUDIO_MANIFEST[phrase]);
+      const src = (typeof _lunaClipFor === 'function') ? _lunaClipFor(phrase) : maps[voices[0]][phrase];
+      if (!src) return { ok: false, detail: 'no clip for the selected voice' };
+      const audio = new Audio(src);
       const played = await new Promise(resolve => {
         let settled = false;
         const done = value => { if (!settled) { settled = true; resolve(value); } };
@@ -56,8 +64,11 @@
     const persistent = (typeof LunaStore !== 'undefined') && LunaStore.persistent;
     rows.push(line(persistent, 'Saving progress (localStorage)', persistent ? 'available' : 'blocked — progress kept in memory only'));
 
-    const manifest = (typeof AUDIO_MANIFEST !== 'undefined') ? Object.keys(AUDIO_MANIFEST).length : 0;
-    rows.push(line(manifest > 600, 'Recorded voice clips', manifest + ' clips'));
+    const maps = manifests();
+    const voices = Object.keys(maps);
+    const clips = voices.length ? Object.keys(maps[voices[0]]).length : 0;
+    rows.push(line(voices.length >= 2 && clips > 600, 'Recorded voice clips',
+      clips + ' clips × ' + voices.length + ' voices (' + voices.join(', ') + ')'));
 
     const audio = await playTest();
     rows.push(line(audio.ok, 'Audio playback', audio.detail));
@@ -73,7 +84,7 @@
 
     rows.push(line(navigator.onLine, 'Network', navigator.onLine ? 'online' : 'offline (cached app still works)'));
 
-    return { rows, installed, persistent, manifest };
+    return { rows, installed, persistent, manifest: clips };
   }
 
   function report(rows) {
