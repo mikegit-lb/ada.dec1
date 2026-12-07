@@ -104,6 +104,11 @@ A **course page** with a hero landing, a **Course Map** (7 modules) and a slide-
 
 ---
 
+## 🌐 Live site
+
+**https://mikegit-lb.github.io/ada.dec1/** (GitHub Pages, deployed from the
+`gh-pages` branch). Re-deploy with `npm run deploy:pages`.
+
 ## 📲 Install it like an app
 
 The course is an installable **PWA**:
@@ -178,6 +183,10 @@ and a certificate.
 
 New to the course? Read **[the grown-ups guide](docs/PARENTS.md)** for a 10-minute
 session plan, how saving works and what the checks cover.
+
+Before paid use, a native speaker should approve the items in
+**[the content review sheet](docs/content-review.md)** (regenerate with
+`npm run review:sheet`).
 
 ---
 
