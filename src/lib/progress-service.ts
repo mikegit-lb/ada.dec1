@@ -1,15 +1,10 @@
 import { and, eq, isNull } from 'drizzle-orm';
 import { z } from 'zod';
-import { WORLD_1_UNITS } from '@/content/grammar/world-1';
-import { WORLD_2_UNITS } from '@/content/grammar/world-2';
-import { WORLD_3_UNITS } from '@/content/grammar/world-3';
-import { WORLD_4_UNITS } from '@/content/grammar/world-4';
-import { WORLD_5_UNITS } from '@/content/grammar/world-5';
-import { WORLD_6_UNITS } from '@/content/grammar/world-6';
-import { WORLD_7_UNITS } from '@/content/grammar/world-7';
+import { GRAMMAR_UNITS } from '@/content/grammar';
 import { READING_PASSAGES } from '@/content/reading';
 import { SPEAKING_LADDERS } from '@/content/speaking';
-import type { GrammarUnit, ReadingTheme } from '@/content/types';
+import { VOCAB_SETS, VOCAB_WORDS } from '@/content/vocabulary';
+import type { ReadingTheme } from '@/content/types';
 import type { DbClient } from '@/db';
 import {
   assignments,
@@ -31,18 +26,9 @@ import {
 import { calculateCrowns } from '@/lib/grading';
 import { advanceSrsBox, type LeitnerBox, type SrsRecord } from '@/lib/srs';
 
-const ALL_GRAMMAR_UNITS: readonly GrammarUnit[] = [
-  ...WORLD_1_UNITS,
-  ...WORLD_2_UNITS,
-  ...WORLD_3_UNITS,
-  ...WORLD_4_UNITS,
-  ...WORLD_5_UNITS,
-  ...WORLD_6_UNITS,
-  ...WORLD_7_UNITS,
-].sort((a, b) => a.order - b.order);
-
-const GRAMMAR_UNIT_BY_ID = new Map(ALL_GRAMMAR_UNITS.map((u) => [u.id, u]));
-const GRAMMAR_UNIT_BY_SLUG = new Map(ALL_GRAMMAR_UNITS.map((u) => [u.slug, u]));
+const GRAMMAR_UNIT_BY_ID = new Map(GRAMMAR_UNITS.map((u) => [u.id, u]));
+const GRAMMAR_UNIT_BY_SLUG = new Map(GRAMMAR_UNITS.map((u) => [u.slug, u]));
+const VOCAB_WORD_BY_ID = new Map(VOCAB_WORDS.map((w) => [w.id, w]));
 const READING_BY_ID = new Map(READING_PASSAGES.map((p) => [p.id, p]));
 const READING_BY_SLUG = new Map(READING_PASSAGES.map((p) => [p.slug, p]));
 
@@ -167,7 +153,7 @@ export function buildStudentSnapshotFromRows(
 
   const grammarCompletedWorlds: number[] = [];
   for (let world = 1; world <= 7; world += 1) {
-    const worldUnits = ALL_GRAMMAR_UNITS.filter((u) => u.world === world);
+    const worldUnits = GRAMMAR_UNITS.filter((u) => u.world === world);
     if (
       worldUnits.length > 0 &&
       worldUnits.every((u) => completedGrammarIds.has(u.id))
@@ -191,15 +177,23 @@ export function buildStudentSnapshotFromRows(
   let vocabTotalMastered = 0;
   let vocabA1Mastered = 0;
   const vocabSetsSeen = new Set<string>();
+  const vocabMasteredBySet = new Map<string, number>();
+
   for (const row of source.vocabSrsRows) {
-    const setPrefix = row.wordId.split('-').slice(0, 2).join('-');
-    if (setPrefix) {
-      vocabSetsSeen.add(setPrefix);
+    const vocabWord = VOCAB_WORD_BY_ID.get(row.wordId);
+    if (vocabWord) {
+      vocabSetsSeen.add(vocabWord.setId);
     }
     if (row.box >= 3) {
       vocabTotalMastered += 1;
-      if (!row.wordId.includes('-a2-')) {
-        vocabA1Mastered += 1;
+      if (vocabWord) {
+        if (vocabWord.cefr === 'A1') {
+          vocabA1Mastered += 1;
+        }
+        vocabMasteredBySet.set(
+          vocabWord.setId,
+          (vocabMasteredBySet.get(vocabWord.setId) ?? 0) + 1,
+        );
       }
     }
   }
@@ -211,7 +205,10 @@ export function buildStudentSnapshotFromRows(
     speakingRungKeys.add(`${rec.ladderId}:${rec.rungIndex}`);
   }
 
-  const nextGrammar = ALL_GRAMMAR_UNITS.find((u) => !completedGrammarIds.has(u.id));
+  const nextGrammar = GRAMMAR_UNITS.find((u) => !completedGrammarIds.has(u.id));
+  const nextVocab = VOCAB_SETS.find(
+    (set) => (vocabMasteredBySet.get(set.id) ?? 0) < 20,
+  );
   const nextReading = READING_PASSAGES.find((p) => !completedReadingIds.has(p.id));
   const nextSpeaking = SPEAKING_LADDERS.find(
     (l) => !speakingLaddersSet.has(l.id) && !speakingLaddersSet.has(l.slug),
@@ -240,6 +237,15 @@ export function buildStudentSnapshotFromRows(
           titleEn: nextGrammar.titleEn,
           titleTr: nextGrammar.titleTr,
           emoji: nextGrammar.emoji,
+        }
+      : null,
+    nextVocabSet: nextVocab
+      ? {
+          id: nextVocab.id,
+          slug: nextVocab.id,
+          titleEn: nextVocab.titleEn,
+          titleTr: nextVocab.titleTr,
+          emoji: nextVocab.emoji,
         }
       : null,
     nextReadingPassage: nextReading

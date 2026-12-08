@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { Flame, Shield, Sparkles, Star, Volume2 } from 'lucide-react';
 import { useStudentPreferences } from './StudentPreferencesContext';
+import { SyncStatusPill } from './SyncStatusPill';
 import type { SpeechRate } from '@/lib/voice-assist';
 
 export interface StudentTopBarProps {
@@ -64,6 +65,8 @@ export function StudentTopBar({
 
         {/* Gamification Counters & Voice/Turkish Controls */}
         <div className="flex flex-wrap items-center gap-2">
+          <SyncStatusPill />
+
           {/* Stars Pill */}
           <div
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-amber-200 bg-amber-50 px-3.5 py-1.5 text-sm font-extrabold text-amber-950"

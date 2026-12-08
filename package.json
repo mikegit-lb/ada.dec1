@@ -14,7 +14,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "tsx src/db/seed.ts",
     "validate:content": "tsx scripts/validate-content.ts",
-    "audio:build": "python scripts/build-audio.py"
+    "audio:build": "python scripts/build-audio.py",
+    "check:all": "npm run validate:content -- --require-all && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.2.2",

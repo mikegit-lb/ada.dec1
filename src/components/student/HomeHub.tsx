@@ -1,17 +1,40 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Mail, Sparkles, Volume2 } from 'lucide-react';
+import {
+  ArrowRight,
+  Award,
+  CheckCircle2,
+  Gift,
+  Mail,
+  Sparkles,
+  Volume2,
+} from 'lucide-react';
 import { LunaMascot, type LunaMood } from '@/components/luna/LunaMascot';
+import type { DailyQuestTask } from '@/lib/gamification';
+import { MailboxModal, type MailboxCheerNote } from './MailboxModal';
 import { useStudentPreferences } from './StudentPreferencesContext';
+import { StudentTopBar } from './StudentTopBar';
+
+export interface RewardMilestonePreview {
+  id: string;
+  title: string;
+  targetStars: number;
+  claimedAt?: string | null;
+}
 
 export interface HomeHubProps {
   studentName?: string;
   isDemo?: boolean;
   stars?: number;
+  totalStarsEarned?: number;
   streakDays?: number;
   unreadCheerCount?: number;
+  todayTasks?: readonly DailyQuestTask[];
+  rewardMilestones?: readonly RewardMilestonePreview[];
+  mailboxNotes?: readonly MailboxCheerNote[];
+  onMailboxRead?: (readIds: string[]) => void;
 }
 
 interface DestinationTile {
@@ -91,8 +114,8 @@ const STUDENT_DESTINATIONS: readonly DestinationTile[] = [
     emoji: '🌟',
     titleEn: 'Sticker Album',
     titleTr: 'Çıkartma Albümü',
-    subtitleEn: 'Collect 48+ sparkly charms and badges',
-    badge: '48+ Charms',
+    subtitleEn: 'Collect 60 sparkly charms and badges',
+    badge: '60 Charms',
     cardClass: 'border-yellow-200 bg-yellow-50/90 hover:border-yellow-400',
     badgeClass: 'bg-yellow-200 text-yellow-950',
   },
@@ -108,33 +131,43 @@ const STUDENT_DESTINATIONS: readonly DestinationTile[] = [
   },
 ];
 
-interface DailyQuestStep {
-  id: string;
-  labelEn: string;
-  labelTr: string;
-  href: string;
-  rewardStars: number;
-}
-
-const DAILY_QUEST_STEPS: readonly DailyQuestStep[] = [
+const DEFAULT_DAILY_QUESTS: readonly DailyQuestTask[] = [
   {
-    id: 'grammar',
-    labelEn: 'Explore 1 Grammar Quest in World 1',
-    labelTr: '1. Dünyada 1 Dilbilgisi görevi tamamla',
+    slot: 1,
+    source: 'next_lesson',
+    topicType: 'grammar',
+    topicId: 'explore-grammar',
+    titleEn: 'Explore 1 Grammar Quest in World 1',
+    titleTr: '1. Dünyada 1 Dilbilgisi görevi tamamla',
+    subtitleEn: 'Learn a fun rule and earn shiny crowns',
+    subtitleTr: 'Eğlenceli bir kural öğren ve taç kazan',
+    emoji: '📘',
     href: '/learn/grammar',
     rewardStars: 15,
   },
   {
-    id: 'vocab',
-    labelEn: 'Water 5 words in your 500-Word Garden',
-    labelTr: '500 Kelime Bahçesinde 5 kelime sula',
+    slot: 2,
+    source: 'next_lesson',
+    topicType: 'vocab',
+    topicId: 'explore-vocab',
+    titleEn: 'Water 5 words in your 500-Word Garden',
+    titleTr: '500 Kelime Bahçesinde 5 kelime sula',
+    subtitleEn: 'Play the 5-step memory challenge',
+    subtitleTr: '5 adımlı hafıza oyununu oyna',
+    emoji: '🌱',
     href: '/learn/vocab',
     rewardStars: 10,
   },
   {
-    id: 'speaking',
-    labelEn: 'Say 1 cheerful sentence in Speaking Studio',
-    labelTr: 'Konuşma Stüdyosunda 1 cümle kaydet',
+    slot: 3,
+    source: 'next_lesson',
+    topicType: 'speaking',
+    topicId: 'explore-speaking',
+    titleEn: 'Say 1 cheerful sentence in Speaking Studio',
+    titleTr: 'Konuşma Stüdyosunda 1 cümle kaydet',
+    subtitleEn: 'Listen to Luna and record your voice',
+    subtitleTr: 'Luna’yı dinle ve sesini kaydet',
+    emoji: '🎤',
     href: '/learn/speaking',
     rewardStars: 15,
   },
@@ -143,12 +176,28 @@ const DAILY_QUEST_STEPS: readonly DailyQuestStep[] = [
 export function HomeHub({
   studentName,
   isDemo = true,
+  stars = 0,
+  totalStarsEarned,
   unreadCheerCount = 0,
+  todayTasks,
+  rewardMilestones = [],
+  mailboxNotes,
+  onMailboxRead,
 }: HomeHubProps) {
   const { turkishHelp, speak } = useStudentPreferences();
   const [lunaMood, setLunaMood] = useState<LunaMood>('happy');
+  const [mailboxOpen, setMailboxOpen] = useState(false);
+  const [localUnreadCount, setLocalUnreadCount] = useState(unreadCheerCount);
+
+  useEffect(() => {
+    setLocalUnreadCount(unreadCheerCount);
+  }, [unreadCheerCount]);
 
   const displayName = studentName?.trim() || 'Explorer';
+  const activeTasks =
+    todayTasks && todayTasks.length > 0 ? todayTasks : DEFAULT_DAILY_QUESTS;
+  const activeMilestone = rewardMilestones.find((m) => !m.claimedAt) ?? null;
+  const milestoneStars = totalStarsEarned ?? stars;
 
   const handleHearLuna = async () => {
     setLunaMood('cheering');
@@ -156,6 +205,11 @@ export function HomeHub({
     setTimeout(() => {
       setLunaMood('happy');
     }, 1800);
+  };
+
+  const handleNotesMarkedSeen = (ids: string[]) => {
+    setLocalUnreadCount((prev) => Math.max(0, prev - ids.length));
+    onMailboxRead?.(ids);
   };
 
   return (
@@ -215,19 +269,61 @@ export function HomeHub({
             </div>
           </div>
 
-          {unreadCheerCount > 0 ? (
-            <Link
-              href="/learn/speaking"
-              className="inline-flex min-h-12 items-center gap-2 rounded-2xl border-2 border-pink-300 bg-white px-4 py-3 text-sm font-extrabold text-pink-900 shadow-sm transition hover:bg-pink-50"
+          {localUnreadCount > 0 ? (
+            <button
+              type="button"
+              onClick={() => setMailboxOpen(true)}
+              className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border-2 border-pink-400 bg-gradient-to-r from-pink-100 to-amber-100 px-4 py-3 text-sm font-extrabold text-pink-950 shadow-md ring-2 ring-pink-300/60 transition hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pink-600"
             >
               <Mail className="h-5 w-5 text-pink-600" aria-hidden="true" />
               <span>
-                💌 {unreadCheerCount} New {unreadCheerCount === 1 ? 'Note' : 'Notes'}!
+                💌 {localUnreadCount} New {localUnreadCount === 1 ? 'Note' : 'Notes'}!
               </span>
-            </Link>
+            </button>
           ) : null}
         </div>
       </section>
+
+      {/* Active Real-Life Reward Milestone Progress Bar */}
+      {activeMilestone ? (
+        <section
+          aria-label="Reward milestone progress"
+          className="rounded-3xl border-2 border-fuchsia-200 bg-gradient-to-r from-fuchsia-50 via-pink-50 to-amber-50 p-5 shadow-sm"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white text-xl shadow-xs">
+                <Gift className="h-5 w-5 text-fuchsia-600" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-xs font-extrabold tracking-wide text-fuchsia-700 uppercase">
+                  {turkishHelp ? 'Özel Ödül Hedefin' : 'Your Special Goal'}
+                </p>
+                <p className="text-base font-black text-purple-950">
+                  {activeMilestone.title}
+                </p>
+              </div>
+            </div>
+            <span className="rounded-full bg-white px-3.5 py-1.5 text-sm font-black text-amber-900 shadow-xs">
+              ⭐ {Math.min(milestoneStars, activeMilestone.targetStars)} /{' '}
+              {activeMilestone.targetStars}
+            </span>
+          </div>
+          <div className="mt-3 h-3.5 w-full overflow-hidden rounded-full bg-white/90">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-fuchsia-500 to-amber-400 transition-all"
+              style={{
+                width: `${Math.min(
+                  100,
+                  Math.round(
+                    (milestoneStars / Math.max(1, activeMilestone.targetStars)) * 100,
+                  ),
+                )}%`,
+              }}
+            />
+          </div>
+        </section>
+      ) : null}
 
       {/* Today's Adventure Daily Quest Card */}
       <section
@@ -261,28 +357,28 @@ export function HomeHub({
         </div>
 
         <ul className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-          {DAILY_QUEST_STEPS.map((step, index) => (
-            <li key={step.id}>
+          {activeTasks.map((task) => (
+            <li key={`${task.slot}-${task.topicType}-${task.topicId}`}>
               <Link
-                href={step.href}
+                href={task.href}
                 className="group flex min-h-20 items-start justify-between gap-3 rounded-2xl border-2 border-purple-100 bg-purple-50/50 p-4 transition hover:border-purple-300 hover:bg-purple-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
               >
                 <div className="flex items-start gap-3">
                   <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-purple-700 text-xs font-black text-white">
-                    {index + 1}
+                    {task.slot}
                   </span>
                   <div>
                     <p className="text-sm font-extrabold text-purple-950">
-                      {step.labelEn}
+                      {task.titleEn}
                     </p>
                     {turkishHelp ? (
                       <p className="mt-0.5 text-xs font-bold text-rose-800">
-                        {step.labelTr}
+                        {task.titleTr}
                       </p>
                     ) : null}
                     <p className="mt-1.5 inline-flex items-center gap-1 text-xs font-extrabold text-amber-800">
                       <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>+{step.rewardStars} Stars</span>
+                      <span>+{task.rewardStars} Stars</span>
                     </p>
                   </div>
                 </div>
@@ -296,9 +392,9 @@ export function HomeHub({
         </ul>
       </section>
 
-      {/* All 8 Student Destination Tiles */}
+      {/* All 8 Student Destination Tiles + Certificates Link */}
       <section aria-labelledby="adventure-worlds-heading">
-        <div className="mb-4 flex items-baseline justify-between gap-2">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2
               id="adventure-worlds-heading"
@@ -312,6 +408,17 @@ export function HomeHub({
               </p>
             ) : null}
           </div>
+
+          <Link
+            href="/learn/certificates"
+            className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-amber-300 bg-gradient-to-r from-amber-50 to-yellow-100 px-4 py-2 text-sm font-extrabold text-amber-950 shadow-xs transition hover:border-amber-400 hover:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+          >
+            <Award className="h-4 w-4 text-amber-700" aria-hidden="true" />
+            <span>
+              🏆 A1 &amp; A2 Certificates
+              {turkishHelp ? ' · Sertifikalarım' : ''}
+            </span>
+          </Link>
         </div>
 
         <nav aria-label="Student learning destinations">
@@ -365,6 +472,98 @@ export function HomeHub({
           </ul>
         </nav>
       </section>
+
+      <MailboxModal
+        isOpen={mailboxOpen}
+        onClose={() => setMailboxOpen(false)}
+        notes={mailboxNotes}
+        onNotesMarkedSeen={handleNotesMarkedSeen}
+      />
     </main>
+  );
+}
+
+interface TodayApiPayload {
+  ok?: boolean;
+  tasks?: DailyQuestTask[];
+  streak?: {
+    streakDays: number;
+    streakFreezeAvailable: boolean;
+  };
+  unreadMailboxCount?: number;
+  rewardMilestones?: RewardMilestonePreview[];
+  starsBalance?: number;
+  totalStarsEarned?: number;
+}
+
+export function StudentHomeShell() {
+  const [isDemo, setIsDemo] = useState(true);
+  const [stars, setStars] = useState(0);
+  const [totalStarsEarned, setTotalStarsEarned] = useState(0);
+  const [streakDays, setStreakDays] = useState(0);
+  const [streakFreezeAvailable, setStreakFreezeAvailable] = useState(true);
+  const [unreadCheerCount, setUnreadCheerCount] = useState(0);
+  const [todayTasks, setTodayTasks] = useState<DailyQuestTask[] | undefined>(
+    undefined,
+  );
+  const [rewardMilestones, setRewardMilestones] = useState<
+    RewardMilestonePreview[]
+  >([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/student/today')
+      .then(async (res) => {
+        if (!res.ok) return null;
+        return (await res.json()) as TodayApiPayload;
+      })
+      .then((data) => {
+        if (cancelled || !data) return;
+        setIsDemo(false);
+        if (typeof data.starsBalance === 'number') setStars(data.starsBalance);
+        if (typeof data.totalStarsEarned === 'number') {
+          setTotalStarsEarned(data.totalStarsEarned);
+        }
+        if (data.streak) {
+          setStreakDays(data.streak.streakDays);
+          setStreakFreezeAvailable(data.streak.streakFreezeAvailable);
+        }
+        if (typeof data.unreadMailboxCount === 'number') {
+          setUnreadCheerCount(data.unreadMailboxCount);
+        }
+        if (Array.isArray(data.tasks) && data.tasks.length > 0) {
+          setTodayTasks(data.tasks);
+        }
+        if (Array.isArray(data.rewardMilestones)) {
+          setRewardMilestones(data.rewardMilestones);
+        }
+      })
+      .catch(() => {
+        // Stay gracefully in Demo Mode when offline or unauthenticated
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#fdf4ff] to-[#fffbeb]">
+      <StudentTopBar
+        stars={stars}
+        streakDays={streakDays}
+        streakFreezeAvailable={streakFreezeAvailable}
+        isDemo={isDemo}
+      />
+      <HomeHub
+        isDemo={isDemo}
+        stars={stars}
+        totalStarsEarned={totalStarsEarned}
+        streakDays={streakDays}
+        unreadCheerCount={unreadCheerCount}
+        todayTasks={todayTasks}
+        rewardMilestones={rewardMilestones}
+      />
+    </div>
   );
 }

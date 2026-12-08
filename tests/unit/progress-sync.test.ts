@@ -9,7 +9,9 @@ import {
   topicProgress,
   vocabSrs,
 } from '@/db/schema';
+import { VOCAB_WORDS } from '@/content/vocabulary';
 import {
+  buildStudentSnapshotFromRows,
   recordStudentAttempts,
   recordVocabReviews,
 } from '@/lib/progress-service';
@@ -495,5 +497,35 @@ describe('idempotent progress sync & monotonic crowns (Phase 2 Review Focus #2)'
     vi.spyOn(sessionMod, 'getCurrentActor').mockResolvedValueOnce(adultActor);
     const adultProgressRes = await getProgress();
     expect(adultProgressRes.status).toBe(403);
+  });
+
+  it('resolves vocabA1Mastered and vocabSetsStarted from exact VOCAB_WORDS metadata (A1 vs A2)', () => {
+    const a1Words = VOCAB_WORDS.filter((w) => w.cefr === 'A1').slice(0, 3);
+    const a2Words = VOCAB_WORDS.filter((w) => w.cefr === 'A2').slice(0, 2);
+    const unmasteredA1 = VOCAB_WORDS.filter((w) => w.cefr === 'A1')[3]!;
+
+    const distinctExpectedSets = new Set([
+      ...a1Words.map((w) => w.setId),
+      ...a2Words.map((w) => w.setId),
+      unmasteredA1.setId,
+    ]);
+
+    const snapshot = buildStudentSnapshotFromRows({
+      streakDays: 3,
+      totalStarsEarned: 50,
+      xp: 120,
+      topicProgressRows: [],
+      vocabSrsRows: [
+        ...a1Words.map((w) => ({ wordId: w.id, box: 3 })),
+        ...a2Words.map((w) => ({ wordId: w.id, box: 5 })),
+        { wordId: unmasteredA1.id, box: 2 },
+      ],
+      speakingRecordingRows: [],
+    });
+
+    expect(snapshot.vocabA1Mastered).toBe(3);
+    expect(snapshot.vocabTotalMastered).toBe(5);
+    expect(snapshot.vocabSetsStarted).toBe(distinctExpectedSets.size);
+    expect(snapshot.nextVocabSet).not.toBeNull();
   });
 });

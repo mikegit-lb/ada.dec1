@@ -118,4 +118,41 @@ describe('Student Shell (StudentTopBar + HomeHub + LunaMascot)', () => {
       unmount();
     }
   });
+
+  it('renders Certificates link, Reward Milestone progress, and opens MailboxModal on clicking New Note', () => {
+    render(
+      <StudentPreferencesProvider>
+        <HomeHub
+          studentName="Ada"
+          isDemo={false}
+          stars={60}
+          totalStarsEarned={60}
+          unreadCheerCount={1}
+          rewardMilestones={[{ id: 'm1', title: 'Ice Cream Trip', targetStars: 100 }]}
+          mailboxNotes={[
+            {
+              id: 'rec-1',
+              ladderId: 'hobbies',
+              rungIndex: 1,
+              promptText: 'Do you like drawing?',
+              adultFeedbackNote: 'So proud of you!',
+              adultSticker: '🌟',
+              bonusStarsAwarded: 5,
+              feedbackSeenByStudent: false,
+              reviewedAt: '2026-12-08T10:00:00Z',
+            },
+          ]}
+        />
+      </StudentPreferencesProvider>,
+    );
+
+    const links = screen.getAllByRole('link');
+    expect(links.map((l) => l.getAttribute('href'))).toContain('/learn/certificates');
+    expect(screen.getByText(/Ice Cream Trip/i)).toBeInTheDocument();
+
+    const mailboxBtn = screen.getByRole('button', { name: /1 New Note/i });
+    fireEvent.click(mailboxBtn);
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.getByText(/So proud of you!/i)).toBeInTheDocument();
+  });
 });
