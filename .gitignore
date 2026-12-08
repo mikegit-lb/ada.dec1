@@ -3,8 +3,15 @@ node_modules/
 npm-debug.log*
 yarn-error.log*
 package-lock.json
-!backend/package-lock.json
 *.log
+
+# ── Next.js / build / test ──
+.next/
+out/
+coverage/
+.vercel/
+*.tsbuildinfo
+next-env.d.ts
 
 # ── OS / editor ──
 .DS_Store
@@ -18,8 +25,7 @@ Desktop.ini
 .env
 .env.*
 !.env.example
-backend/.env
 
-# Python
+# ── Python ──
 __pycache__/
 *.pyc

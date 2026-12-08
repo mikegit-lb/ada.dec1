@@ -1,19 +1,45 @@
 {
   "name": "lunas-english-adventure",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "Luna's English Adventure — A1 interactive ESL course for kids (static front-end + optional Neon backend + parent/teacher dashboard)",
+  "description": "Luna's English Adventure v3 — A1-A2 English learning web app for kids with Neon Postgres parent/teacher portal",
   "scripts": {
-    "serve": "python -m http.server 8000",
-    "test": "node --test tests/*.test.cjs",
-    "check": "node scripts/validate.js",
-    "audio:build": "python scripts/build-audio.py",
-    "review:sheet": "node scripts/review-sheet.cjs",
-    "content:check": "node scripts/content-check.cjs",
-    "content:strict": "node scripts/content-check.cjs --strict",
-    "content:approve": "node scripts/approve-content.cjs",
-    "deploy:pages": "node scripts/deploy-pages.cjs",
-    "check:all": "node --check assets/js/course-state.js && node --check assets/js/storage.js && node --check assets/js/app.js && node --check assets/js/registry.js && node --check assets/js/data.js && node --check assets/js/map-view.js && node --check assets/js/router.js && node --check assets/js/sidebar.js && node --check assets/js/audio.js && node --check sw.js && node --check backend/server.mjs && node --check backend/test/api.test.mjs && node scripts/validate.js && npm test && npm --prefix backend test"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:seed": "tsx src/db/seed.ts",
+    "audio:build": "python scripts/build-audio.py"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2",
+    "drizzle-orm": "^0.45.4",
+    "lucide-react": "^1.89.0",
+    "next": "^15.5.0",
+    "pg": "^8.13.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^22.15.0",
+    "@types/pg": "^8.11.14",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.4.1",
+    "drizzle-kit": "^0.31.11",
+    "jsdom": "^26.0.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.19.0",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
   },
   "license": "UNLICENSED"
 }

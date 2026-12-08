@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+:root {
+  --luna-bg: #fffaf5;
+  --luna-ink: #2b213a;
+}
+
+body {
+  background-color: var(--luna-bg);
+  color: var(--luna-ink);
+  font-family: ui-rounded, "Nunito", "Quicksand", system-ui, -apple-system, sans-serif;
+}
