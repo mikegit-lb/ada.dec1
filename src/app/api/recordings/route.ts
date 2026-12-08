@@ -1,0 +1,151 @@
+import { desc, eq } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
+import { z } from 'zod';
+import { getDb } from '@/db';
+import { speakingRecordings } from '@/db/schema';
+import {
+  AudioUploadError,
+  RECORDING_RETENTION_MS,
+  getAudioStorage,
+  normalizeAudioMime,
+  purgeExpiredRecordings,
+  validateAudioUpload,
+} from '@/lib/audio-storage';
+import {
+  AuthError,
+  assertCanAccessStudent,
+  requireStudent,
+} from '@/lib/auth/rbac';
+import { getCurrentActor } from '@/lib/auth/session';
+
+const uploadFieldsSchema = z.object({
+  ladderId: z.string().trim().min(1, 'ladderId is required').max(120),
+  rungIndex: z.coerce.number().int().min(0).max(20),
+  promptText: z.string().trim().min(1, 'promptText is required').max(500),
+  durationMs: z.coerce.number().int().min(1),
+  transcriptPreview: z.string().trim().max(1000).optional(),
+});
+
+export async function GET(request: Request): Promise<NextResponse> {
+  try {
+    const db = getDb();
+    const actor = await getCurrentActor(db);
+    if (!actor) {
+      return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    }
+
+    const url = new URL(request.url);
+    const requestedStudentId =
+      url.searchParams.get('studentId') ??
+      (actor.kind === 'student' ? actor.studentId : null);
+
+    if (!requestedStudentId) {
+      return NextResponse.json({ error: 'studentId query parameter is required' }, { status: 400 });
+    }
+
+    await assertCanAccessStudent(db, actor, requestedStudentId);
+
+    const storage = getAudioStorage(db);
+    await purgeExpiredRecordings(db, storage).catch((err: unknown) => {
+      console.error('Opportunistic recording cleanup failed:', err);
+    });
+
+    const rows = await db
+      .select()
+      .from(speakingRecordings)
+      .where(eq(speakingRecordings.studentId, requestedStudentId))
+      .orderBy(desc(speakingRecordings.createdAt))
+      .limit(100);
+
+    return NextResponse.json({ ok: true, recordings: rows }, { status: 200 });
+  } catch (err: unknown) {
+    if (err instanceof AuthError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    console.error('GET /api/recordings failed:', err);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+export async function POST(request: Request): Promise<NextResponse> {
+  try {
+    const db = getDb();
+    const actor = await getCurrentActor(db);
+    const student = requireStudent(actor);
+
+    let formData: FormData;
+    try {
+      formData = await request.formData();
+    } catch {
+      return NextResponse.json({ error: 'Expected multipart/form-data upload' }, { status: 400 });
+    }
+
+    const audioEntry = formData.get('audio');
+    if (!(audioEntry instanceof File)) {
+      return NextResponse.json({ error: 'audio file field is required' }, { status: 400 });
+    }
+
+    const parsedFields = uploadFieldsSchema.safeParse({
+      ladderId: formData.get('ladderId'),
+      rungIndex: formData.get('rungIndex'),
+      promptText: formData.get('promptText'),
+      durationMs: formData.get('durationMs'),
+      transcriptPreview: formData.get('transcriptPreview') ?? undefined,
+    });
+
+    if (!parsedFields.success) {
+      return NextResponse.json(
+        { error: parsedFields.error.issues[0]?.message ?? 'Invalid recording metadata' },
+        { status: 400 },
+      );
+    }
+
+    const arrayBuffer = await audioEntry.arrayBuffer();
+    const bytes = Buffer.from(arrayBuffer);
+    const normalizedMime = normalizeAudioMime(audioEntry.type);
+
+    validateAudioUpload({
+      mimeType: normalizedMime,
+      sizeBytes: bytes.length,
+      durationMs: parsedFields.data.durationMs,
+    });
+
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + RECORDING_RETENTION_MS);
+
+    const insertedRows = await db
+      .insert(speakingRecordings)
+      .values({
+        studentId: student.studentId,
+        ladderId: parsedFields.data.ladderId,
+        rungIndex: parsedFields.data.rungIndex,
+        promptText: parsedFields.data.promptText,
+        mimeType: normalizedMime,
+        durationMs: parsedFields.data.durationMs,
+        sizeBytes: bytes.length,
+        transcriptPreview: parsedFields.data.transcriptPreview ?? null,
+        expiresAt,
+      })
+      .returning();
+
+    const recording = insertedRows[0];
+    if (!recording) {
+      return NextResponse.json({ error: 'Failed to create recording record' }, { status: 500 });
+    }
+
+    const storage = getAudioStorage(db);
+    await storage.put(recording.id, bytes);
+
+    await purgeExpiredRecordings(db, storage, now).catch((err: unknown) => {
+      console.error('Opportunistic recording cleanup failed:', err);
+    });
+
+    return NextResponse.json({ ok: true, recording }, { status: 201 });
+  } catch (err: unknown) {
+    if (err instanceof AuthError || err instanceof AudioUploadError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    console.error('POST /api/recordings failed:', err);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
