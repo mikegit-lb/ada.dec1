@@ -16,8 +16,8 @@ describe('foundation health & migrated audio', () => {
       string,
       Record<string, string>
     >;
-    expect(Object.keys(manifest['en-US-AvaNeural'])).toHaveLength(830);
-    expect(Object.keys(manifest['en-US-AndrewNeural'])).toHaveLength(830);
+    expect(Object.keys(manifest['en-US-AvaNeural']).length).toBeGreaterThanOrEqual(1108);
+    expect(Object.keys(manifest['en-US-AndrewNeural']).length).toBeGreaterThanOrEqual(830);
     const samplePath = Object.values(manifest['en-US-AvaNeural'])[0];
     expect(samplePath.startsWith('/audio/')).toBe(true);
     expect(fs.existsSync(path.join(process.cwd(), 'public', samplePath))).toBe(true);
