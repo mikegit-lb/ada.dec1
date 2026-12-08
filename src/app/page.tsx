@@ -1,12 +1,16 @@
+import { StudentTopBar } from '@/components/student/StudentTopBar';
+import { HomeHub } from '@/components/student/HomeHub';
+
 export default function HomePage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-4xl flex-col items-center justify-center p-6 text-center">
-      <h1 className="text-4xl font-extrabold text-purple-900">
-        Luna&apos;s English Adventure
-      </h1>
-      <p className="mt-3 text-lg text-purple-700">
-        Ready for your A1–A2 English adventure!
-      </p>
-    </main>
+    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#fdf4ff] to-[#fffbeb]">
+      <StudentTopBar
+        stars={0}
+        streakDays={0}
+        streakFreezeAvailable={true}
+        isDemo={true}
+      />
+      <HomeHub isDemo={true} stars={0} streakDays={0} unreadCheerCount={0} />
+    </div>
   );
 }
