@@ -1,26 +1,28 @@
 #!/usr/bin/env python3
-"""Pre-render every spoken phrase with Piper, per voice.
+"""Pre-render every spoken phrase with a natural neural voice.
+
+Default engine is Microsoft Edge neural TTS (edge-tts): natural-sounding US
+English. The older local Piper engine is kept as a fallback.
 
 Reads phrases from assets/js/data.js and the data-say phrases in index.html,
-synthesizes missing clips to assets/audio/<voice>/<hash>.mp3, and writes:
-  assets/audio/manifest.json  (authoritative: voice -> phrase -> path)
-  assets/audio/manifest.js    (window.AUDIO_MANIFESTS = ...)
-  assets/audio/files.js       (every mp3, for the service worker)
+writes missing clips to assets/audio/<voice>/<hash>.mp3, and regenerates
+assets/audio/manifest.json, manifest.js and files.js.
 
 Usage:
-    python scripts/build-audio.py --voice en_US-amy-medium
-    python scripts/build-audio.py --voice en_US-ryan-medium
+    python scripts/build-audio.py --voice en-US-AvaNeural
+    python scripts/build-audio.py --voice en-US-AndrewNeural
+    python scripts/build-audio.py --engine piper --voice en_US-amy-medium
 """
 
 from __future__ import annotations
 
 import argparse
+import asyncio
 import hashlib
 import html
 import json
 import re
 import subprocess
-import sys
 import tempfile
 import wave
 from pathlib import Path
@@ -96,8 +98,6 @@ def extract_phrases(source: str, page: str) -> list[str]:
             for match in re.finditer(r"\[\s*'[^']'\s*,\s*'([^']+)'", literal):
                 add(match.group(1))
 
-    # Everything a button in the page can speak: reading passages, grammar
-    # examples, etc. This is what makes "Listen" use the neural voice.
     for match in re.finditer(r'data-say="([^"]+)"', page):
         add(match.group(1))
 
@@ -108,10 +108,49 @@ def audio_key(text: str) -> str:
     return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
 
 
+# ---------------- edge-tts (natural) ----------------
+
+async def _edge_one(phrase: str, out: Path, voice: str, sem: asyncio.Semaphore) -> bool:
+    import edge_tts
+
+    async with sem:
+        for attempt in range(3):
+            try:
+                await edge_tts.Communicate(phrase, voice).save(str(out))
+                if out.exists() and out.stat().st_size > 500:
+                    return True
+            except Exception:
+                await asyncio.sleep(1 + attempt)
+    return False
+
+
+def build_edge(phrases: list[str], voice: str, voice_map: dict[str, str]) -> int:
+    out_dir = AUDIO_DIR / voice
+    out_dir.mkdir(parents=True, exist_ok=True)
+    pending = []
+    for phrase in phrases:
+        rel = f"assets/audio/{voice}/{audio_key(phrase)}.mp3"
+        voice_map[phrase] = rel
+        out = ROOT / rel
+        if not (out.exists() and out.stat().st_size > 500):
+            pending.append((phrase, out))
+    if not pending:
+        return 0
+
+    async def run() -> int:
+        sem = asyncio.Semaphore(8)
+        results = await asyncio.gather(*[_edge_one(p, o, voice, sem) for p, o in pending])
+        return sum(1 for ok in results if ok)
+
+    return asyncio.run(run())
+
+
+# ---------------- piper (local fallback) ----------------
+
 _VOICE_CACHE: dict[str, object] = {}
 
 
-def load_voice(voice: str):
+def _load_piper(voice: str):
     if voice not in _VOICE_CACHE:
         from piper import PiperVoice
 
@@ -122,45 +161,41 @@ def load_voice(voice: str):
     return _VOICE_CACHE[voice]
 
 
-def synthesize(text: str, out_mp3: Path, voice: str) -> None:
+def build_piper(phrases: list[str], voice: str, voice_map: dict[str, str]) -> int:
     from piper import SynthesisConfig
 
-    piper_voice = load_voice(voice)
-    with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-        wav_path = Path(tmp.name)
-    try:
-        config = SynthesisConfig(length_scale=1.05, noise_scale=0.667, noise_w_scale=0.8)
-        with wave.open(str(wav_path), "wb") as wav_file:
-            piper_voice.synthesize_wav(text, wav_file, syn_config=config)
-        subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav_path),
-             "-codec:a", "libmp3lame", "-qscale:a", "4", str(out_mp3)],
-            check=True,
-        )
-    finally:
-        wav_path.unlink(missing_ok=True)
+    piper_voice = _load_piper(voice)
+    out_dir = AUDIO_DIR / voice
+    out_dir.mkdir(parents=True, exist_ok=True)
+    config = SynthesisConfig(length_scale=1.05, noise_scale=0.667, noise_w_scale=0.8)
+    built = 0
+    for phrase in phrases:
+        rel = f"assets/audio/{voice}/{audio_key(phrase)}.mp3"
+        voice_map[phrase] = rel
+        out = ROOT / rel
+        if out.exists() and out.stat().st_size > 500:
+            continue
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+            wav_path = Path(tmp.name)
+        try:
+            with wave.open(str(wav_path), "wb") as wav_file:
+                piper_voice.synthesize_wav(phrase, wav_file, syn_config=config)
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-i", str(wav_path),
+                 "-codec:a", "libmp3lame", "-qscale:a", "4", str(out)],
+                check=True,
+            )
+            built += 1
+        finally:
+            wav_path.unlink(missing_ok=True)
+    return built
 
+
+# ---------------- manifests ----------------
 
 def load_manifests() -> dict[str, dict[str, str]]:
     if MANIFEST_JSON.exists():
         return json.loads(MANIFEST_JSON.read_text(encoding="utf-8"))
-    # One-time migration from the old flat layout.
-    if MANIFEST_JS.exists():
-        match = re.search(r"const AUDIO_MANIFEST\s*=\s*(\{.*\});", MANIFEST_JS.read_text(encoding="utf-8"), re.S)
-        if match:
-            old = json.loads(match.group(1))
-            legacy_voice = "en_US-amy-medium"
-            target = AUDIO_DIR / legacy_voice
-            target.mkdir(parents=True, exist_ok=True)
-            migrated: dict[str, str] = {}
-            for phrase, rel in old.items():
-                name = Path(rel).name
-                src = ROOT / rel
-                dst = target / name
-                if src.exists() and src.parent == AUDIO_DIR:
-                    src.replace(dst)
-                migrated[phrase] = f"assets/audio/{legacy_voice}/{name}"
-            return {legacy_voice: migrated}
     return {}
 
 
@@ -181,7 +216,8 @@ def write_manifests(manifests: dict[str, dict[str, str]]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--voice", default="en_US-amy-medium")
+    parser.add_argument("--engine", choices=["edge", "piper"], default="edge")
+    parser.add_argument("--voice", default="en-US-AvaNeural")
     parser.add_argument("--limit", type=int, default=0)
     args = parser.parse_args()
 
@@ -192,25 +228,18 @@ def main() -> None:
 
     manifests = load_manifests()
     voice_map = manifests.setdefault(args.voice, {})
-    out_dir = AUDIO_DIR / args.voice
-    out_dir.mkdir(parents=True, exist_ok=True)
 
-    built = 0
-    for phrase in phrases:
-        name = audio_key(phrase) + ".mp3"
-        rel = f"assets/audio/{args.voice}/{name}"
-        out = ROOT / rel
-        voice_map[phrase] = rel
-        if out.exists() and out.stat().st_size > 500:
-            continue
-        synthesize(phrase, out, args.voice)
-        built += 1
-        if built % 25 == 0:
-            print(f"  ...{built} rendered", flush=True)
+    try:
+        if args.engine == "edge":
+            built = build_edge(phrases, args.voice, voice_map)
+        else:
+            built = build_piper(phrases, args.voice, voice_map)
+    except Exception as exc:  # keep existing audio if the network is unavailable
+        raise SystemExit(f"Audio build failed: {exc}")
 
     write_manifests(manifests)
     total_mb = sum(p.stat().st_size for p in AUDIO_DIR.rglob("*.mp3")) / 1048576
-    print(f"Voice: {args.voice} | phrases: {len(phrases)} | newly rendered: {built} | audio: {total_mb:.1f} MB")
+    print(f"Engine: {args.engine} | Voice: {args.voice} | phrases: {len(phrases)} | newly rendered: {built} | audio: {total_mb:.1f} MB")
 
 
 if __name__ == "__main__":

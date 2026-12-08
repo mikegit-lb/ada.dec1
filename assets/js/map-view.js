@@ -5,7 +5,8 @@
 function getDoneSet() {
   let saved = [];
   try {
-    saved = JSON.parse(localStorage.getItem('lunaDone') || '[]');
+    const raw = (typeof LunaStore !== 'undefined') ? LunaStore.get('lunaDone', []) : [];
+    saved = Array.isArray(raw) ? raw : [];
   } catch (err) {
     saved = [];
   }

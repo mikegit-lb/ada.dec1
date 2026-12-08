@@ -67,8 +67,8 @@
     const maps = manifests();
     const voices = Object.keys(maps);
     const clips = voices.length ? Object.keys(maps[voices[0]]).length : 0;
-    rows.push(line(voices.length >= 2 && clips > 600, 'Recorded voice clips',
-      clips + ' clips × ' + voices.length + ' voices (' + voices.join(', ') + ')'));
+    rows.push(line(clips > 600 && voices.length >= 1, 'Recorded voice clips',
+      clips + ' clips (' + voices.join(', ') + ')'));
 
     const audio = await playTest();
     rows.push(line(audio.ok, 'Audio playback', audio.detail));

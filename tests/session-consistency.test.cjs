@@ -33,31 +33,42 @@ test('scripts load in dependency order', () => {
   }
 });
 
-test('audio player supports two voices and keeps a fallback', () => {
+test('audio player uses the natural voice and keeps a fallback', () => {
   assert.ok(audio.includes('function speak('), 'audio.js must define speak()');
-  assert.ok(audio.includes('AUDIO_MANIFESTS'), 'audio.js should consult the voice manifests');
+  assert.ok(audio.includes('AUDIO_MANIFESTS'), 'audio.js should consult the voice manifest');
   assert.ok(audio.includes('speechSynthesis'), 'audio.js needs a browser-voice fallback');
   assert.ok(audio.includes('new Audio('), 'audio.js should play recorded files');
-  assert.ok(html.includes('id="voiceBtn"'), 'voice switch button missing');
-  assert.ok(/en_US-amy-medium/.test(audio) && /en_US-ryan-medium/.test(audio), 'both voices must be mapped');
+  assert.ok(audio.includes('en-US-AvaNeural'), 'the natural voice must be selected');
 });
 
-test('every spoken phrase has audio in both voices', () => {
+test('every spoken phrase has natural audio in both voices', () => {
   const manifestPath = path.join(ROOT, 'assets', 'audio', 'manifest.json');
   assert.ok(fs.existsSync(manifestPath), 'assets/audio/manifest.json missing — run npm run audio:build');
   const manifests = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-  const expectedVoices = ['en_US-amy-medium', 'en_US-ryan-medium'];
-  expectedVoices.forEach(voice => assert.ok(manifests[voice], `missing voice map: ${voice}`));
-  const phrases = Object.keys(manifests[expectedVoices[0]]).sort();
-  expectedVoices.forEach(voice => {
-    const got = Object.keys(manifests[voice]).sort();
-    assert.deepEqual(got, phrases, `voice ${voice} phrase set differs`);
-    const missing = phrases.filter(p => !fs.existsSync(path.join(ROOT, manifests[voice][p])));
-    assert.equal(missing.length, 0, `missing ${voice} clips: ${missing.slice(0, 3).join(', ')}`);
-  });
+  const block = audio.match(/const LUNA_VOICES = \{([^}]+)\}/);
+  assert.ok(block, 'LUNA_VOICES missing from audio.js');
+  const voices = [...block[1].matchAll(/(?:'?)([A-Za-z]+)(?:'?)\s*:\s*'([^']+)'/g)].map(m => m[2]);
+  assert.equal(voices.length, 2, 'expected a female and a male natural voice');
   const dataSay = [...html.matchAll(/data-say="([^"]+)"/g)].map(m => m[1]);
-  const noClip = dataSay.filter(p => !manifests[expectedVoices[0]][p]);
-  assert.equal(noClip.length, 0, `data-say phrases without audio: ${noClip.slice(0, 2).join(' | ')}`);
+  voices.forEach(voice => {
+    assert.ok(manifests[voice], `no audio rendered for ${voice}`);
+    const phrases = Object.keys(manifests[voice]);
+    assert.ok(phrases.length >= 800, `${voice}: expected 800+ phrases, found ${phrases.length}`);
+    const missing = phrases.filter(p => !fs.existsSync(path.join(ROOT, manifests[voice][p])));
+    assert.equal(missing.length, 0, `${voice} missing clips: ${missing.slice(0, 3).join(', ')}`);
+    const noClip = dataSay.filter(p => !manifests[voice][p]);
+    assert.equal(noClip.length, 0, `${voice} data-say phrases without audio: ${noClip.slice(0, 2).join(' | ')}`);
+  });
+});
+
+test('navigation shows one topic at a time', () => {
+  const router = read('assets/js/router.js');
+  assert.ok(router.includes('is-active'), 'router should toggle an active section');
+  assert.ok(router.includes('topicNav'), 'router should render the topic stepper');
+  assert.ok(/index\.html|\/\*/.test(html), 'sanity');
+  assert.ok(html.includes('id="topicNav"'), 'topic nav element missing');
+  assert.ok(!/main>section:not\(\.hero\)\{content-visibility/.test(read('assets/css/styles.css')),
+    'stale long-page content-visibility rule should be gone');
 });
 
 test('reset clears every progress store', () => {

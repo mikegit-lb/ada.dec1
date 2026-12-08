@@ -125,24 +125,30 @@ blocked.
 
 ### 🔊 Real voice audio
 
-The course ships with **neural (Piper) audio** in **two voices** — 👧 Girl
-(`en_US-amy-medium`) and 👦 Boy (`en_US-ryan-medium`) — for every spoken phrase:
-vocabulary words, reading passages, speaking prompts, classroom language,
-role-play lines and dictation words (830 phrases × 2 voices). The **👧/👦** button
-in the top bar switches voice, and the **🐇** button slows playback. The player
-falls back to the browser voice only for phrases with no recording.
-
-To re-render the audio (after adding content, or for another voice):
+The course ships with **natural neural audio** (Microsoft Edge voices) in two
+options — 👧 Girl (`en-US-AvaNeural`) and 👦 Boy (`en-US-AndrewNeural`) — for every
+spoken phrase: vocabulary, reading passages, speaking prompts, classroom
+language, role-play lines and dictation (830 phrases × 2 voices). The **👧/👦**
+button switches voice and **🚶 0.9×** slows playback. Phrases with no recording
+fall back to the browser voice.
 
 ```bash
-python scripts/build-audio.py --voice en_US-amy-medium
-python scripts/build-audio.py --voice en_US-ryan-medium
-npm run audio:build        # renders the default voice
+python scripts/build-audio.py --voice en-US-AvaNeural      # default
+python scripts/build-audio.py --voice en-US-AndrewNeural
+npm run audio:build                                        # default voice
+# offline/local fallback (Piper):
+python scripts/build-audio.py --engine piper --voice en_US-amy-medium
 ```
 
 Phrases come from `assets/js/data.js` and every `data-say` in `index.html`.
 Clips are written to `assets/audio/<voice>/`, and `assets/audio/manifest.json`
 (plus `manifest.js` and the service-worker `files.js`) is regenerated.
+
+### 🧭 One screen at a time
+
+Navigation is a hash router, not one long page: `#` is the course map,
+`#m1`–`#m7` are module pages, and `#<topic>` shows a **single topic** with a
+stepper (Module · previous · next) at the end. The browser Back button works.
 
 ---
 

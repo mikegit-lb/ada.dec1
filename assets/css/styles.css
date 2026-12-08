@@ -209,14 +209,13 @@ section[class*="mod-a"]{border-top:6px solid var(--accent);border-left:2px solid
 .write-box:focus{border-color:var(--purple);background:#fff;outline:none}
 
 
-/* Keep offscreen course sections out of layout without breaking anchors or print. */
-main>section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 850px}
-@media print{main>section:not(.hero){content-visibility:visible;contain-intrinsic-size:none}}
+/* Hidden sections are not rendered at all (one screen at a time). */
 
 /* ============ sidebar + routed views ============ */
 #appShell{position:relative}
 .sidebar{position:fixed;top:0;left:0;bottom:0;width:240px;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-right:2px solid #ffe3ee;padding:1rem;overflow-y:auto;z-index:1000;box-shadow:var(--shadow)}
-.sidebar-item{display:block;width:100%;text-align:left;padding:.55rem .7rem;border:none;background:transparent;cursor:pointer;font-size:.92rem;font-weight:700;color:var(--ink);border-radius:10px;margin-bottom:.25rem}
+.sidebar-item{display:block;width:100%;text-align:left;padding:.55rem .7rem;border:none;background:transparent;cursor:pointer;font-size:.92rem;font-weight:700;color:var(--ink);border-radius:10px;margin-bottom:.25rem;text-decoration:none}
+.sidebar a.sidebar-item:hover,.sidebar a.sidebar-item:focus-visible{background:#f0e6ff;color:var(--purple-d)}
 /* Keep the sticky header clear of the fixed sidebar on wide screens. */
 @media (min-width:901px){
   .topbar{padding-left:266px}
@@ -224,6 +223,15 @@ main>section:not(.hero){content-visibility:auto;contain-intrinsic-size:auto 850p
 .sidebar-item:hover,.sidebar-item.active{background:#f0e6ff;color:var(--purple-d)}
 .sidebar-item:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
 .main{margin-left:240px;padding:1rem;max-width:1100px}
+/* Stepped navigation: only the active topic is in view. */
+#content>section{display:none}
+#content>section.is-active{display:block}
+#content>section.hero{scroll-margin-top:120px}
+.topic-nav{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.2rem 0 1rem;position:sticky;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border:2px solid #ffe3ee;border-radius:14px;padding:.5rem .6rem;box-shadow:var(--shadow)}
+.topic-nav .topic-nav-info{font-size:.8rem;font-weight:800;color:var(--muted);margin-right:auto}
+.topic-nav .btn{text-decoration:none;max-width:32%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topic-nav .btn.disabled{opacity:.45;pointer-events:none}
+.map-go.done{border-color:var(--green);background:#eefbf5}
 .main>section{content-visibility:visible}
 main#content{margin-left:240px;max-width:1000px}
 .outline{display:none}
@@ -251,6 +259,8 @@ main#content{margin-left:240px;max-width:1000px}
   .sidebar-toggle{display:inline-block}
   .main,main#content{margin-left:0;max-width:100%}
   .topic-card{display:flex;width:100%;max-width:none;margin:.4rem 0}
+  .topic-nav{position:static}
+  .topic-nav .btn{max-width:100%}
 }
 @media print{.sidebar{display:none!important}main#content{margin-left:0!important;max-width:100%!important}}
 

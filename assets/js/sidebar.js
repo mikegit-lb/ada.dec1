@@ -1,5 +1,6 @@
-/* sidebar.js — builds the module navigation list.
+/* sidebar.js — module navigation, one screen at a time.
  * Classic script; uses MODULES from app.js at DOMContentLoaded time.
+ * Entries are real links so the browser back button works.
  */
 
 function openSidebar() {
@@ -24,17 +25,14 @@ function renderSidebar() {
   const sidebar = document.getElementById('sidebar');
   if (!sidebar || typeof MODULES === 'undefined') return;
 
-  // Mobile menu toggle + backdrop (created once).
   const toggle = document.getElementById('sidebarToggle');
   if (toggle && !toggle.dataset.bound) {
     toggle.dataset.bound = '1';
-    // Bind the current tab's menu state (reset after a reload's bfcache restore).
     toggle.addEventListener('click', () => {
       if (sidebar.classList.contains('open')) closeSidebar(); else openSidebar();
     });
     window.addEventListener('pageshow', () => closeSidebar());
     window.addEventListener('hashchange', () => closeSidebar());
-    // Leaving the narrow layout (rotate / resize) must not leave the drawer open.
     window.addEventListener('resize', () => { if (window.innerWidth > 900) closeSidebar(); });
   }
   let backdrop = document.getElementById('sidebarBackdrop');
@@ -47,26 +45,20 @@ function renderSidebar() {
   }
 
   sidebar.innerHTML = '';
-  const home = document.createElement('button');
-  home.type = 'button';
+  const home = document.createElement('a');
+  home.href = '#';
   home.className = 'sidebar-item';
   home.textContent = '🏠 Home / Map';
-  home.addEventListener('click', () => {
-    closeSidebar();
-    navigateHome();
-  });
+  home.addEventListener('click', closeSidebar);
   sidebar.appendChild(home);
 
   MODULES.forEach((module, index) => {
-    const item = document.createElement('button');
-    item.type = 'button';
+    const item = document.createElement('a');
+    item.href = '#m' + (index + 1);
     item.className = 'sidebar-item';
     item.textContent = (index + 1) + '. ' + module.title;
     item.dataset.module = 'm' + (index + 1);
-    item.addEventListener('click', () => {
-      closeSidebar();
-      navigateToModule('m' + (index + 1));
-    });
+    item.addEventListener('click', closeSidebar);
     sidebar.appendChild(item);
   });
 }

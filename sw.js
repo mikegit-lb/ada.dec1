@@ -1,7 +1,7 @@
 /* Service worker — makes Luna's English Adventure installable and offline-first.
  * Cache-first for app assets and audio, network fallback for anything else.
  */
-const VERSION = 'luna-a1-v5';
+const VERSION = 'luna-a1-v6';
 importScripts('./assets/audio/files.js');
 const AUDIO = Array.isArray(self.LUNA_AUDIO_FILES) ? self.LUNA_AUDIO_FILES : [];
 const CORE = [

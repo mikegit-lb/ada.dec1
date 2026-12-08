@@ -24,10 +24,14 @@ young A1 learner (roughly 9–11) who finds it hard to stay focused.
 
 ## Audio
 
-Every word, reading passage and phrase has a recorded, natural-sounding voice in
-two options: **👧 Girl** and **👦 Boy** (switch in the top bar). Use **🐇 1×** to
-slow speech to 0.75× or 0.5× when something is hard to catch. Encourage
-repeating aloud — the “I said it!” buttons count toward the speaking goal.
+Every word, reading passage and phrase has a natural recorded voice in two
+options: **👧 Girl** and **👦 Boy** (switch in the top bar). Use **🚶 0.9×** to slow
+speech to 0.75× when something is hard to catch. Encourage repeating aloud — the
+“I said it!” buttons count toward the speaking goal.
+
+The course shows **one topic per screen**: the map opens a module, a module opens
+a topic, and each topic ends with Module / previous / next buttons. No endless
+scrolling; the Back button returns to where you were.
 
 ## Progress report for a grown-up
 
