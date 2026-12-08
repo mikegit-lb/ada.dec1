@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Flame, Shield, Sparkles, Star, Volume2 } from 'lucide-react';
+import { Flame, Shield, Sparkles, Sprout, Star, Volume2 } from 'lucide-react';
 import { useStudentPreferences } from './StudentPreferencesContext';
 import { SyncStatusPill } from './SyncStatusPill';
 import type { SpeechRate } from '@/lib/voice-assist';
@@ -21,6 +21,14 @@ function formatRateLabel(rate: SpeechRate): string {
   return `${rate}×`;
 }
 
+const PRIMARY_NAV = [
+  { href: '/learn/grammar', label: 'Grammar' },
+  { href: '/learn/vocab', label: '500 Words' },
+  { href: '/learn/reading', label: 'Stories' },
+  { href: '/learn/speaking', label: 'Speaking' },
+  { href: '/learn/shop', label: 'Shop' },
+] as const;
+
 export function StudentTopBar({
   studentName,
   stars = 0,
@@ -32,44 +40,45 @@ export function StudentTopBar({
     useStudentPreferences();
 
   return (
-    <header className="sticky top-0 z-30 border-b-2 border-purple-100 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-        {/* Brand Home Link + Demo Badge */}
-        <div className="flex flex-wrap items-center gap-2">
+    <header className="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-page-margin-mobile py-gutter-sm md:px-page-margin md:py-gutter-md">
+        {/* Brand + Primary Skill Nav Links */}
+        <div className="flex shrink-0 items-center gap-gutter-md">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-gradient-to-r from-purple-100 to-pink-100 px-3.5 py-2 text-base font-extrabold text-purple-950 transition hover:from-purple-200 hover:to-pink-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
+            className="flex shrink-0 items-center gap-gutter-sm rounded-md focus-visible:outline-2 focus-visible:outline-light-primary"
           >
-            <span aria-hidden="true" className="text-xl">
-              🌙
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-light-primary text-light-on-primary md:h-10 md:w-10">
+              <Sprout className="h-5 w-5 md:h-6 md:w-6" aria-hidden="true" />
             </span>
-            <span>Luna&apos;s Adventure</span>
+            <span className="font-headline text-title-md text-light-on-surface whitespace-nowrap md:text-title-lg">
+              Luna&apos;s Adventure
+            </span>
           </Link>
 
-          {studentName && !isDemo ? (
-            <span className="inline-flex min-h-10 items-center rounded-full bg-violet-100 px-3 text-sm font-bold text-violet-900">
-              {studentName}
-            </span>
-          ) : null}
-
-          {isDemo ? (
-            <Link
-              href="/play-login"
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-amber-300 bg-amber-100 px-3.5 py-1.5 text-sm font-extrabold text-amber-950 transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
-            >
-              <Sparkles className="h-4 w-4 text-amber-700" aria-hidden="true" />
-              <span>Demo Mode</span>
-            </Link>
-          ) : null}
+          <nav
+            aria-label="Primary"
+            className="hidden shrink-0 items-center gap-gutter-md lg:flex"
+          >
+            {PRIMARY_NAV.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="font-label text-label-lg text-light-on-surface-variant shrink-0 whitespace-nowrap transition-colors duration-120 hover:text-light-primary"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </div>
 
-        {/* Gamification Counters & Voice/Turkish Controls */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Gamification Counters, Voice/Turkish Controls & Student Status */}
+        <div className="flex flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm">
           <SyncStatusPill />
 
           {/* Stars Pill */}
           <div
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-amber-200 bg-amber-50 px-3.5 py-1.5 text-sm font-extrabold text-amber-950"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-light-secondary-container px-3 py-1.5 font-mono text-mono-sm text-light-on-secondary-container tabular-nums"
             aria-label={`${stars} stars`}
           >
             <Star
@@ -81,17 +90,17 @@ export function StudentTopBar({
 
           {/* Streak Pill */}
           <div
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border-2 border-rose-200 bg-rose-50 px-3.5 py-1.5 text-sm font-extrabold text-rose-950"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1.5 font-mono text-mono-sm text-light-on-surface tabular-nums"
             aria-label={`${streakDays} day streak`}
           >
             <Flame
-              className="h-4 w-4 fill-orange-400 text-rose-600"
+              className="h-4 w-4 fill-orange-400 text-light-tertiary"
               aria-hidden="true"
             />
             <span>{streakDays}</span>
             {streakFreezeAvailable ? (
               <Shield
-                className="h-3.5 w-3.5 text-sky-700"
+                className="h-3.5 w-3.5 text-light-primary"
                 aria-label="Streak freeze shield ready"
               />
             ) : null}
@@ -103,10 +112,10 @@ export function StudentTopBar({
             onClick={toggleTurkishHelp}
             aria-pressed={turkishHelp}
             aria-label="Toggle Turkish Helper Yardım"
-            className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 px-3.5 py-1.5 text-sm font-extrabold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 ${
+            className={`inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 font-label text-label-sm whitespace-nowrap transition-colors duration-120 focus-visible:outline-2 focus-visible:outline-light-primary ${
               turkishHelp
-                ? 'border-rose-400 bg-rose-600 text-white shadow-sm hover:bg-rose-700'
-                : 'border-purple-200 bg-purple-50 text-purple-900 hover:bg-purple-100'
+                ? 'border-light-primary bg-light-primary text-light-on-primary hover:bg-light-primary-container'
+                : 'border-light-outline-variant bg-light-surface text-light-on-surface hover:border-light-primary'
             }`}
           >
             <span aria-hidden="true">🇹🇷</span>
@@ -118,7 +127,7 @@ export function StudentTopBar({
             type="button"
             onClick={toggleVoice}
             aria-label={`Switch voice, currently ${voice === 'female' ? 'Girl' : 'Boy'}`}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-violet-200 bg-violet-50 px-3.5 py-1.5 text-sm font-extrabold text-violet-950 transition hover:bg-violet-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-full border border-light-outline-variant bg-light-surface px-3 py-1.5 font-label text-label-sm text-light-on-surface whitespace-nowrap transition-colors duration-120 hover:border-light-primary focus-visible:outline-2 focus-visible:outline-light-primary"
           >
             <span aria-hidden="true">{voice === 'female' ? '👧' : '👦'}</span>
             <span>{voice === 'female' ? 'Girl' : 'Boy'}</span>
@@ -129,11 +138,27 @@ export function StudentTopBar({
             type="button"
             onClick={cycleRate}
             aria-label={`Change playback speed, currently ${formatRateLabel(rate)}`}
-            className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-full border-2 border-sky-200 bg-sky-50 px-3.5 py-1.5 text-sm font-extrabold text-sky-950 transition hover:bg-sky-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
+            className="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-full border border-light-outline-variant bg-light-surface px-3 py-1.5 font-mono text-mono-sm text-light-on-surface whitespace-nowrap transition-colors duration-120 hover:border-light-primary focus-visible:outline-2 focus-visible:outline-light-primary"
           >
-            <Volume2 className="h-4 w-4 text-sky-700" aria-hidden="true" />
+            <Volume2 className="h-3.5 w-3.5 text-light-primary" aria-hidden="true" />
             <span>{formatRateLabel(rate)}</span>
           </button>
+
+          {studentName && !isDemo ? (
+            <span className="inline-flex min-h-10 items-center rounded-full bg-light-secondary-container px-3.5 py-1.5 font-label text-label-sm text-light-on-secondary-container whitespace-nowrap">
+              {studentName}
+            </span>
+          ) : null}
+
+          {isDemo ? (
+            <Link
+              href="/play-login"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-light-tertiary px-3.5 py-1.5 font-label text-label-sm text-light-on-tertiary whitespace-nowrap transition-colors duration-120 hover:bg-light-tertiary-container focus-visible:outline-2 focus-visible:outline-light-tertiary"
+            >
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Demo Mode</span>
+            </Link>
+          ) : null}
         </div>
       </div>
     </header>

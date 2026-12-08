@@ -56,11 +56,19 @@ def _dedupe(values: list[str]) -> list[str]:
     return result
 
 
-def extract_phrases_from_json(json_path: Path, include_models: bool, include_glossary: bool) -> list[str]:
-    payload = json.loads(json_path.read_text(encoding="utf-8"))
+def extract_phrases_from_payload(
+    payload: object,
+    include_models: bool,
+    include_glossary: bool,
+    all_v3: bool,
+) -> list[str]:
     if isinstance(payload, list):
         return _dedupe([str(item) for item in payload])
+    assert isinstance(payload, dict)
+    if all_v3:
+        return _dedupe([str(item) for item in payload.get("allPhrases", [])])
     phrases: list[str] = []
+    phrases.extend(payload.get("uiGreetings", []))
     phrases.extend(payload.get("readingSentences", []))
     phrases.extend(payload.get("speakingPrompts", []))
     if include_models:
@@ -70,10 +78,25 @@ def extract_phrases_from_json(json_path: Path, include_models: bool, include_glo
     return _dedupe(phrases)
 
 
-def extract_phrases_via_tsx(include_models: bool, include_glossary: bool) -> list[str]:
-    npx_cmd = "npx.cmd" if os.name == "nt" else "npx"
+def extract_phrases_from_json(
+    json_path: Path,
+    include_models: bool,
+    include_glossary: bool,
+    all_v3: bool = False,
+) -> list[str]:
+    payload = json.loads(json_path.read_text(encoding="utf-8"))
+    return extract_phrases_from_payload(payload, include_models, include_glossary, all_v3)
+
+
+def extract_phrases_via_tsx(
+    include_models: bool,
+    include_glossary: bool,
+    all_v3: bool = False,
+) -> list[str]:
+    tsx_bin = ROOT / "node_modules" / ".bin" / ("tsx.cmd" if os.name == "nt" else "tsx")
+    cmd = [str(tsx_bin), str(EXPORT_SCRIPT)] if tsx_bin.exists() else ["npx.cmd" if os.name == "nt" else "npx", "tsx", str(EXPORT_SCRIPT)]
     proc = subprocess.run(
-        [npx_cmd, "tsx", str(EXPORT_SCRIPT)],
+        cmd,
         cwd=str(ROOT),
         capture_output=True,
         text=True,
@@ -81,14 +104,7 @@ def extract_phrases_via_tsx(include_models: bool, include_glossary: bool) -> lis
         check=True,
     )
     payload = json.loads(proc.stdout)
-    phrases: list[str] = []
-    phrases.extend(payload.get("readingSentences", []))
-    phrases.extend(payload.get("speakingPrompts", []))
-    if include_models:
-        phrases.extend(payload.get("speakingModelAnswers", []))
-    if include_glossary:
-        phrases.extend(payload.get("readingGlossaryWords", []))
-    return _dedupe(phrases)
+    return extract_phrases_from_payload(payload, include_models, include_glossary, all_v3)
 
 
 # ---------------- edge-tts (natural) ----------------
@@ -259,6 +275,7 @@ def main() -> None:
     parser.add_argument("--phrases-json", type=Path, default=None)
     parser.add_argument("--include-models", action="store_true", help="Also render speaking model answers")
     parser.add_argument("--include-glossary", action="store_true", help="Also render reading glossary words")
+    parser.add_argument("--all-v3", action="store_true", help="Render every spoken phrase across all v3 catalogs")
     parser.add_argument("--max-mb", type=float, default=DEFAULT_MAX_MB)
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--dry-run", action="store_true")
@@ -269,11 +286,13 @@ def main() -> None:
             args.phrases_json,
             include_models=args.include_models,
             include_glossary=args.include_glossary,
+            all_v3=args.all_v3,
         )
     else:
         phrases = extract_phrases_via_tsx(
             include_models=args.include_models,
             include_glossary=args.include_glossary,
+            all_v3=args.all_v3,
         )
 
     if args.limit > 0:

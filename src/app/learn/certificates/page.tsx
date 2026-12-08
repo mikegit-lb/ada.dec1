@@ -71,7 +71,7 @@ export default function CertificatesPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#fdf4ff] to-[#f0f9ff] print:bg-white">
+    <div className="min-h-screen print:bg-white">
       <div className="print:hidden">
         <StudentTopBar
           studentName={isDemo ? undefined : studentName}

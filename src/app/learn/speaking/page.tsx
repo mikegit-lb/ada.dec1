@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle2, Mic, Sparkles } from 'lucide-react';
+import { CheckCircle2, Mic, Sparkles } from 'lucide-react';
 import { SPEAKING_LADDERS } from '@/content/speaking';
 import { LunaMascot } from '@/components/luna/LunaMascot';
-import { StudentTopBar } from '@/components/student/StudentTopBar';
+import { SkillWorkspaceShell } from '@/components/student/SkillWorkspaceShell';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
 
 interface RecordingProgressRow {
@@ -15,9 +15,9 @@ interface RecordingProgressRow {
 
 export default function SpeakingStudioPage() {
   const { turkishHelp } = useStudentPreferences();
-  const [savedByLadder, setSavedByLadder] = useState<ReadonlyMap<string, ReadonlySet<number>>>(
-    () => new Map(),
-  );
+  const [savedByLadder, setSavedByLadder] = useState<
+    ReadonlyMap<string, ReadonlySet<number>>
+  >(() => new Map());
 
   useEffect(() => {
     let cancelled = false;
@@ -70,138 +70,135 @@ export default function SpeakingStudioPage() {
   }, [savedByLadder]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#fdf4ff] to-[#fffbeb]">
-      <StudentTopBar isDemo={true} />
-
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
-        <div className="mb-5">
-          <Link
-            href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-purple-200 bg-white px-4 py-2 text-sm font-extrabold text-purple-900 transition hover:bg-purple-50"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Home</span>
-          </Link>
+    <SkillWorkspaceShell
+      activeSkill="speaking"
+      badgeText="SKILL: SPEAKING · 20 PROGRESSIVE LADDERS · 100 PROMPTS"
+      title="🎤 Speaking Studio"
+      subtitle={
+        turkishHelp
+          ? 'Konuşma Stüdyosu — Kolay Evet/Hayır sorularından tam hikâyelere adım adım çık ve sesini kaydet!'
+          : 'Climb from easy Yes/No answers all the way to A2 storytelling and record your voice!'
+      }
+      tintClass="bg-tint-speaking"
+    >
+      {/* Stats Strip */}
+      <section className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-light-outline-variant bg-tint-speaking p-gutter-md md:p-gutter-lg">
+        <div className="flex items-center gap-4">
+          <LunaMascot mood="cheering" size={72} className="shrink-0" />
+          <div>
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-light-surface px-3 py-1 font-mono text-mono-sm text-light-primary">
+              <Mic className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>VOICE ASSIST + PRIVATE RECORD &amp; SAVE</span>
+            </p>
+            <p className="mt-1 font-body text-body-md text-on-tint">
+              {turkishHelp
+                ? 'Dinle, Türkçe ipuçlarına bak ve cevabını güvenle kaydet!'
+                : 'Listen to each question, open hints if needed, and record your own answer.'}
+            </p>
+          </div>
         </div>
 
-        {/* Hero Banner */}
-        <section className="rounded-3xl border-2 border-pink-200 bg-gradient-to-r from-purple-100 via-pink-50 to-amber-50 p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <LunaMascot mood="cheering" size={84} className="shrink-0" />
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-black text-pink-900">
-                  <Mic className="h-3.5 w-3.5 text-rose-600" aria-hidden="true" />
-                  <span>20 Progressive Ladders • 100 Prompts</span>
-                </div>
-                <h1 className="mt-2 text-3xl font-black text-purple-950 sm:text-4xl">
-                  🎤 Speaking Studio
-                </h1>
-                {turkishHelp ? (
-                  <p className="mt-1 text-base font-bold text-purple-800">
-                    Konuşma Stüdyosu — Kolay Evet/Hayır sorularından tam hikâyelere adım adım çık!
-                  </p>
-                ) : (
-                  <p className="mt-1 text-base font-bold text-purple-800">
-                    Climb from easy Yes/No answers all the way to A2 storytelling!
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="flex gap-3">
-              <div className="rounded-2xl border-2 border-purple-200 bg-white px-4 py-3 text-center">
-                <p className="text-2xl font-black text-purple-950">{stats.startedLadders}/20</p>
-                <p className="text-xs font-extrabold text-purple-700">Ladders Active</p>
-              </div>
-              <div className="rounded-2xl border-2 border-amber-200 bg-white px-4 py-3 text-center">
-                <p className="text-2xl font-black text-amber-950">{stats.totalRungsSaved}/100</p>
-                <p className="text-xs font-extrabold text-amber-700">Rungs Saved</p>
-              </div>
-            </div>
+        <div className="flex gap-3">
+          <div className="rounded-md border border-light-outline-variant bg-light-surface px-4 py-2.5 text-center">
+            <p className="font-mono text-title-lg text-light-primary tabular-nums">
+              {stats.startedLadders}/20
+            </p>
+            <p className="font-label text-label-sm text-light-on-surface-variant">
+              Ladders Active
+            </p>
           </div>
-        </section>
+          <div className="rounded-md border border-light-outline-variant bg-light-surface px-4 py-2.5 text-center">
+            <p className="font-mono text-title-lg text-light-primary tabular-nums">
+              {stats.totalRungsSaved}/100
+            </p>
+            <p className="font-label text-label-sm text-light-on-surface-variant">
+              Rungs Saved
+            </p>
+          </div>
+        </div>
+      </section>
 
-        {/* 20 Speaking Ladder Cards */}
-        <section
-          aria-label="Speaking Ladders"
-          className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          {SPEAKING_LADDERS.map((ladder) => {
-            const savedSet = savedByLadder.get(ladder.id);
-            const savedCount = savedSet ? Math.min(5, savedSet.size) : 0;
-            const isComplete = savedCount === 5;
+      {/* 20 Speaking Ladder Cards */}
+      <section
+        aria-label="Speaking Ladders"
+        className="grid gap-gutter-md sm:grid-cols-2 lg:grid-cols-3"
+      >
+        {SPEAKING_LADDERS.map((ladder) => {
+          const savedSet = savedByLadder.get(ladder.id);
+          const savedCount = savedSet ? Math.min(5, savedSet.size) : 0;
+          const isComplete = savedCount === 5;
 
-            return (
-              <Link
-                key={ladder.id}
-                href={`/learn/speaking/${ladder.slug}`}
-                className={`group flex flex-col justify-between rounded-3xl border-2 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 ${
-                  isComplete
-                    ? 'border-emerald-300 bg-emerald-50/70'
-                    : 'border-purple-200 bg-white hover:border-pink-300'
-                }`}
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-purple-100 text-2xl">
-                      {ladder.emoji}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-full bg-purple-50 px-2.5 py-1 text-xs font-black text-purple-800">
-                      {isComplete ? (
-                        <>
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
-                          <span>Done!</span>
-                        </>
-                      ) : (
-                        <>
-                          <Sparkles className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
-                          <span>#{ladder.order}</span>
-                        </>
-                      )}
-                    </span>
-                  </div>
-
-                  <h2 className="mt-3 text-lg font-black text-purple-950 group-hover:text-pink-700">
-                    {ladder.titleEn}
-                  </h2>
-                  {turkishHelp ? (
-                    <p className="mt-0.5 text-xs font-bold text-purple-700">{ladder.titleTr}</p>
-                  ) : null}
-                </div>
-
-                {/* 5 Rung Progress Dots */}
-                <div className="mt-4 flex items-center justify-between border-t border-purple-100 pt-3">
-                  <div
-                    className="flex items-center gap-1.5"
-                    aria-label={`${savedCount} of 5 rungs completed`}
-                  >
-                    {[1, 2, 3, 4, 5].map((rungIdx) => {
-                      const done = savedSet?.has(rungIdx) ?? false;
-                      return (
-                        <span
-                          key={rungIdx}
-                          className={`h-3 w-3 rounded-full border ${
-                            done
-                              ? 'border-emerald-600 bg-emerald-500'
-                              : rungIdx === 1
-                                ? 'border-purple-400 bg-purple-200'
-                                : 'border-slate-300 bg-slate-100'
-                          }`}
-                          title={`Rung ${rungIdx}`}
-                        />
-                      );
-                    })}
-                  </div>
-                  <span className="text-xs font-extrabold text-purple-800">
-                    {savedCount}/5
+          return (
+            <Link
+              key={ladder.id}
+              href={`/learn/speaking/${ladder.slug}`}
+              className={`group flex flex-col justify-between rounded-lg border p-gutter-md transition-colors duration-120 hover:border-light-primary focus-visible:outline-2 focus-visible:outline-light-primary ${
+                isComplete
+                  ? 'border-light-primary bg-light-secondary-container/40'
+                  : 'border-light-outline-variant bg-light-surface'
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-light-outline-variant bg-tint-speaking text-2xl">
+                    {ladder.emoji}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-light-surface-container px-2.5 py-1 font-mono text-mono-sm text-light-primary">
+                    {isComplete ? (
+                      <>
+                        <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Done!</span>
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>#{ladder.order}</span>
+                      </>
+                    )}
                   </span>
                 </div>
-              </Link>
-            );
-          })}
-        </section>
-      </main>
-    </div>
+
+                <h2 className="mt-3 font-headline text-title-lg text-light-on-surface group-hover:text-light-primary">
+                  {ladder.titleEn}
+                </h2>
+                {turkishHelp ? (
+                  <p className="mt-0.5 font-label text-label-sm text-light-on-surface-variant">
+                    {ladder.titleTr}
+                  </p>
+                ) : null}
+              </div>
+
+              {/* 5 Rung Progress Dots */}
+              <div className="mt-4 flex items-center justify-between border-t border-light-outline-variant pt-3">
+                <div
+                  className="flex items-center gap-1.5"
+                  aria-label={`${savedCount} of 5 rungs completed`}
+                >
+                  {[1, 2, 3, 4, 5].map((rungIdx) => {
+                    const done = savedSet?.has(rungIdx) ?? false;
+                    return (
+                      <span
+                        key={rungIdx}
+                        className={`h-3 w-3 rounded-full border ${
+                          done
+                            ? 'border-light-primary bg-light-primary'
+                            : rungIdx === 1
+                              ? 'border-light-primary bg-tint-speaking'
+                              : 'border-light-outline-variant bg-light-surface-container'
+                        }`}
+                        title={`Rung ${rungIdx}`}
+                      />
+                    );
+                  })}
+                </div>
+                <span className="font-mono text-mono-sm text-light-primary tabular-nums">
+                  {savedCount}/5
+                </span>
+              </div>
+            </Link>
+          );
+        })}
+      </section>
+    </SkillWorkspaceShell>
   );
 }

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { GRAMMAR_UNITS, getGrammarUnitBySlug } from '@/content/grammar';
-import { StudentTopBar } from '@/components/student/StudentTopBar';
+import { SkillWorkspaceShell } from '@/components/student/SkillWorkspaceShell';
 import { GrammarUnitPlayer } from '@/components/grammar/GrammarUnitPlayer';
 
 export function generateStaticParams(): Array<{ slug: string }> {
@@ -22,22 +22,24 @@ export default async function GrammarUnitPage({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#faf5ff] to-[#fffbeb]">
-      <StudentTopBar isDemo={true} stars={0} streakDays={0} />
+    <SkillWorkspaceShell
+      activeSkill="grammar"
+      badgeText={`SKILL: GRAMMAR · ${unit.level} · UNIT ${unit.order} OF 40`}
+      title={`${unit.emoji} ${unit.titleEn}`}
+      subtitle={unit.titleTr}
+      tintClass="bg-tint-grammar"
+    >
+      <div>
+        <Link
+          href="/learn/grammar"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface px-4 font-label text-label-sm text-light-on-surface transition-colors hover:border-light-primary"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back to Grammar Map</span>
+        </Link>
+      </div>
 
-      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="mb-4">
-          <Link
-            href="/learn/grammar"
-            className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-purple-200 bg-white px-4 text-sm font-extrabold text-purple-950 transition hover:bg-purple-50"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Grammar Map</span>
-          </Link>
-        </div>
-
-        <GrammarUnitPlayer unit={unit} />
-      </main>
-    </div>
+      <GrammarUnitPlayer unit={unit} />
+    </SkillWorkspaceShell>
   );
 }

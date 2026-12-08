@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { READING_PASSAGES, getReadingPassageBySlug } from '@/content/reading';
-import { StudentTopBar } from '@/components/student/StudentTopBar';
+import { SkillWorkspaceShell } from '@/components/student/SkillWorkspaceShell';
 import { ReadingPlayer } from '@/components/reading/ReadingPlayer';
 
 export function generateStaticParams(): Array<{ slug: string }> {
@@ -22,22 +22,24 @@ export default async function ReadingPassagePage({
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#f0f9ff] to-[#fdf4ff]">
-      <StudentTopBar isDemo={true} stars={0} streakDays={0} />
+    <SkillWorkspaceShell
+      activeSkill="reading"
+      badgeText={`SKILL: READING · ${passage.level} · STORY`}
+      title={`${passage.emoji} ${passage.titleEn}`}
+      subtitle={passage.titleTr}
+      tintClass="bg-tint-reading"
+    >
+      <div>
+        <Link
+          href="/learn/reading"
+          className="inline-flex min-h-10 items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface px-4 font-label text-label-sm text-light-on-surface transition-colors hover:border-light-primary"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back to Story Library</span>
+        </Link>
+      </div>
 
-      <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
-        <div className="mb-4">
-          <Link
-            href="/learn/reading"
-            className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-purple-200 bg-white px-4 text-sm font-extrabold text-purple-950 transition hover:bg-purple-50"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            <span>Back to Story Library</span>
-          </Link>
-        </div>
-
-        <ReadingPlayer passage={passage} />
-      </main>
-    </div>
+      <ReadingPlayer passage={passage} />
+    </SkillWorkspaceShell>
   );
 }

@@ -96,21 +96,21 @@ export default function PlayLoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-[#fffaf5] via-[#fdf4ff] to-[#fef3c7] px-4 py-8">
-      <div className="w-full max-w-md rounded-3xl border-2 border-purple-200 bg-white p-6 shadow-md sm:p-8">
+    <main className="flex min-h-screen items-center justify-center px-4 py-8">
+      <div className="w-full max-w-md rounded-xl border border-light-outline-variant bg-light-surface p-6 shadow-sm sm:p-8">
         <div className="flex flex-col items-center text-center">
           <LunaMascot mood={lunaMood} size={100} />
 
-          <h1 className="mt-3 text-3xl font-black text-purple-950">
+          <h1 className="mt-3 font-headline text-headline-lg text-light-on-surface">
             Let&apos;s Play!
           </h1>
 
-          <p className="mt-1 text-sm font-semibold text-purple-800">
+          <p className="mt-1 font-body text-body-md text-light-on-surface-variant">
             Enter your Student Code and 4-digit PIN to load your stars.
           </p>
 
           {turkishHelp ? (
-            <p className="mt-1 text-xs font-bold text-rose-800">
+            <p className="mt-1 font-label text-label-sm text-light-primary">
               Yıldızlarını yüklemek için Öğrenci Kodunu ve 4 haneli şifreni gir!
             </p>
           ) : null}

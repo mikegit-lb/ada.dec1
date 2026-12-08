@@ -79,7 +79,7 @@ export default function StickerAlbumPage() {
   }, [category]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#fdf4ff] to-[#f0f9ff]">
+    <div className="min-h-screen">
       <StudentTopBar
         studentName={studentName}
         stars={stars}

@@ -89,21 +89,21 @@ export default function BrainBreakPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#ecfeff] to-[#fdf4ff]">
+    <div className="min-h-screen">
       <StudentTopBar isDemo={true} stars={completedCount * 5} streakDays={0} />
 
       <main className="mx-auto max-w-5xl px-4 py-6">
         <div className="mb-6">
           <Link
             href="/"
-            className="inline-flex min-h-10 items-center text-sm font-extrabold text-purple-700 hover:text-purple-950"
+            className="inline-flex min-h-10 items-center rounded-full border border-light-outline-variant bg-light-surface px-3.5 font-label text-label-sm text-light-on-surface hover:border-light-primary"
           >
             ← Back to Home
           </Link>
-          <h1 className="mt-1 text-3xl font-black text-purple-950 sm:text-4xl">
+          <h1 className="mt-2 font-headline text-headline-md text-light-on-surface sm:text-headline-lg">
             🧘 Brain Break Spinner
           </h1>
-          <p className="mt-1 text-base font-semibold text-purple-800">
+          <p className="mt-1 font-body text-body-md text-light-on-surface-variant">
             Stretch, wiggle, and refresh your brain with 24 quick 15–30 second breaks!
           </p>
           {turkishHelp ? (

@@ -1,12 +1,17 @@
 import { GRAMMAR_UNITS, GRAMMAR_WORLDS } from '@/content/grammar';
-import { StudentTopBar } from '@/components/student/StudentTopBar';
+import { SkillWorkspaceShell } from '@/components/student/SkillWorkspaceShell';
 import { GrammarMapBrowser } from '@/components/grammar/GrammarMapBrowser';
 
 export default function GrammarMapPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#faf5ff] to-[#fffbeb]">
-      <StudentTopBar isDemo={true} stars={0} streakDays={0} />
+    <SkillWorkspaceShell
+      activeSkill="grammar"
+      badgeText="SKILL: GRAMMAR · 40 A1–A2 UNITS · 7 WORLDS"
+      title="Grammar Adventure Map"
+      subtitle="Every A1 and A2 grammar topic with visual rule cards, Turkish trap tips, exercises, and mini-games."
+      tintClass="bg-tint-grammar"
+    >
       <GrammarMapBrowser worlds={GRAMMAR_WORLDS} units={GRAMMAR_UNITS} />
-    </div>
+    </SkillWorkspaceShell>
   );
 }

@@ -52,39 +52,36 @@ export function ReadingLibraryBrowser({ passages }: ReadingLibraryBrowserProps) 
   const completedCount = Object.values(crownsByPassage).filter((c) => c > 0).length;
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+    <div className="flex w-full flex-col gap-gutter-lg">
       {/* Header Banner */}
-      <section className="rounded-3xl border-2 border-sky-200 bg-gradient-to-br from-sky-50 via-purple-50 to-pink-50 p-6 shadow-sm">
+      <section className="rounded-lg border border-light-outline-variant bg-tint-reading p-gutter-md md:p-gutter-lg">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-xs font-black text-sky-900 uppercase">
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-light-surface px-3 py-1 font-mono text-mono-sm text-light-primary uppercase">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>24 Open Stories · A1 &amp; A2</span>
             </p>
-            <h1 className="mt-2 text-3xl font-black text-purple-950">
-              📖 Story Library
-            </h1>
             {turkishHelp ? (
-              <p className="mt-1 text-sm font-bold text-rose-800">
+              <p className="mt-2 font-label text-label-lg text-on-tint">
                 İstediğin hikayeyi seç, cümle cümle dinle ve sarı kelimelere dokun!
               </p>
             ) : (
-              <p className="mt-1 text-sm font-semibold text-purple-800">
+              <p className="mt-2 font-body text-body-md text-on-tint">
                 Pick any story to read aloud, tap yellow glossary words, and win crowns!
               </p>
             )}
           </div>
 
-          <div className="rounded-2xl border-2 border-amber-200 bg-white px-4 py-3 text-center">
-            <p className="text-xs font-extrabold text-amber-800">Stories Completed</p>
-            <p className="text-2xl font-black text-purple-950">
+          <div className="rounded-md border border-light-outline-variant bg-light-surface px-4 py-2.5 text-center">
+            <p className="font-label text-label-sm text-light-on-surface-variant">Stories Completed</p>
+            <p className="font-mono text-title-lg text-light-primary tabular-nums">
               {completedCount} / {passages.length}
             </p>
           </div>
         </div>
 
         {/* Level Filter Tabs */}
-        <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Filter stories by level">
+        <div className="mt-4 flex flex-wrap gap-2" role="tablist" aria-label="Filter stories by level">
           {(['ALL', 'A1', 'A2'] as const).map((lvl) => (
             <button
               key={lvl}
@@ -92,10 +89,10 @@ export function ReadingLibraryBrowser({ passages }: ReadingLibraryBrowserProps) 
               role="tab"
               aria-selected={levelFilter === lvl}
               onClick={() => setLevelFilter(lvl)}
-              className={`min-h-11 cursor-pointer rounded-full border-2 px-4 text-sm font-black transition ${
+              className={`min-h-10 cursor-pointer rounded-full border px-4 font-label text-label-sm transition ${
                 levelFilter === lvl
-                  ? 'border-purple-700 bg-purple-700 text-white'
-                  : 'border-purple-200 bg-white text-purple-950 hover:bg-purple-50'
+                  ? 'border-light-primary bg-light-primary text-light-on-primary'
+                  : 'border-light-outline-variant bg-light-surface text-light-on-surface hover:border-light-primary'
               }`}
             >
               {lvl === 'ALL' ? `All Stories (${passages.length})` : `Level ${lvl}`}
@@ -110,10 +107,10 @@ export function ReadingLibraryBrowser({ passages }: ReadingLibraryBrowserProps) 
             role="tab"
             aria-selected={themeFilter === 'ALL'}
             onClick={() => setThemeFilter('ALL')}
-            className={`min-h-10 cursor-pointer rounded-full border-2 px-3.5 text-xs font-extrabold transition ${
+            className={`min-h-10 cursor-pointer rounded-full border px-3.5 font-label text-label-sm transition ${
               themeFilter === 'ALL'
-                ? 'border-sky-600 bg-sky-600 text-white'
-                : 'border-sky-200 bg-white text-sky-950 hover:bg-sky-50'
+                ? 'border-light-primary bg-light-primary text-light-on-primary'
+                : 'border-light-outline-variant bg-light-surface text-light-on-surface hover:border-light-primary'
             }`}
           >
             All Themes
@@ -220,6 +217,6 @@ export function ReadingLibraryBrowser({ passages }: ReadingLibraryBrowserProps) 
           })}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

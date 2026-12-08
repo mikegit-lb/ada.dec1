@@ -58,7 +58,7 @@ export default function VocabGardenPage() {
     RING_CIRCUMFERENCE - (RING_CIRCUMFERENCE * grownPct) / 100;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#ecfdf5] to-[#fdf4ff]">
+    <div className="min-h-screen">
       <StudentTopBar
         studentName={header.studentName}
         stars={header.stars}
@@ -72,7 +72,7 @@ export default function VocabGardenPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-purple-200 bg-white px-4 text-sm font-extrabold text-purple-950 transition hover:bg-purple-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface px-4 font-label text-label-sm text-light-on-surface transition hover:border-light-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Home Hub</span>
@@ -80,7 +80,7 @@ export default function VocabGardenPage() {
 
           <Link
             href="/learn/vocab/due"
-            className="inline-flex min-h-12 items-center gap-2 rounded-2xl bg-emerald-700 px-5 text-sm font-black text-white shadow-sm transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+            className="inline-flex min-h-12 items-center gap-2 rounded-full bg-light-primary px-5 font-label text-label-lg text-light-on-primary shadow-sm transition hover:bg-light-primary-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
           >
             <RefreshCw className="h-4 w-4" aria-hidden="true" />
             <span>

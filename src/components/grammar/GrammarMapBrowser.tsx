@@ -53,32 +53,29 @@ export function GrammarMapBrowser({ worlds, units }: GrammarMapBrowserProps) {
   const completedUnits = units.filter((u) => (crownsByUnit[u.id] ?? 0) > 0).length;
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6 sm:px-6 sm:py-8">
+    <div className="flex w-full flex-col gap-gutter-lg">
       {/* Header & A1/A2 Filter */}
-      <section className="rounded-3xl border-2 border-violet-200 bg-gradient-to-br from-violet-100 via-pink-50 to-amber-50 p-6 shadow-sm">
+      <section className="rounded-lg border border-light-outline-variant bg-tint-grammar p-gutter-md md:p-gutter-lg">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-white/85 px-3 py-1 text-xs font-black text-violet-900 uppercase">
-              <Sparkles className="h-3.5 w-3.5 text-amber-500" aria-hidden="true" />
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-light-surface px-3 py-1 font-mono text-mono-sm text-light-primary uppercase">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Open 7-World Map · 40 Units</span>
             </p>
-            <h1 className="mt-2 text-3xl font-black text-purple-950">
-              🗺️ Grammar Map
-            </h1>
             {turkishHelp ? (
-              <p className="mt-1 text-sm font-bold text-rose-800">
+              <p className="mt-2 font-label text-label-lg text-on-tint">
                 Tüm 40 ünite açık! İstersen sırayla git, istersen merak ettiğin konuyu hemen aç.
               </p>
             ) : (
-              <p className="mt-1 text-sm font-semibold text-purple-900">
+              <p className="mt-2 font-body text-body-md text-on-tint">
                 Every unit is open to explore! Follow the stars or jump straight into any topic.
               </p>
             )}
           </div>
 
-          <div className="rounded-2xl border-2 border-amber-200 bg-white px-4 py-3 text-center">
-            <p className="text-xs font-extrabold text-amber-800">Units Completed</p>
-            <p className="text-2xl font-black text-purple-950">
+          <div className="rounded-md border border-light-outline-variant bg-light-surface px-4 py-2.5 text-center">
+            <p className="font-label text-label-sm text-light-on-surface-variant">Units Completed</p>
+            <p className="font-mono text-title-lg text-light-primary tabular-nums">
               {completedUnits} / {units.length}
             </p>
           </div>
@@ -86,24 +83,24 @@ export function GrammarMapBrowser({ worlds, units }: GrammarMapBrowserProps) {
 
         {/* Recommended Next Banner */}
         {recommendedNext ? (
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-amber-300 bg-white/95 p-4 shadow-xs">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-lg border border-light-outline-variant bg-light-surface p-4">
             <div className="flex items-center gap-3">
               <span
-                className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-2xl"
+                className="flex h-12 w-12 items-center justify-center rounded-md border border-light-outline-variant bg-tint-vocabulary text-2xl"
                 aria-hidden="true"
               >
                 {recommendedNext.emoji}
               </span>
               <div>
-                <p className="inline-flex items-center gap-1 text-xs font-black text-amber-800 uppercase">
+                <p className="inline-flex items-center gap-1 font-mono text-mono-sm text-light-primary uppercase">
                   <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-600" aria-hidden="true" />
                   <span>Recommended Next</span>
                 </p>
-                <p className="text-base font-black text-purple-950">
+                <p className="font-title text-title-md text-light-on-surface">
                   Unit {recommendedNext.order}: {recommendedNext.titleEn}
                 </p>
                 {turkishHelp ? (
-                  <p className="text-xs font-bold text-rose-800">
+                  <p className="font-label text-label-sm text-light-on-surface-variant">
                     {recommendedNext.titleTr}
                   </p>
                 ) : null}
@@ -112,7 +109,7 @@ export function GrammarMapBrowser({ worlds, units }: GrammarMapBrowserProps) {
 
             <Link
               href={`/learn/grammar/${recommendedNext.slug}`}
-              className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-purple-700 px-5 text-sm font-black text-white shadow-sm transition hover:bg-purple-800"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full bg-light-primary px-5 font-label text-label-lg text-light-on-primary transition hover:bg-light-primary-container"
             >
               <span>Start Quest</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -277,6 +274,6 @@ export function GrammarMapBrowser({ worlds, units }: GrammarMapBrowserProps) {
           );
         })}
       </div>
-    </main>
+    </div>
   );
 }

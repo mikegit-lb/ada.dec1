@@ -59,17 +59,17 @@ export default function AdultLoginPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+    <main className="flex min-h-screen items-center justify-center px-4 py-10">
+      <div className="w-full max-w-md rounded-xl border border-light-outline-variant bg-light-surface p-8 shadow-sm">
         <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-100 text-indigo-700">
+          <div className="flex h-11 w-11 items-center justify-center rounded-md bg-light-primary text-light-on-primary">
             <ShieldCheck className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">
+            <h1 className="font-headline text-title-lg text-light-on-surface">
               Parent &amp; Teacher Portal
             </h1>
-            <p className="text-sm text-slate-600">
+            <p className="font-body text-body-md text-light-on-surface-variant">
               Luna&apos;s English Adventure
             </p>
           </div>

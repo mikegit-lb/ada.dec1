@@ -1,12 +1,17 @@
 import { READING_PASSAGES } from '@/content/reading';
-import { StudentTopBar } from '@/components/student/StudentTopBar';
+import { SkillWorkspaceShell } from '@/components/student/SkillWorkspaceShell';
 import { ReadingLibraryBrowser } from '@/components/reading/ReadingLibraryBrowser';
 
 export default function ReadingLibraryPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#f0f9ff] to-[#fdf4ff]">
-      <StudentTopBar isDemo={true} stars={0} streakDays={0} />
+    <SkillWorkspaceShell
+      activeSkill="reading"
+      badgeText="SKILL: READING · 24 A1–A2 STORIES · READ-ALOUD AUDIO"
+      title="Story Library"
+      subtitle="Read and listen sentence-by-sentence, tap highlighted words for instant Turkish help, and solve story quizzes."
+      tintClass="bg-tint-reading"
+    >
       <ReadingLibraryBrowser passages={READING_PASSAGES} />
-    </div>
+    </SkillWorkspaceShell>
   );
 }

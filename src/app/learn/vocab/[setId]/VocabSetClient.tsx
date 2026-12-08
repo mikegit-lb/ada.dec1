@@ -195,7 +195,7 @@ export function VocabSetClient({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#fffaf5] via-[#ecfdf5] to-[#fdf4ff]">
+    <div className="min-h-screen">
       <StudentTopBar
         studentName={header.studentName}
         stars={header.stars}
@@ -208,22 +208,22 @@ export function VocabSetClient({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/learn/vocab"
-            className="inline-flex min-h-11 items-center gap-2 rounded-2xl border-2 border-purple-200 bg-white px-4 text-sm font-extrabold text-purple-950 transition hover:bg-purple-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600"
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface px-4 font-label text-label-sm text-light-on-surface transition hover:border-light-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back to 500-Word Garden</span>
           </Link>
 
-          <span className="rounded-full bg-emerald-100 px-3.5 py-1.5 text-xs font-black text-emerald-950">
+          <span className="rounded-full bg-tint-vocabulary px-3.5 py-1.5 font-mono text-mono-sm text-on-tint">
             {isDueMode ? '🌱 Smart SRS Review' : `Set ${setOrder} · ${poolWords.length} Words`}
           </span>
         </div>
 
         {/* Set Header Banner */}
-        <section className="rounded-3xl border-2 border-emerald-200 bg-white/95 p-5 shadow-sm">
+        <section className="rounded-lg border border-light-outline-variant bg-light-surface p-5">
           <div className="flex items-center gap-4">
             <span
-              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-3xl"
+              className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-light-outline-variant bg-tint-vocabulary text-3xl"
               aria-hidden="true"
             >
               {emoji}
