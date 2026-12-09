@@ -6,11 +6,13 @@ import type {
   GrammarUnit,
   ReadingPassage,
   SpeakingLadder,
+  Storybook,
   VocabWord,
 } from '../src/content/types';
 
 export const LUNA_GREETINGS: readonly string[] = [
   "Hello! I'm Luna. Let's learn English together!",
+  "Hello! I'm Köpük! Let's learn English together!",
 ];
 
 export interface ExportedAudioPhrases {
@@ -23,6 +25,8 @@ export interface ExportedAudioPhrases {
   vocabWords: string[];
   vocabExamples: string[];
   brainBreaks: string[];
+  storybookPages: string[];
+  storybookWords: string[];
   allPhrases: string[];
 }
 
@@ -50,6 +54,7 @@ export function collectAudioPhrases(input: {
   grammarUnits?: readonly GrammarUnit[];
   vocabWords?: readonly VocabWord[];
   brainBreaks?: readonly BrainBreakActivity[];
+  storybooks?: readonly Storybook[];
 }): ExportedAudioPhrases {
   const readingSentencesRaw: string[] = [];
   const readingGlossaryRaw: string[] = [];
@@ -59,6 +64,8 @@ export function collectAudioPhrases(input: {
   const vocabWordsRaw: string[] = [];
   const vocabExamplesRaw: string[] = [];
   const brainBreaksRaw: string[] = [];
+  const storybookPagesRaw: string[] = [];
+  const storybookWordsRaw: string[] = [];
 
   for (const passage of input.passages ?? []) {
     for (const sentence of passage.sentences) {
@@ -93,6 +100,16 @@ export function collectAudioPhrases(input: {
     brainBreaksRaw.push(act.textEn);
   }
 
+  for (const book of input.storybooks ?? []) {
+    for (const page of book.pages) {
+      storybookPagesRaw.push(page.textEn);
+      for (const kw of page.keyWords) {
+        storybookWordsRaw.push(kw.word);
+      }
+    }
+    storybookPagesRaw.push(book.discussionPromptEn);
+  }
+
   const uiGreetings = uniquePhrases(input.uiGreetings ?? []);
   const readingSentences = uniquePhrases(readingSentencesRaw);
   const readingGlossaryWords = uniquePhrases(readingGlossaryRaw);
@@ -102,6 +119,8 @@ export function collectAudioPhrases(input: {
   const vocabWords = uniquePhrases(vocabWordsRaw);
   const vocabExamples = uniquePhrases(vocabExamplesRaw);
   const brainBreaks = uniquePhrases(brainBreaksRaw);
+  const storybookPages = uniquePhrases(storybookPagesRaw);
+  const storybookWords = uniquePhrases(storybookWordsRaw);
 
   const allPhrases = uniquePhrases([
     ...uiGreetings,
@@ -113,6 +132,8 @@ export function collectAudioPhrases(input: {
     ...vocabExamples,
     ...readingGlossaryWords,
     ...brainBreaks,
+    ...storybookPages,
+    ...storybookWords,
   ]);
 
   return {
@@ -125,6 +146,8 @@ export function collectAudioPhrases(input: {
     vocabWords,
     vocabExamples,
     brainBreaks,
+    storybookPages,
+    storybookWords,
     allPhrases,
   };
 }
@@ -153,12 +176,13 @@ async function main(): Promise<void> {
   const scriptDir = path.dirname(fileURLToPath(import.meta.url));
   const repoRoot = path.resolve(scriptDir, '..');
 
-  const [readingMod, speakingMod, grammarMod, vocabMod, gamifyMod] = await Promise.all([
+  const [readingMod, speakingMod, grammarMod, vocabMod, gamifyMod, booksMod] = await Promise.all([
     loadOptionalModule(path.join(repoRoot, 'src', 'content', 'reading', 'index.ts')),
     loadOptionalModule(path.join(repoRoot, 'src', 'content', 'speaking', 'index.ts')),
     loadOptionalModule(path.join(repoRoot, 'src', 'content', 'grammar', 'index.ts')),
     loadOptionalModule(path.join(repoRoot, 'src', 'content', 'vocabulary', 'index.ts')),
     loadOptionalModule(path.join(repoRoot, 'src', 'content', 'gamification', 'catalog.ts')),
+    loadOptionalModule(path.join(repoRoot, 'src', 'content', 'storybooks', 'index.ts')),
   ]);
 
   const passages =
@@ -181,6 +205,10 @@ async function main(): Promise<void> {
     gamifyMod && Array.isArray(gamifyMod.BRAIN_BREAKS)
       ? (gamifyMod.BRAIN_BREAKS as BrainBreakActivity[])
       : [];
+  const storybooks =
+    booksMod && Array.isArray(booksMod.STORYBOOKS)
+      ? (booksMod.STORYBOOKS as Storybook[])
+      : [];
 
   const exported = collectAudioPhrases({
     uiGreetings: LUNA_GREETINGS,
@@ -189,6 +217,7 @@ async function main(): Promise<void> {
     grammarUnits,
     vocabWords,
     brainBreaks,
+    storybooks,
   });
   const jsonOutput = `${JSON.stringify(exported, null, 2)}\n`;
 

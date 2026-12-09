@@ -20,7 +20,6 @@ import {
   Trophy,
   Volume2,
 } from 'lucide-react';
-import { LunaMascot, type LunaMood } from '@/components/luna/LunaMascot';
 import type { DailyQuestTask } from '@/lib/gamification';
 import { MailboxModal, type MailboxCheerNote } from './MailboxModal';
 import { useStudentPreferences } from './StudentPreferencesContext';
@@ -162,6 +161,21 @@ const FEATURED_DESTINATIONS: readonly DestinationCard[] = [
     ctaLabel: 'Open 500 Words',
   },
   {
+    id: 'dest-books',
+    href: '/learn/books',
+    skill: 'Reading',
+    level: 'A1–A2',
+    durationLabel: '15 STORYBOOKS · AUDIO',
+    emoji: '📚',
+    titleEn: 'Storybook Resource Bank',
+    titleTr: '15 Hikaye Kitabı Bankası',
+    subtitleEn: 'Flip through 15 illustrated multi-page A1–A2 storybooks starring Köpük, with read-aloud audio and Turkish word help.',
+    tintClass: 'bg-tint-reading',
+    imageSrc: '/images/kopuk-poodle.jpg',
+    imageAlt: 'Köpük the curly brown poodle mascot from the Storybook Resource Bank',
+    ctaLabel: 'Open Resource Bank',
+  },
+  {
     id: 'dest-reading',
     href: '/learn/reading',
     skill: 'Reading',
@@ -290,8 +304,8 @@ const DEFAULT_DAILY_QUESTS: readonly DailyQuestTask[] = [
     topicId: 'explore-speaking',
     titleEn: 'Say 1 cheerful sentence in Speaking Studio',
     titleTr: 'Konuşma Stüdyosunda 1 cümle kaydet',
-    subtitleEn: 'Listen to Luna and record your voice',
-    subtitleTr: 'Luna’yı dinle ve sesini kaydet',
+    subtitleEn: 'Listen to Köpük and record your voice',
+    subtitleTr: 'Köpük’ü dinle ve sesini kaydet',
     emoji: '🎤',
     href: '/learn/speaking',
     rewardStars: 15,
@@ -333,7 +347,7 @@ export function HomeHub({
   onMailboxRead,
 }: HomeHubProps) {
   const { turkishHelp, speak } = useStudentPreferences();
-  const [lunaMood, setLunaMood] = useState<LunaMood>('happy');
+  const [kopukCheering, setKopukCheering] = useState(false);
   const [mailboxOpen, setMailboxOpen] = useState(false);
   const [localUnreadCount, setLocalUnreadCount] = useState(unreadCheerCount);
   const [activeSkill, setActiveSkill] = useState<'All' | SkillCategory>('All');
@@ -363,11 +377,11 @@ export function HomeHub({
     });
   }, [activeSkill, searchQuery]);
 
-  const handleHearLuna = async () => {
-    setLunaMood('cheering');
-    await speak("Hello! I'm Luna. Let's learn English together!");
+  const handleHearKopuk = async () => {
+    setKopukCheering(true);
+    await speak("Hello! I'm Köpük! Let's learn English together!");
     setTimeout(() => {
-      setLunaMood('happy');
+      setKopukCheering(false);
     }, 1800);
   };
 
@@ -419,15 +433,15 @@ export function HomeHub({
             </h1>
 
             <p className="font-body text-body-md text-pretty text-light-on-surface-variant max-w-prose md:text-body-lg">
-              Practice 40 A1–A2 Grammar quests, 500 everyday words, 24
-              read-aloud stories, and 20 speaking ladders with friendly voice
-              assist and rewards.
+              Practice 40 A1–A2 Grammar quests, 500 everyday words, 15
+              illustrated storybooks, 24 read-aloud stories, and 20 speaking
+              ladders with friendly voice assist and rewards.
             </p>
 
             {turkishHelp ? (
               <p className="font-label text-label-lg text-light-primary">
-                Merhaba {displayName}! Luna ile A1–A2 İngilizce macerasına hazır
-                mısın?
+                Merhaba {displayName}! Köpük ile A1–A2 İngilizce macerasına
+                hazır mısın?
               </p>
             ) : null}
 
@@ -474,11 +488,11 @@ export function HomeHub({
 
               <button
                 type="button"
-                onClick={handleHearLuna}
+                onClick={handleHearKopuk}
                 className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-gutter-sm rounded-full border border-light-outline-variant bg-tint-grammar px-gutter-lg py-gutter-sm font-label text-label-lg text-on-tint whitespace-nowrap transition-colors duration-120 hover:border-light-primary"
               >
                 <Volume2 className="h-4 w-4 text-light-primary" aria-hidden="true" />
-                <span>Hear Luna</span>
+                <span>Hear Köpük</span>
               </button>
 
               {isDemo ? (
@@ -492,7 +506,7 @@ export function HomeHub({
             </div>
           </div>
 
-          {/* Right Hero Frame: Storybook Illustration + Luna Mascot + Active Milestone */}
+          {/* Right Hero Frame: Storybook Illustration + Köpük Poodle Mascot + Active Milestone */}
           <div className="flex flex-col gap-gutter-md lg:col-span-5">
             <div className="relative overflow-hidden rounded-lg border border-light-outline-variant bg-light-surface-container-low">
               <img
@@ -502,14 +516,22 @@ export function HomeHub({
               />
               <button
                 type="button"
-                onClick={handleHearLuna}
-                aria-label="Tap Luna to hear a friendly greeting"
-                className="absolute right-3 bottom-3 flex cursor-pointer items-center gap-2 rounded-2xl border border-light-outline-variant bg-light-surface/95 px-3 py-2 shadow-sm backdrop-blur-xs transition hover:scale-105"
+                onClick={handleHearKopuk}
+                aria-label="Tap Köpük to hear a friendly greeting"
+                className={`absolute right-3 bottom-3 flex cursor-pointer items-center gap-2.5 rounded-2xl border bg-light-surface/95 px-3 py-2 shadow-sm backdrop-blur-xs transition hover:scale-105 ${
+                  kopukCheering
+                    ? 'scale-105 border-light-primary ring-2 ring-light-primary/40'
+                    : 'border-light-outline-variant'
+                }`}
               >
-                <LunaMascot mood={lunaMood} size={52} />
+                <img
+                  src="/images/kopuk-poodle.jpg"
+                  alt="Köpük the brown poodle"
+                  className="h-14 w-14 rounded-full border-2 border-light-primary/30 bg-light-surface-container-low object-cover shadow-2xs"
+                />
                 <div className="text-left">
-                  <p className="font-title text-label-lg text-light-on-surface">
-                    Luna the Cat
+                  <p className="font-title text-title-md text-light-on-surface">
+                    Köpük
                   </p>
                   <p className="font-mono text-mono-sm text-light-primary">
                     TAP TO HEAR 🔊
@@ -960,7 +982,7 @@ export function HomeHub({
                   READING &amp; SPEAKING
                 </span>
                 <span className="font-title text-title-md text-light-on-surface">
-                  24 Kid-Friendly Stories + 20 Progressive Speaking Ladders
+                  15 Storybooks + 24 Reading Stories + 20 Speaking Ladders
                 </span>
               </div>
               <ChevronDown
@@ -970,14 +992,20 @@ export function HomeHub({
             </summary>
             <div className="flex flex-wrap items-center justify-between gap-gutter-md border-t border-light-outline-variant px-gutter-lg py-gutter-md">
               <p className="max-w-2xl font-body text-body-md text-light-on-surface-variant">
-                Listen sentence-by-sentence to 24 original stories across space,
-                animals, Istanbul cats, and mysteries—then record your own voice
-                across 100 step-by-step speaking prompts!
+                Flip through 15 multi-page illustrated storybooks in the
+                Resource Bank, listen sentence-by-sentence to 24 reading
+                stories, and record your own voice across 100 speaking prompts!
               </p>
               <div className="flex flex-wrap gap-gutter-sm">
                 <Link
-                  href="/learn/reading"
+                  href="/learn/books"
                   className="rounded-full bg-light-primary px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-primary whitespace-nowrap"
+                >
+                  Open Resource Bank (15 Books)
+                </Link>
+                <Link
+                  href="/learn/reading"
+                  className="rounded-full border border-light-outline-variant bg-light-surface px-gutter-md py-gutter-xs font-label text-label-sm text-light-on-surface whitespace-nowrap hover:border-light-primary"
                 >
                   Open Story Library
                 </Link>

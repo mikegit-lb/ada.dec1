@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Flame, Shield, Sparkles, Sprout, Star, Volume2 } from 'lucide-react';
+import { BookMarked, Flame, Shield, Sparkles, Sprout, Star, Volume2 } from 'lucide-react';
 import { useStudentPreferences } from './StudentPreferencesContext';
 import { SyncStatusPill } from './SyncStatusPill';
 import type { SpeechRate } from '@/lib/voice-assist';
@@ -58,7 +58,7 @@ export function StudentTopBar({
 
           <nav
             aria-label="Primary"
-            className="hidden shrink-0 items-center gap-gutter-md lg:flex"
+            className="hidden shrink-0 items-center gap-gutter-md xl:flex"
           >
             {PRIMARY_NAV.map((item) => (
               <Link
@@ -72,8 +72,20 @@ export function StudentTopBar({
           </nav>
         </div>
 
-        {/* Gamification Counters, Voice/Turkish Controls & Student Status */}
+        {/* Gamification Counters, Resource Bank, Voice/Turkish Controls & Student Status */}
         <div className="flex flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm">
+          {/* Resource Bank (15 Storybooks) — always visible in header */}
+          <Link
+            href="/learn/books"
+            className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-light-primary/35 bg-tint-reading px-3 py-1.5 font-label text-label-sm text-on-tint whitespace-nowrap transition-colors duration-120 hover:border-light-primary hover:bg-light-secondary-container focus-visible:outline-2 focus-visible:outline-light-primary"
+          >
+            <BookMarked className="h-4 w-4 text-light-primary" aria-hidden="true" />
+            <span>Resource Bank</span>
+            <span className="rounded-full bg-light-surface px-1.5 py-0.5 font-mono text-mono-sm text-light-primary tabular-nums">
+              15
+            </span>
+          </Link>
+
           <SyncStatusPill />
 
           {/* Stars Pill */}

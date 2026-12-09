@@ -7,6 +7,7 @@ import {
   validateReadingCatalog,
   validateSpeakingCatalog,
   validateGamificationCatalog,
+  validateStorybooksCatalog,
   type ValidationReport,
   type GrammarUnit,
   type GrammarWorld,
@@ -18,6 +19,7 @@ import {
   type ShopItem,
   type BrainBreakActivity,
   type ExplorerRank,
+  type Storybook,
 } from '../src/content/types';
 
 type ModuleRecord = Record<string, unknown>;
@@ -265,7 +267,31 @@ async function main(): Promise<void> {
       allPassed;
   }
 
-  // 6. Audio Manifest
+  // 6. Storybooks Resource Bank
+  const storybooksMod = await loadOptionalModule(
+    path.join(repoRoot, 'src', 'content', 'storybooks', 'index.ts'),
+  );
+  if (storybooksMod === null) {
+    allPassed =
+      reportSection('Storybooks Resource Bank (15 A1-A2 books)', null, requireAll) &&
+      allPassed;
+  } else {
+    const books = Array.isArray(storybooksMod.STORYBOOKS)
+      ? (storybooksMod.STORYBOOKS as Storybook[])
+      : null;
+    const report: ValidationReport = books
+      ? validateStorybooksCatalog(books)
+      : {
+          ok: false,
+          errors: ['src/content/storybooks/index.ts must export STORYBOOKS array'],
+          stats: {},
+        };
+    allPassed =
+      reportSection('Storybooks Resource Bank (15 A1-A2 books)', report, requireAll) &&
+      allPassed;
+  }
+
+  // 7. Audio Manifest
   const audioReport = validateAudioManifest(repoRoot);
   allPassed = reportSection('Audio Manifest (public/audio/manifest.json)', audioReport, true) && allPassed;
 

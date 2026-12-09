@@ -1061,3 +1061,156 @@ export function validateGamificationCatalog(
     },
   };
 }
+
+// ── 6. Storybook Resource Bank Domain ────────────────────────────────────────
+
+export const STORYBOOK_CATEGORIES = [
+  'pets_poodles',
+  'adventure_mystery',
+  'turkey_culture',
+  'magic_imagination',
+  'nature_science',
+  'friendship_school',
+] as const;
+
+export const StorybookCategorySchema = z.enum(STORYBOOK_CATEGORIES);
+export type StorybookCategory = z.infer<typeof StorybookCategorySchema>;
+
+export const StorybookGlossaryWordSchema = z.object({
+  word: nonEmptyString(),
+  turkish: nonEmptyString(),
+});
+export type StorybookGlossaryWord = z.infer<typeof StorybookGlossaryWordSchema>;
+
+export const StorybookPageSchema = z.object({
+  pageNumber: z.number().int().min(1).max(10),
+  headingEn: nonEmptyString(),
+  headingTr: nonEmptyString(),
+  illustrationEmoji: nonEmptyString(),
+  textEn: nonEmptyString(),
+  textTr: nonEmptyString(),
+  keyWords: z.array(StorybookGlossaryWordSchema).min(2).max(5),
+});
+export type StorybookPage = z.infer<typeof StorybookPageSchema>;
+
+export const StorybookSchema = z.object({
+  id: nonEmptyString(),
+  slug: nonEmptyString(),
+  order: z.number().int().min(1).max(15),
+  level: CefrLevelSchema,
+  category: StorybookCategorySchema,
+  titleEn: nonEmptyString(),
+  titleTr: nonEmptyString(),
+  subtitleEn: nonEmptyString(),
+  subtitleTr: nonEmptyString(),
+  coverEmoji: nonEmptyString(),
+  coverImage: nonEmptyString().optional(),
+  coverTintClass: nonEmptyString(),
+  readingMinutes: z.number().int().min(2).max(10),
+  pages: z.array(StorybookPageSchema).min(5).max(6),
+  moralEn: nonEmptyString(),
+  moralTr: nonEmptyString(),
+  discussionPromptEn: nonEmptyString(),
+  discussionPromptTr: nonEmptyString(),
+});
+export type Storybook = z.infer<typeof StorybookSchema>;
+
+export function validateStorybooksCatalog(
+  books: readonly Storybook[],
+): ValidationReport {
+  const errors: string[] = [];
+
+  if (books.length !== 15) {
+    errors.push(`Expected exactly 15 storybooks, found ${books.length}`);
+  }
+
+  let a1Books = 0;
+  let a2Books = 0;
+  let totalPages = 0;
+  const seenIds = new Set<string>();
+  const seenSlugs = new Set<string>();
+  const seenOrders = new Set<number>();
+  const coveredCategories = new Set<StorybookCategory>();
+
+  for (const [index, book] of books.entries()) {
+    const label = `Storybook[${index}] (${book.id || 'unknown'})`;
+    const parsed = StorybookSchema.safeParse(book);
+    if (!parsed.success) {
+      errors.push(...formatZodIssues(label, parsed.error.issues));
+    }
+
+    if (seenIds.has(book.id)) {
+      errors.push(`${label}: duplicate storybook id "${book.id}"`);
+    }
+    seenIds.add(book.id);
+
+    if (seenSlugs.has(book.slug)) {
+      errors.push(`${label}: duplicate storybook slug "${book.slug}"`);
+    }
+    seenSlugs.add(book.slug);
+
+    if (seenOrders.has(book.order)) {
+      errors.push(`${label}: duplicate storybook order ${book.order}`);
+    }
+    seenOrders.add(book.order);
+
+    if (book.level === 'A1') a1Books += 1;
+    if (book.level === 'A2') a2Books += 1;
+    coveredCategories.add(book.category);
+
+    for (let pageIdx = 0; pageIdx < book.pages.length; pageIdx += 1) {
+      const page = book.pages[pageIdx];
+      if (!page) continue;
+      totalPages += 1;
+      const expectedPageNum = pageIdx + 1;
+      if (page.pageNumber !== expectedPageNum) {
+        errors.push(
+          `${label}.pages[${pageIdx}]: expected pageNumber ${expectedPageNum}, found ${page.pageNumber}`,
+        );
+      }
+
+      const seenPageWords = new Set<string>();
+      for (const kw of page.keyWords) {
+        const key = kw.word.trim().toLowerCase();
+        if (seenPageWords.has(key)) {
+          errors.push(`${label}.pages[${pageIdx}]: duplicate keyWord "${kw.word}"`);
+        }
+        seenPageWords.add(key);
+
+        if (!glossaryWordAppearsInText(kw.word, page.textEn)) {
+          errors.push(
+            `${label}.pages[${pageIdx}]: keyWord "${kw.word}" does not appear in page textEn`,
+          );
+        }
+      }
+    }
+  }
+
+  for (let order = 1; order <= 15; order += 1) {
+    if (!seenOrders.has(order)) {
+      errors.push(`Missing storybook with order ${order}`);
+    }
+  }
+
+  for (const cat of STORYBOOK_CATEGORIES) {
+    if (!coveredCategories.has(cat)) {
+      errors.push(`Missing storybook category "${cat}"`);
+    }
+  }
+
+  if (a1Books === 0 || a2Books === 0) {
+    errors.push(`Storybooks must include both A1 and A2 books (found A1=${a1Books}, A2=${a2Books})`);
+  }
+
+  return {
+    ok: errors.length === 0,
+    errors,
+    stats: {
+      totalBooks: books.length,
+      a1Books,
+      a2Books,
+      categoriesCovered: coveredCategories.size,
+      totalPages,
+    },
+  };
+}

@@ -16,6 +16,7 @@ afterEach(() => {
 const EXPECTED_DESTINATIONS = [
   '/learn/grammar',
   '/learn/vocab',
+  '/learn/books',
   '/learn/reading',
   '/learn/speaking',
   '/learn/games',
@@ -76,6 +77,13 @@ describe('Student Shell (StudentTopBar + HomeHub + LunaMascot)', () => {
     );
 
     expect(screen.getByText(/Today's Adventure/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: /Tap Köpük to hear a friendly greeting/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByAltText(/Köpük the brown poodle/i)).toHaveAttribute(
+      'src',
+      '/images/kopuk-poodle.jpg',
+    );
 
     const links = screen.getAllByRole('link');
     const hrefs = links.map((link) => link.getAttribute('href'));

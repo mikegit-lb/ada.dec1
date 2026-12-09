@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import {
   ArrowLeft,
+  BookMarked,
   BookOpen,
   ChevronRight,
   CircleDot,
@@ -19,6 +20,7 @@ export type ActiveSkillSlug =
   | 'grammar'
   | 'vocab'
   | 'reading'
+  | 'books'
   | 'speaking'
   | 'games'
   | 'shop'
@@ -41,7 +43,7 @@ const RAIL_SKILLS: readonly {
   href: string;
   label: string;
   tintClass: string;
-  icon: 'grammar' | 'vocab' | 'reading' | 'speaking' | 'games' | 'rewards';
+  icon: 'grammar' | 'vocab' | 'reading' | 'books' | 'speaking' | 'games' | 'rewards';
 }[] = [
   {
     slug: 'grammar',
@@ -56,6 +58,13 @@ const RAIL_SKILLS: readonly {
     label: '500 Words Garden',
     tintClass: 'bg-tint-vocabulary',
     icon: 'vocab',
+  },
+  {
+    slug: 'books',
+    href: '/learn/books',
+    label: 'Resource Bank (15 Books)',
+    tintClass: 'bg-tint-reading',
+    icon: 'books',
   },
   {
     slug: 'reading',
@@ -116,6 +125,8 @@ function RailIcon({ kind }: { kind: (typeof RAIL_SKILLS)[number]['icon'] }) {
       return <Sparkles className="h-4 w-4" aria-hidden="true" />;
     case 'reading':
       return <BookOpen className="h-4 w-4" aria-hidden="true" />;
+    case 'books':
+      return <BookMarked className="h-4 w-4" aria-hidden="true" />;
     case 'speaking':
       return <Mic className="h-4 w-4" aria-hidden="true" />;
     case 'games':
