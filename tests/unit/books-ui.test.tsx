@@ -91,6 +91,13 @@ describe('Resource Bank & Storybook Reader UI', () => {
     expect(screen.getByText('Sunny Morning')).toBeInTheDocument();
     expect(screen.getByText(/TÜRKÇE DESTEK/i)).toBeInTheDocument();
 
+    // Tap animated Köpük scene to trigger interactive jump & speech bubble
+    const sceneBtn = screen.getByRole('button', {
+      name: /Animated storybook scene for Sunny Morning/i,
+    });
+    fireEvent.click(sceneBtn);
+    expect(screen.getByText(/Let’s read!/i)).toBeInTheDocument();
+
     // Tap highlighted keyWord to open Word Helper dialog
     const curlyBtn = screen.getByRole('button', { name: /^curly$/i });
     fireEvent.click(curlyBtn);

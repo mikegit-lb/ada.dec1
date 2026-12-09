@@ -24,6 +24,7 @@ import { STORYBOOK_CATEGORY_META } from '@/content/storybooks';
 import { stopSpeech } from '@/lib/voice-assist';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
 import { STORYBOOKS_READ_STORAGE_KEY } from './ResourceBankBrowser';
+import { StorybookAnimatedScene } from './StorybookAnimatedScene';
 
 export interface StorybookReaderProps {
   book: Storybook;
@@ -341,70 +342,53 @@ export function StorybookReader({ book, nextBook }: StorybookReaderProps) {
       ) : (
         <article className="overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface">
           <div className="grid grid-cols-1 lg:grid-cols-12">
-            {/* Left Page: Illustration Panel */}
-            <div
-              className={`flex flex-col items-center justify-between gap-gutter-md border-b border-light-outline-variant p-gutter-lg lg:col-span-5 lg:border-r lg:border-b-0 ${book.coverTintClass}`}
-            >
-              <div className="flex w-full items-center justify-between">
-                <span className="rounded-full bg-light-surface/90 px-3 py-1 font-mono text-mono-sm text-light-primary">
-                  CHAPTER {currentPage.pageNumber}
-                </span>
-                <span className="font-mono text-mono-sm text-light-on-surface-variant">
-                  {book.titleEn}
-                </span>
-              </div>
+            {/* Left / Top Animated Storybook Stage starring Köpük */}
+            <div className="flex flex-col justify-between gap-gutter-md border-b border-light-outline-variant bg-light-surface-container-low p-gutter-md lg:col-span-5 lg:border-r lg:border-b-0 lg:p-gutter-lg">
+              <StorybookAnimatedScene
+                book={book}
+                page={currentPage}
+                isReadingAloud={isReadingAloud}
+              />
 
-              <div className="flex flex-col items-center gap-gutter-md py-gutter-md text-center">
-                {book.coverImage && currentPage.pageNumber === 1 ? (
-                  <div className="h-48 w-48 overflow-hidden rounded-2xl border-4 border-light-surface bg-light-surface shadow-sm">
-                    <img
-                      src={book.coverImage}
-                      alt={currentPage.headingEn}
-                      className="h-full w-full object-cover"
-                    />
+              <div className="flex flex-col gap-gutter-sm">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div>
+                    <h2 className="font-headline text-headline-md text-light-on-surface">
+                      {currentPage.headingEn}
+                    </h2>
+                    {turkishHelp ? (
+                      <p className="mt-0.5 font-label text-label-lg text-light-primary">
+                        {currentPage.headingTr}
+                      </p>
+                    ) : null}
                   </div>
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className="flex h-40 w-40 items-center justify-center rounded-3xl border-4 border-light-surface bg-light-surface/90 text-6xl shadow-sm"
-                  >
-                    {currentPage.illustrationEmoji}
-                  </div>
-                )}
-
-                <div>
-                  <h2 className="font-headline text-headline-md text-on-tint">
-                    {currentPage.headingEn}
-                  </h2>
-                  {turkishHelp ? (
-                    <p className="mt-1 font-label text-label-lg text-light-primary">
-                      {currentPage.headingTr}
-                    </p>
-                  ) : null}
+                  <span className="font-mono text-mono-sm text-light-on-surface-variant">
+                    {currentPage.pageNumber}/{totalPages}
+                  </span>
                 </div>
-              </div>
 
-              <button
-                type="button"
-                onClick={() => void handleReadPageAloud()}
-                className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 font-label text-label-lg transition-colors ${
-                  isReadingAloud
-                    ? 'bg-light-tertiary text-light-on-tertiary hover:bg-light-tertiary-container'
-                    : 'bg-light-primary text-light-on-primary hover:bg-light-primary-container'
-                }`}
-              >
-                {isReadingAloud ? (
-                  <>
-                    <Pause className="h-4 w-4" aria-hidden="true" />
-                    <span>Stop Reading</span>
-                  </>
-                ) : (
-                  <>
-                    <Volume2 className="h-4 w-4" aria-hidden="true" />
-                    <span>Read Page Aloud</span>
-                  </>
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => void handleReadPageAloud()}
+                  className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 font-label text-label-lg transition-colors ${
+                    isReadingAloud
+                      ? 'bg-light-tertiary text-light-on-tertiary hover:bg-light-tertiary-container'
+                      : 'bg-light-primary text-light-on-primary hover:bg-light-primary-container'
+                  }`}
+                >
+                  {isReadingAloud ? (
+                    <>
+                      <Pause className="h-4 w-4" aria-hidden="true" />
+                      <span>Stop Reading</span>
+                    </>
+                  ) : (
+                    <>
+                      <Volume2 className="h-4 w-4" aria-hidden="true" />
+                      <span>Read Page Aloud</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             {/* Right Page: Text + Tap-to-Translate Glossary + Turkish Helper */}

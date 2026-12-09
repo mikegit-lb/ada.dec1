@@ -184,10 +184,349 @@
   animation: twinkleSoft 5s ease-in-out infinite;
 }
 
+/* Living Storybook & Animated Köpük Keyframes */
+@keyframes kopukBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(-1deg);
+  }
+}
+
+@keyframes kopukExcited {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+  30% {
+    transform: translate3d(0, -9px, 0) scale(0.98, 1.03);
+  }
+  65% {
+    transform: translate3d(0, 1px, 0) scale(1.03, 0.97);
+  }
+}
+
+@keyframes kopukJump {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+  20% {
+    transform: translate3d(0, 4px, 0) scale(1.06, 0.92);
+  }
+  50% {
+    transform: translate3d(0, -24px, 0) scale(0.96, 1.05) rotate(-3deg);
+  }
+  80% {
+    transform: translate3d(0, 2px, 0) scale(1.04, 0.96);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+}
+
+@keyframes kopukTailWag {
+  0%, 100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(22deg);
+  }
+}
+
+@keyframes kopukEarLeft {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes kopukEarRight {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes kopukBlink {
+  0%, 44%, 50%, 94%, 100% {
+    transform: scaleY(1);
+  }
+  47%, 97% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes kopukShadowPulse {
+  0%, 100% {
+    transform: scaleX(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: scaleX(0.86);
+    opacity: 0.14;
+  }
+}
+
+@keyframes sceneCloudDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(26px, -3px, 0);
+  }
+}
+
+@keyframes sceneSunSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes sceneBallBounce {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(22px, -42px, 0) rotate(120deg);
+  }
+  50% {
+    transform: translate3d(44px, 0, 0) rotate(240deg);
+  }
+  75% {
+    transform: translate3d(22px, -24px, 0) rotate(300deg);
+  }
+}
+
+@keyframes sceneWaveRock {
+  0%, 100% {
+    transform: translate3d(-10px, 0, 0);
+  }
+  50% {
+    transform: translate3d(12px, 3px, 0);
+  }
+}
+
+@keyframes sceneFirefly {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(0.85);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(14px, -16px, 0) scale(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes sceneNoteRise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.85) rotate(-8deg);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate3d(14px, -44px, 0) scale(1.1) rotate(10deg);
+    opacity: 0;
+  }
+}
+
+@keyframes sceneBalloonFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(6px, -16px, 0);
+  }
+}
+
+@keyframes sceneButterfly {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg);
+  }
+  33% {
+    transform: translate3d(22px, -14px, 0) rotate(8deg);
+  }
+  66% {
+    transform: translate3d(-10px, -22px, 0) rotate(-10deg);
+  }
+}
+
+@keyframes sceneRainFall {
+  0% {
+    transform: translate3d(6px, -20px, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.7;
+  }
+  100% {
+    transform: translate3d(-12px, 110px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes pageReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes eqBar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.animate-kopuk-bob {
+  animation: kopukBob 2.6s ease-in-out infinite;
+}
+
+.animate-kopuk-excited {
+  animation: kopukExcited 0.75s ease-in-out infinite;
+}
+
+.animate-kopuk-jump {
+  animation: kopukJump 0.7s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.animate-kopuk-tail {
+  transform-box: fill-box;
+  transform-origin: 10% 80%;
+  animation: kopukTailWag 0.65s ease-in-out infinite;
+}
+
+.animate-kopuk-tail-fast {
+  transform-box: fill-box;
+  transform-origin: 10% 80%;
+  animation: kopukTailWag 0.28s ease-in-out infinite;
+}
+
+.animate-kopuk-ear-l {
+  transform-box: fill-box;
+  transform-origin: 85% 20%;
+  animation: kopukEarLeft 2.4s ease-in-out infinite;
+}
+
+.animate-kopuk-ear-r {
+  transform-box: fill-box;
+  transform-origin: 15% 20%;
+  animation: kopukEarRight 2.4s ease-in-out infinite;
+}
+
+.animate-kopuk-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kopukBlink 4.6s ease-in-out infinite;
+}
+
+.animate-kopuk-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kopukShadowPulse 2.6s ease-in-out infinite;
+}
+
+.animate-cloud-drift {
+  animation: sceneCloudDrift 11s ease-in-out infinite;
+}
+
+.animate-cloud-drift-slow {
+  animation: sceneCloudDrift 16s ease-in-out infinite reverse;
+}
+
+.animate-sun-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sceneSunSpin 28s linear infinite;
+}
+
+.animate-ball-bounce {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sceneBallBounce 2.2s ease-in-out infinite;
+}
+
+.animate-wave-rock {
+  animation: sceneWaveRock 5s ease-in-out infinite;
+}
+
+.animate-wave-rock-slow {
+  animation: sceneWaveRock 7.5s ease-in-out infinite reverse;
+}
+
+.animate-firefly {
+  animation: sceneFirefly 3.6s ease-in-out infinite;
+}
+
+.animate-note-rise {
+  animation: sceneNoteRise 2.8s ease-in-out infinite;
+}
+
+.animate-balloon-float {
+  animation: sceneBalloonFloat 4.8s ease-in-out infinite;
+}
+
+.animate-butterfly {
+  animation: sceneButterfly 5.2s ease-in-out infinite;
+}
+
+.animate-rain-fall {
+  animation: sceneRainFall 1.4s linear infinite;
+}
+
+.animate-page-reveal {
+  animation: pageReveal 0.35s ease-out both;
+}
+
+.animate-eq-bar {
+  transform-origin: bottom;
+  animation: eqBar 0.65s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-float-slow,
   .animate-float-reverse,
-  .animate-twinkle-soft {
+  .animate-twinkle-soft,
+  .animate-kopuk-bob,
+  .animate-kopuk-excited,
+  .animate-kopuk-jump,
+  .animate-kopuk-tail,
+  .animate-kopuk-tail-fast,
+  .animate-kopuk-ear-l,
+  .animate-kopuk-ear-r,
+  .animate-kopuk-blink,
+  .animate-kopuk-shadow,
+  .animate-cloud-drift,
+  .animate-cloud-drift-slow,
+  .animate-sun-spin,
+  .animate-ball-bounce,
+  .animate-wave-rock,
+  .animate-wave-rock-slow,
+  .animate-firefly,
+  .animate-note-rise,
+  .animate-balloon-float,
+  .animate-butterfly,
+  .animate-rain-fall,
+  .animate-page-reveal,
+  .animate-eq-bar {
     animation: none;
   }
 }
