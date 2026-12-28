@@ -6,6 +6,7 @@ import {
   rewardMilestones,
   speakingRecordings,
   studentGuardians,
+  studentCourseEnrollments,
   students,
 } from '@/db/schema';
 import { verifySecret } from '@/lib/auth/crypto';
@@ -224,6 +225,7 @@ describe('Phase 4 Task 2: Dashboard Mutations (Delta-Safe Feedback, Focus, Rewar
     let savedPinHash = '';
     const insertedGuardians: Array<Record<string, unknown>> = [];
     const insertedInvites: Array<Record<string, unknown>> = [];
+    const insertedEnrollments: Array<Record<string, unknown>> = [];
 
     const db = {
       select: () => ({
@@ -259,6 +261,10 @@ describe('Phase 4 Task 2: Dashboard Mutations (Delta-Safe Feedback, Focus, Rewar
                 insertedGuardians.push(row);
                 return Promise.resolve([]);
               }
+              if (table === studentCourseEnrollments) {
+                insertedEnrollments.push(row);
+                return Promise.resolve([]);
+              }
               return Promise.resolve([]);
             },
           }),
@@ -286,6 +292,7 @@ describe('Phase 4 Task 2: Dashboard Mutations (Delta-Safe Feedback, Focus, Rewar
     });
     expect(created.studentCode).toMatch(/^ADA-\d{4}$/);
     expect(insertedGuardians).toHaveLength(1);
+    expect(insertedEnrollments).toMatchObject([{ studentId: created.studentId, courseId: 'luna-a1-a2', enrolledByUserId: PARENT_ACTOR.userId }]);
     expect(await verifySecret('2468', savedPinHash)).toBe(true);
 
     // Reset PIN to 9753

@@ -3,7 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { eq } from 'drizzle-orm';
 import { getDb, type DbClient } from './index';
-import { studentGuardians, students, users } from './schema';
+import { studentCourseEnrollments, studentGuardians, students, users } from './schema';
+import { DEFAULT_COURSE_ID } from '@/content/courses/registry';
 
 const SCRYPT_N = 16384;
 const SCRYPT_R = 8;
@@ -115,6 +116,10 @@ export async function seedInitialAccounts(
       relationship: opts.adultRole,
     })
     .onConflictDoNothing();
+
+  await db.insert(studentCourseEnrollments).values({
+    studentId, courseId: DEFAULT_COURSE_ID, enrolledByUserId: userId,
+  }).onConflictDoNothing();
 
   return { userId, studentId };
 }

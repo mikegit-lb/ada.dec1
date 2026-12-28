@@ -9,6 +9,7 @@ import {
   readingReflections,
   rewardMilestones,
   speakingRecordings,
+  studentCourseEnrollments,
   studentGuardians,
   students,
   topicProgress,
@@ -27,6 +28,7 @@ import {
   requireAdult,
 } from '@/lib/auth/rbac';
 import type { AdultRole, AuthActor } from '@/lib/auth/session';
+import { DEFAULT_COURSE_ID } from '@/content/courses/registry';
 import type { CsvProgressReportInput } from '@/lib/csv-export';
 import {
   evaluateCertificates,
@@ -469,6 +471,10 @@ export async function createStudentForGuardian(
       userId: actor.userId,
       studentId: student.id,
       relationship: actor.role,
+    });
+
+    await tx.insert(studentCourseEnrollments).values({
+      studentId: student.id, courseId: DEFAULT_COURSE_ID, enrolledByUserId: actor.userId,
     });
 
     return student;

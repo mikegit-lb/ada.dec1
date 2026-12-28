@@ -81,6 +81,17 @@ export const studentGuardians = pgTable(
   (table) => [primaryKey({ columns: [table.userId, table.studentId] })],
 );
 
+export const studentCourseEnrollments = pgTable(
+  'student_course_enrollments',
+  {
+    studentId: uuid('student_id').notNull().references(() => students.id, { onDelete: 'cascade' }),
+    courseId: text('course_id').notNull(),
+    enrolledByUserId: uuid('enrolled_by_user_id').references(() => users.id, { onDelete: 'set null' }),
+    enrolledAt: timestamp('enrolled_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  table => [primaryKey({ columns: [table.studentId, table.courseId] })],
+);
+
 // 5. invite_codes
 export const inviteCodes = pgTable('invite_codes', {
   code: text('code').primaryKey(),

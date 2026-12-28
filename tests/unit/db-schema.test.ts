@@ -9,6 +9,7 @@ import {
   sessions,
   students,
   studentGuardians,
+  studentCourseEnrollments,
   inviteCodes,
   devicePairingTokens,
   topicProgress,
@@ -58,13 +59,14 @@ describe('decodeBytea custom Drizzle driver decoding', () => {
   });
 });
 
-describe('15-table Drizzle Postgres schema', () => {
-  it('exports all 15 tables with exact Spec Section 7.1 SQL names', () => {
+describe('Drizzle Postgres schema', () => {
+  it('exports all tables with their SQL names', () => {
     const expectedTables = [
       ['users', users],
       ['sessions', sessions],
       ['students', students],
       ['student_guardians', studentGuardians],
+      ['student_course_enrollments', studentCourseEnrollments],
       ['invite_codes', inviteCodes],
       ['device_pairing_tokens', devicePairingTokens],
       ['topic_progress', topicProgress],
@@ -78,7 +80,7 @@ describe('15-table Drizzle Postgres schema', () => {
       ['reward_milestones', rewardMilestones],
     ] as const;
 
-    expect(expectedTables).toHaveLength(15);
+    expect(expectedTables).toHaveLength(16);
     for (const [sqlName, table] of expectedTables) {
       expect(getTableName(table)).toBe(sqlName);
     }
@@ -87,6 +89,9 @@ describe('15-table Drizzle Postgres schema', () => {
   it('defines expected composite primary keys on junction and progress tables', () => {
     const guardianPk = getTableConfig(studentGuardians).primaryKeys[0]?.columns.map((c) => c.name);
     expect(guardianPk).toEqual(['user_id', 'student_id']);
+
+    const enrollmentPk = getTableConfig(studentCourseEnrollments).primaryKeys[0]?.columns.map((c) => c.name);
+    expect(enrollmentPk).toEqual(['student_id', 'course_id']);
 
     const progressPk = getTableConfig(topicProgress).primaryKeys[0]?.columns.map((c) => c.name);
     expect(progressPk).toEqual(['student_id', 'topic_type', 'topic_id']);
