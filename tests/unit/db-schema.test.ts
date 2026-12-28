@@ -94,21 +94,21 @@ describe('Drizzle Postgres schema', () => {
     expect(enrollmentPk).toEqual(['student_id', 'course_id']);
 
     const progressPk = getTableConfig(topicProgress).primaryKeys[0]?.columns.map((c) => c.name);
-    expect(progressPk).toEqual(['student_id', 'topic_type', 'topic_id']);
+    expect(progressPk).toEqual(['student_id', 'course_id', 'topic_type', 'topic_id']);
 
     const vocabPk = getTableConfig(vocabSrs).primaryKeys[0]?.columns.map((c) => c.name);
-    expect(vocabPk).toEqual(['student_id', 'word_id']);
+    expect(vocabPk).toEqual(['student_id', 'course_id', 'word_id']);
 
     const unlockPk = getTableConfig(studentUnlocks).primaryKeys[0]?.columns.map((c) => c.name);
     expect(unlockPk).toEqual(['student_id', 'item_type', 'item_id']);
   });
 
-  it('defines unique index on attempt_events(student_id, client_event_id)', () => {
+  it('defines unique index on attempt_events(student_id, course_id, client_event_id)', () => {
     const config = getTableConfig(attemptEvents);
     const uniqueIdx = config.indexes.find((idx) => {
       if (!idx.config.unique) return false;
       const colNames = idx.config.columns.map((c) => ('name' in c ? c.name : ''));
-      return colNames[0] === 'student_id' && colNames[1] === 'client_event_id';
+      return colNames[0] === 'student_id' && colNames[1] === 'course_id' && colNames[2] === 'client_event_id';
     });
     expect(uniqueIdx).toBeDefined();
   });
@@ -156,6 +156,7 @@ describe('Drizzle Postgres schema', () => {
     expect(recordingCols).toEqual([
       'id',
       'student_id',
+      'course_id',
       'ladder_id',
       'rung_index',
       'prompt_text',

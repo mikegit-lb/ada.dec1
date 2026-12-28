@@ -23,6 +23,7 @@ vi.mock('@/lib/auth/session', () => ({
 import DashboardLayout from '@/app/dashboard/layout';
 
 const SAMPLE_OVERVIEW: DashboardOverview = {
+  courseId: 'luna-a1-a2',
   student: {
     id: 'student-ada-1',
     displayName: 'Ada',
@@ -122,6 +123,7 @@ const SAMPLE_OVERVIEW: DashboardOverview = {
   assignments: [
     {
       id: 'a-1',
+      courseId: 'luna-a1-a2',
       topicType: 'grammar',
       topicId: 'present-perfect-vs-past-simple',
       titleEn: 'Present Perfect vs. Past Simple',

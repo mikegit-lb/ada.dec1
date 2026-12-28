@@ -1,5 +1,5 @@
 import { GRAMMAR_UNITS } from '@/content/grammar';
-import { VOCAB_SETS } from '@/content/vocabulary';
+import { VOCAB_SETS, VOCAB_WORDS } from '@/content/vocabulary';
 import { READING_PASSAGES } from '@/content/reading';
 import { SPEAKING_LADDERS } from '@/content/speaking';
 import { STORYBOOKS } from '@/content/storybooks';
@@ -32,4 +32,5 @@ export const LUNA_A1_A2: CoursePackage = {
     })),
   },
   topics,
+  vocabularyWords: VOCAB_WORDS,
 };

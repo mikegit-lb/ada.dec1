@@ -1,5 +1,7 @@
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, eq, inArray, isNull } from 'drizzle-orm';
 import { z } from 'zod';
+import { DEFAULT_COURSE_ID, getCoursePackage, getCourseTopicAliases, resolveCourseTopic } from '@/content/courses/registry';
+import type { CourseTopicType } from '@/content/courses/types';
 import { GRAMMAR_UNITS } from '@/content/grammar';
 import { READING_PASSAGES } from '@/content/reading';
 import { SPEAKING_LADDERS } from '@/content/speaking';
@@ -60,6 +62,7 @@ export const topicCompletionInputSchema = z.object({
 });
 
 export const recordAttemptsPayloadSchema = z.object({
+  courseId: z.string().trim().min(1).max(128).default(DEFAULT_COURSE_ID),
   events: z.array(attemptEventInputSchema).max(200),
   topicCompletion: topicCompletionInputSchema.optional(),
 });
@@ -75,6 +78,7 @@ export const vocabReviewItemSchema = z.object({
 });
 
 export const recordVocabReviewsPayloadSchema = z.object({
+  courseId: z.string().trim().min(1).max(128).default(DEFAULT_COURSE_ID),
   reviews: z.array(vocabReviewItemSchema).min(1).max(100),
 });
 
@@ -116,7 +120,16 @@ export interface SnapshotSourceRows {
 
 export function buildStudentSnapshotFromRows(
   source: SnapshotSourceRows,
+  courseId: string = DEFAULT_COURSE_ID,
 ): StudentProgressSnapshot {
+  const course = getCoursePackage(courseId);
+  if (!course) throw new AuthError(404, 'Course not found');
+  const grammarUnits = course.topics.grammar.filter(item => resolveCourseTopic(courseId, 'grammar', item.id));
+  const readingPassages = course.topics.reading.filter(item => resolveCourseTopic(courseId, 'reading', item.id));
+  const vocabSets = course.topics.vocab.filter(item => resolveCourseTopic(courseId, 'vocab', item.id));
+  const vocabSetIds = new Set(vocabSets.map(item => item.id));
+  const vocabWords = course.vocabularyWords.filter(item => vocabSetIds.has(item.setId));
+  const speakingLadders = course.topics.speaking.filter(item => resolveCourseTopic(courseId, 'speaking', item.id));
   const completedGrammarIds = new Set<string>();
   let grammarA1Completed = 0;
   let grammarA2Completed = 0;
@@ -129,8 +142,7 @@ export function buildStudentSnapshotFromRows(
   for (const row of source.topicProgressRows) {
     if (row.topicType === 'grammar') {
       grammarTotalCrowns += Math.max(0, row.crowns);
-      const unit =
-        GRAMMAR_UNIT_BY_ID.get(row.topicId) ?? GRAMMAR_UNIT_BY_SLUG.get(row.topicId);
+      const unit = grammarUnits.find(item => item.id === row.topicId || item.slug === row.topicId);
       if (unit && (row.crowns >= 1 || row.status === 'completed')) {
         if (!completedGrammarIds.has(unit.id)) {
           completedGrammarIds.add(unit.id);
@@ -139,8 +151,7 @@ export function buildStudentSnapshotFromRows(
         }
       }
     } else if (row.topicType === 'reading') {
-      const passage =
-        READING_BY_ID.get(row.topicId) ?? READING_BY_SLUG.get(row.topicId);
+      const passage = readingPassages.find(item => item.id === row.topicId || item.slug === row.topicId);
       if (passage && (row.crowns >= 1 || row.status === 'completed')) {
         if (!completedReadingIds.has(passage.id)) {
           completedReadingIds.add(passage.id);
@@ -153,7 +164,7 @@ export function buildStudentSnapshotFromRows(
 
   const grammarCompletedWorlds: number[] = [];
   for (let world = 1; world <= 7; world += 1) {
-    const worldUnits = GRAMMAR_UNITS.filter((u) => u.world === world);
+    const worldUnits = grammarUnits.filter((u) => u.world === world);
     if (
       worldUnits.length > 0 &&
       worldUnits.every((u) => completedGrammarIds.has(u.id))
@@ -162,10 +173,10 @@ export function buildStudentSnapshotFromRows(
     }
   }
 
-  const readingThemes = new Set<ReadingTheme>(READING_PASSAGES.map((p) => p.theme));
+  const readingThemes = new Set<ReadingTheme>(readingPassages.map((p) => p.theme));
   const readingCompletedThemes: ReadingTheme[] = [];
   for (const theme of readingThemes) {
-    const themePassages = READING_PASSAGES.filter((p) => p.theme === theme);
+    const themePassages = readingPassages.filter((p) => p.theme === theme);
     if (
       themePassages.length > 0 &&
       themePassages.every((p) => completedReadingIds.has(p.id))
@@ -180,7 +191,7 @@ export function buildStudentSnapshotFromRows(
   const vocabMasteredBySet = new Map<string, number>();
 
   for (const row of source.vocabSrsRows) {
-    const vocabWord = VOCAB_WORD_BY_ID.get(row.wordId);
+    const vocabWord = vocabWords.find(word => word.id === row.wordId);
     if (vocabWord) {
       vocabSetsSeen.add(vocabWord.setId);
     }
@@ -205,12 +216,12 @@ export function buildStudentSnapshotFromRows(
     speakingRungKeys.add(`${rec.ladderId}:${rec.rungIndex}`);
   }
 
-  const nextGrammar = GRAMMAR_UNITS.find((u) => !completedGrammarIds.has(u.id));
-  const nextVocab = VOCAB_SETS.find(
-    (set) => (vocabMasteredBySet.get(set.id) ?? 0) < 20,
+  const nextGrammar = grammarUnits.find((u) => !completedGrammarIds.has(u.id));
+  const nextVocab = vocabSets.find(
+    (set) => (vocabMasteredBySet.get(set.id) ?? 0) < vocabWords.filter(word => word.setId === set.id).length,
   );
-  const nextReading = READING_PASSAGES.find((p) => !completedReadingIds.has(p.id));
-  const nextSpeaking = SPEAKING_LADDERS.find(
+  const nextReading = readingPassages.find((p) => !completedReadingIds.has(p.id));
+  const nextSpeaking = speakingLadders.find(
     (l) => !speakingLaddersSet.has(l.id) && !speakingLaddersSet.has(l.slug),
   );
 
@@ -275,6 +286,7 @@ export async function recordStudentAttempts(
   rawPayload: unknown,
   now: Date = new Date(),
 ): Promise<{
+  courseId: string;
   insertedCount: number;
   duplicateCount: number;
   starsAwarded: number;
@@ -296,6 +308,7 @@ export async function recordStudentAttempts(
   if (!parsed.success) {
     throw new AuthError(400, parsed.error.issues[0]?.message ?? 'Invalid attempts payload');
   }
+  const { courseId } = parsed.data;
 
   return db.transaction(async (tx) => {
     const studentRows = await tx
@@ -318,6 +331,7 @@ export async function recordStudentAttempts(
         .values(
           parsed.data.events.map((evt) => ({
             studentId,
+            courseId,
             clientEventId: evt.clientEventId,
             topicType: evt.topicType,
             topicId: evt.topicId,
@@ -330,7 +344,7 @@ export async function recordStudentAttempts(
           })),
         )
         .onConflictDoNothing({
-          target: [attemptEvents.studentId, attemptEvents.clientEventId],
+          target: [attemptEvents.studentId, attemptEvents.courseId, attemptEvents.clientEventId],
         })
         .returning({
           id: attemptEvents.id,
@@ -371,6 +385,7 @@ export async function recordStudentAttempts(
         .where(
           and(
             eq(topicProgress.studentId, studentId),
+            eq(topicProgress.courseId, courseId),
             eq(topicProgress.topicType, comp.topicType),
             eq(topicProgress.topicId, comp.topicId),
           ),
@@ -399,6 +414,7 @@ export async function recordStudentAttempts(
         .insert(topicProgress)
         .values({
           studentId,
+          courseId,
           topicType: comp.topicType,
           topicId: comp.topicId,
           status: nextStatus,
@@ -411,6 +427,7 @@ export async function recordStudentAttempts(
         .onConflictDoUpdate({
           target: [
             topicProgress.studentId,
+            topicProgress.courseId,
             topicProgress.topicType,
             topicProgress.topicId,
           ],
@@ -434,8 +451,10 @@ export async function recordStudentAttempts(
           .where(
             and(
               eq(assignments.studentId, studentId),
+              eq(assignments.courseId, courseId),
               eq(assignments.topicType, comp.topicType),
-              eq(assignments.topicId, comp.topicId),
+              inArray(assignments.topicId, getCourseTopicAliases(courseId, comp.topicType as CourseTopicType, comp.topicId).length
+                ? getCourseTopicAliases(courseId, comp.topicType as CourseTopicType, comp.topicId) : [comp.topicId]),
               isNull(assignments.completedAt),
             ),
           );
@@ -498,21 +517,21 @@ export async function recordStudentAttempts(
               crowns: topicProgress.crowns,
             })
             .from(topicProgress)
-            .where(eq(topicProgress.studentId, studentId)),
+            .where(and(eq(topicProgress.studentId, studentId), eq(topicProgress.courseId, courseId))),
           tx
             .select({
               wordId: vocabSrs.wordId,
               box: vocabSrs.box,
             })
             .from(vocabSrs)
-            .where(eq(vocabSrs.studentId, studentId)),
+            .where(and(eq(vocabSrs.studentId, studentId), eq(vocabSrs.courseId, courseId))),
           tx
             .select({
               ladderId: speakingRecordings.ladderId,
               rungIndex: speakingRecordings.rungIndex,
             })
             .from(speakingRecordings)
-            .where(eq(speakingRecordings.studentId, studentId)),
+            .where(and(eq(speakingRecordings.studentId, studentId), eq(speakingRecordings.courseId, courseId))),
           tx
             .select({
               itemType: studentUnlocks.itemType,
@@ -535,7 +554,7 @@ export async function recordStudentAttempts(
         topicProgressRows: allTopicProgress,
         vocabSrsRows: allVocabSrs,
         speakingRecordingRows: allRecordings,
-      });
+      }, courseId);
 
       newlyUnlockedStickers = evaluateUnlockedStickers(snapshot, existingStickerIds);
       if (newlyUnlockedStickers.length > 0) {
@@ -554,6 +573,7 @@ export async function recordStudentAttempts(
     }
 
     return {
+      courseId,
       insertedCount,
       duplicateCount,
       starsAwarded,
@@ -573,6 +593,7 @@ export async function recordVocabReviews(
   rawPayload: unknown,
   now: Date = new Date(),
 ): Promise<{
+  courseId: string;
   processedCount: number;
   duplicateCount: number;
   starsAwarded: number;
@@ -590,6 +611,7 @@ export async function recordVocabReviews(
       parsed.error.issues[0]?.message ?? 'Invalid vocab review payload',
     );
   }
+  const { courseId } = parsed.data;
 
   return db.transaction(async (tx) => {
     const studentRows = await tx
@@ -616,6 +638,7 @@ export async function recordVocabReviews(
         .insert(attemptEvents)
         .values({
           studentId,
+          courseId,
           clientEventId: review.clientEventId,
           topicType: 'vocab',
           topicId: review.wordId,
@@ -627,7 +650,7 @@ export async function recordVocabReviews(
           answeredAt: reviewedAt,
         })
         .onConflictDoNothing({
-          target: [attemptEvents.studentId, attemptEvents.clientEventId],
+          target: [attemptEvents.studentId, attemptEvents.courseId, attemptEvents.clientEventId],
         })
         .returning({ id: attemptEvents.id });
 
@@ -642,7 +665,7 @@ export async function recordVocabReviews(
         .select()
         .from(vocabSrs)
         .where(
-          and(eq(vocabSrs.studentId, studentId), eq(vocabSrs.wordId, review.wordId)),
+          and(eq(vocabSrs.studentId, studentId), eq(vocabSrs.courseId, courseId), eq(vocabSrs.wordId, review.wordId)),
         )
         .limit(1);
 
@@ -669,6 +692,7 @@ export async function recordVocabReviews(
         .insert(vocabSrs)
         .values({
           studentId,
+          courseId,
           wordId: nextRecord.wordId,
           box: nextRecord.box,
           correctCount: nextRecord.correctCount,
@@ -677,7 +701,7 @@ export async function recordVocabReviews(
           lastReviewedAt: nextRecord.lastReviewedAt,
         })
         .onConflictDoUpdate({
-          target: [vocabSrs.studentId, vocabSrs.wordId],
+          target: [vocabSrs.studentId, vocabSrs.courseId, vocabSrs.wordId],
           set: {
             box: nextRecord.box,
             correctCount: nextRecord.correctCount,
@@ -743,21 +767,21 @@ export async function recordVocabReviews(
               crowns: topicProgress.crowns,
             })
             .from(topicProgress)
-            .where(eq(topicProgress.studentId, studentId)),
+            .where(and(eq(topicProgress.studentId, studentId), eq(topicProgress.courseId, courseId))),
           tx
             .select({
               wordId: vocabSrs.wordId,
               box: vocabSrs.box,
             })
             .from(vocabSrs)
-            .where(eq(vocabSrs.studentId, studentId)),
+            .where(and(eq(vocabSrs.studentId, studentId), eq(vocabSrs.courseId, courseId))),
           tx
             .select({
               ladderId: speakingRecordings.ladderId,
               rungIndex: speakingRecordings.rungIndex,
             })
             .from(speakingRecordings)
-            .where(eq(speakingRecordings.studentId, studentId)),
+            .where(and(eq(speakingRecordings.studentId, studentId), eq(speakingRecordings.courseId, courseId))),
           tx
             .select({
               itemType: studentUnlocks.itemType,
@@ -780,7 +804,7 @@ export async function recordVocabReviews(
         topicProgressRows: allTopicProgress,
         vocabSrsRows: allVocabSrs,
         speakingRecordingRows: allRecordings,
-      });
+      }, courseId);
 
       newlyUnlockedStickers = evaluateUnlockedStickers(snapshot, existingStickerIds);
       if (newlyUnlockedStickers.length > 0) {
@@ -799,6 +823,7 @@ export async function recordVocabReviews(
     }
 
     return {
+      courseId,
       processedCount,
       duplicateCount,
       starsAwarded,
@@ -815,6 +840,7 @@ export async function recordVocabReviews(
 export async function getStudentProgressSummary(
   db: DbClient,
   studentId: string,
+  courseId: string = DEFAULT_COURSE_ID,
 ) {
   const studentRows = await db
     .select()
@@ -831,11 +857,11 @@ export async function getStudentProgressSummary(
     db
       .select()
       .from(topicProgress)
-      .where(eq(topicProgress.studentId, studentId)),
+      .where(and(eq(topicProgress.studentId, studentId), eq(topicProgress.courseId, courseId))),
     db
       .select()
       .from(vocabSrs)
-      .where(eq(vocabSrs.studentId, studentId)),
+      .where(and(eq(vocabSrs.studentId, studentId), eq(vocabSrs.courseId, courseId))),
     db
       .select()
       .from(studentUnlocks)
@@ -846,7 +872,7 @@ export async function getStudentProgressSummary(
         rungIndex: speakingRecordings.rungIndex,
       })
       .from(speakingRecordings)
-      .where(eq(speakingRecordings.studentId, studentId)),
+      .where(and(eq(speakingRecordings.studentId, studentId), eq(speakingRecordings.courseId, courseId))),
   ]);
 
   const snapshot = buildStudentSnapshotFromRows({
@@ -856,7 +882,7 @@ export async function getStudentProgressSummary(
     topicProgressRows: topicRows,
     vocabSrsRows: vocabRows,
     speakingRecordingRows: recordingRows,
-  });
+  }, courseId);
 
   const unlockedStickers = unlockRows
     .filter((u) => u.itemType === 'sticker')
@@ -866,6 +892,7 @@ export async function getStudentProgressSummary(
     .map((u) => u.itemId);
 
   return {
+    courseId,
     student: {
       id: student.id,
       displayName: student.displayName,

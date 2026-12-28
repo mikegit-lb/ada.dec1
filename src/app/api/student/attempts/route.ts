@@ -2,7 +2,10 @@ import { NextResponse } from 'next/server';
 import { getDb } from '@/db';
 import { AuthError, requireStudent } from '@/lib/auth/rbac';
 import { getCurrentActor } from '@/lib/auth/session';
-import { recordStudentAttempts } from '@/lib/progress-service';
+import { recordAttemptsPayloadSchema, recordStudentAttempts } from '@/lib/progress-service';
+import { assertStudentEnrolled } from '@/lib/courseware-service';
+import { resolveCourseTopic } from '@/content/courses/registry';
+import type { CourseTopicType } from '@/content/courses/types';
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
@@ -17,7 +20,14 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
     }
 
-    const result = await recordStudentAttempts(db, student.studentId, body);
+    const parsed = recordAttemptsPayloadSchema.safeParse(body);
+    if (!parsed.success) throw new AuthError(400, parsed.error.issues[0]?.message ?? 'Invalid attempts payload');
+    await assertStudentEnrolled(db, student.studentId, parsed.data.courseId);
+    const topics = [...parsed.data.events, ...(parsed.data.topicCompletion ? [parsed.data.topicCompletion] : [])];
+    if (topics.some(topic => !resolveCourseTopic(parsed.data.courseId, topic.topicType as CourseTopicType, topic.topicId))) {
+      throw new AuthError(400, 'Unknown course topic');
+    }
+    const result = await recordStudentAttempts(db, student.studentId, parsed.data);
     return NextResponse.json({ ok: true, ...result }, { status: 200 });
   } catch (err: unknown) {
     if (err instanceof AuthError) {

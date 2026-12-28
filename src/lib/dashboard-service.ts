@@ -28,7 +28,8 @@ import {
   requireAdult,
 } from '@/lib/auth/rbac';
 import type { AdultRole, AuthActor } from '@/lib/auth/session';
-import { DEFAULT_COURSE_ID } from '@/content/courses/registry';
+import { DEFAULT_COURSE_ID, getCoursePackage, resolveCourseTopic } from '@/content/courses/registry';
+import type { CourseTopicType } from '@/content/courses/types';
 import type { CsvProgressReportInput } from '@/lib/csv-export';
 import {
   evaluateCertificates,
@@ -186,6 +187,7 @@ export interface DashboardReadingEntry {
 
 export interface DashboardAssignmentEntry {
   id: string;
+  courseId: string;
   topicType: string;
   topicId: string;
   titleEn: string;
@@ -225,6 +227,7 @@ export interface MistakeEntry {
 }
 
 export interface DashboardOverview {
+  courseId: string;
   student: {
     id: string;
     displayName: string;
@@ -276,6 +279,7 @@ const SpeakingFeedbackInputSchema = z.object({
 });
 
 const CreateAssignmentInputSchema = z.object({
+  courseId: z.string().trim().min(1).max(128).default(DEFAULT_COURSE_ID),
   topicType: z.enum(['grammar', 'vocab', 'reading', 'speaking']),
   topicId: z.string().trim().min(1, 'topicId is required'),
   note: z.string().trim().max(300).optional(),
@@ -342,27 +346,10 @@ const AVAILABLE_TOPICS: AvailableTopicOption[] = [
 export function resolveCurriculumTopic(
   topicType: string,
   topicId: string,
+  courseId: string = DEFAULT_COURSE_ID,
 ): { titleEn: string; titleTr: string } | null {
-  switch (topicType) {
-    case 'grammar': {
-      const unit = GRAMMAR_BY_ID.get(topicId) ?? GRAMMAR_BY_SLUG.get(topicId);
-      return unit ? { titleEn: unit.titleEn, titleTr: unit.titleTr } : null;
-    }
-    case 'vocab': {
-      const set = VOCAB_SET_BY_ID.get(topicId);
-      return set ? { titleEn: set.titleEn, titleTr: set.titleTr } : null;
-    }
-    case 'reading': {
-      const passage = READING_BY_ID.get(topicId) ?? READING_BY_SLUG.get(topicId);
-      return passage ? { titleEn: passage.titleEn, titleTr: passage.titleTr } : null;
-    }
-    case 'speaking': {
-      const ladder = SPEAKING_BY_ID.get(topicId) ?? SPEAKING_BY_SLUG.get(topicId);
-      return ladder ? { titleEn: ladder.titleEn, titleTr: ladder.titleTr } : null;
-    }
-    default:
-      return null;
-  }
+  const topic = resolveCourseTopic(courseId, topicType as CourseTopicType, topicId);
+  return topic ? { titleEn: topic.titleEn, titleTr: topic.titleTr } : null;
 }
 
 function generateStudentCode(displayName: string): string {
@@ -494,7 +481,16 @@ export async function getStudentDashboardOverview(
   studentId: string,
   now: Date = new Date(),
   storage?: AudioStorage,
+  courseId: string = DEFAULT_COURSE_ID,
 ): Promise<DashboardOverview> {
+  const course = getCoursePackage(courseId);
+  if (!course) throw new AuthError(404, 'Course not found');
+  const grammarUnits = course.topics.grammar.filter(unit => resolveCourseTopic(courseId, 'grammar', unit.id));
+  const vocabSetsForCourse = course.topics.vocab.filter(set => resolveCourseTopic(courseId, 'vocab', set.id));
+  const vocabSetIds = new Set(vocabSetsForCourse.map(set => set.id));
+  const vocabWordsForCourse = course.vocabularyWords.filter(word => vocabSetIds.has(word.setId));
+  const readingPassages = course.topics.reading.filter(passage => resolveCourseTopic(courseId, 'reading', passage.id));
+  const speakingLadders = course.topics.speaking.filter(ladder => resolveCourseTopic(courseId, 'speaking', ladder.id));
   // Opportunistic 10-day recording retention pass (preserves progress & feedback!)
   await purgeExpiredRecordings(db, storage ?? getAudioStorage(db), now);
 
@@ -529,22 +525,22 @@ export async function getStudentDashboardOverview(
     milestoneRows,
     weeklyAttemptRows,
   ] = await Promise.all([
-    db.select().from(topicProgress).where(eq(topicProgress.studentId, studentId)),
-    db.select().from(vocabSrs).where(eq(vocabSrs.studentId, studentId)),
+    db.select().from(topicProgress).where(and(eq(topicProgress.studentId, studentId), eq(topicProgress.courseId, courseId))),
+    db.select().from(vocabSrs).where(and(eq(vocabSrs.studentId, studentId), eq(vocabSrs.courseId, courseId))),
     db
       .select()
       .from(speakingRecordings)
-      .where(eq(speakingRecordings.studentId, studentId))
+      .where(and(eq(speakingRecordings.studentId, studentId), eq(speakingRecordings.courseId, courseId)))
       .orderBy(desc(speakingRecordings.createdAt)),
     db
       .select()
       .from(readingReflections)
-      .where(eq(readingReflections.studentId, studentId))
+      .where(and(eq(readingReflections.studentId, studentId), eq(readingReflections.courseId, courseId)))
       .orderBy(desc(readingReflections.createdAt)),
     db
       .select()
       .from(assignments)
-      .where(eq(assignments.studentId, studentId))
+      .where(and(eq(assignments.studentId, studentId), eq(assignments.courseId, courseId)))
       .orderBy(desc(assignments.createdAt)),
     db
       .select()
@@ -560,6 +556,7 @@ export async function getStudentDashboardOverview(
       .where(
         and(
           eq(attemptEvents.studentId, studentId),
+          eq(attemptEvents.courseId, courseId),
           gte(attemptEvents.answeredAt, sevenDaysAgo),
         ),
       ),
@@ -587,7 +584,7 @@ export async function getStudentDashboardOverview(
   let grammarTotalCrowns = 0;
   const worldTotals = new Map<number, { total: number; done: number }>();
 
-  const grammarGrid: GrammarGridEntry[] = ALL_GRAMMAR_UNITS.map((unit) => {
+  const grammarGrid: GrammarGridEntry[] = grammarUnits.map((unit) => {
     const row = findTopicProgress('grammar', unit.id, unit.slug);
     const crowns = row?.crowns ?? 0;
     const status = row?.status ?? 'not_started';
@@ -649,11 +646,11 @@ export async function getStudentDashboardOverview(
     string,
     { total: number; unseen: number; sprouting: number; blooming: number; mastered: number }
   >();
-  for (const set of VOCAB_SETS) {
+  for (const set of vocabSetsForCourse) {
     setCounters.set(set.id, { total: 0, unseen: 0, sprouting: 0, blooming: 0, mastered: 0 });
   }
 
-  for (const word of VOCAB_WORDS) {
+  for (const word of vocabWordsForCourse) {
     const srs = srsByWordId.get(word.id);
     const counter = setCounters.get(word.setId);
     if (counter) counter.total += 1;
@@ -690,7 +687,7 @@ export async function getStudentDashboardOverview(
     }
   }
 
-  const vocabSets: VocabSetProgressEntry[] = VOCAB_SETS.map((set) => {
+  const vocabSets: VocabSetProgressEntry[] = vocabSetsForCourse.map((set) => {
     const counts = setCounters.get(set.id) ?? {
       total: 20,
       unseen: 20,
@@ -723,7 +720,7 @@ export async function getStudentDashboardOverview(
     })
     .slice(0, 20)
     .map((row) => {
-      const word = VOCAB_WORD_BY_ID.get(row.wordId);
+      const word = vocabWordsForCourse.find(item => item.id === row.wordId);
       return {
         wordId: row.wordId,
         setId: word?.setId ?? '',
@@ -742,7 +739,7 @@ export async function getStudentDashboardOverview(
   let unreviewedRecordingsCount = 0;
 
   const recordings: DashboardRecordingEntry[] = recordingRows.map((rec) => {
-    const ladder = SPEAKING_BY_ID.get(rec.ladderId) ?? SPEAKING_BY_SLUG.get(rec.ladderId);
+    const ladder = speakingLadders.find(item => item.id === rec.ladderId || item.slug === rec.ladderId);
     laddersWithRecordings.add(ladder?.id ?? rec.ladderId);
 
     const isExpired =
@@ -779,7 +776,7 @@ export async function getStudentDashboardOverview(
   // ── Readings & Reflections ──
   const reflectionsByPassage = new Map<string, DashboardReadingReflection[]>();
   for (const ref of reflectionRows) {
-    const passage = READING_BY_ID.get(ref.passageId) ?? READING_BY_SLUG.get(ref.passageId);
+    const passage = readingPassages.find(item => item.id === ref.passageId || item.slug === ref.passageId);
     const canonicalId = passage?.id ?? ref.passageId;
     const list = reflectionsByPassage.get(canonicalId) ?? [];
     list.push({
@@ -794,7 +791,7 @@ export async function getStudentDashboardOverview(
   let readingA2Completed = 0;
   const themeTotals = new Map<ReadingTheme, { total: number; done: number }>();
 
-  const readings: DashboardReadingEntry[] = READING_PASSAGES.map((passage) => {
+  const readings: DashboardReadingEntry[] = readingPassages.map((passage) => {
     const row = findTopicProgress('reading', passage.id, passage.slug);
     const status = row?.status ?? 'not_started';
     const crowns = row?.crowns ?? 0;
@@ -864,9 +861,10 @@ export async function getStudentDashboardOverview(
 
   // ── Assignments ──
   const formattedAssignments: DashboardAssignmentEntry[] = assignmentRows.map((row) => {
-    const meta = resolveCurriculumTopic(row.topicType, row.topicId);
+    const meta = resolveCurriculumTopic(row.topicType, row.topicId, courseId);
     return {
       id: row.id,
+      courseId,
       topicType: row.topicType,
       topicId: row.topicId,
       titleEn: meta?.titleEn ?? row.topicId,
@@ -889,6 +887,7 @@ export async function getStudentDashboardOverview(
   }));
 
   return {
+    courseId,
     student: {
       id: student.id,
       displayName: student.displayName,
@@ -917,18 +916,21 @@ export async function getStudentDashboardOverview(
     assignments: formattedAssignments,
     rewardMilestones: formattedMilestones,
     certificates,
-    availableTopics: AVAILABLE_TOPICS,
+    availableTopics: course.manifest.modules.flatMap(module => module.topicIds.map(topicId => resolveCourseTopic(courseId, module.topicType, topicId)))
+      .filter((topic): topic is NonNullable<typeof topic> => !!topic && topic.topicType !== 'books')
+      .map(topic => ({ topicType: topic.topicType as AvailableTopicOption['topicType'], topicId: topic.topicId, titleEn: topic.titleEn, titleTr: topic.titleTr })),
   };
 }
 
 export async function getStudentMistakes(
   db: DbClient,
   studentId: string,
-  filters: { topicType?: string; topicId?: string; limit?: number } = {},
+  filters: { topicType?: string; topicId?: string; limit?: number; courseId?: string } = {},
 ): Promise<MistakeEntry[]> {
   const limit = Math.min(200, Math.max(1, Math.floor(filters.limit ?? 50)));
   const conditions = [
     eq(attemptEvents.studentId, studentId),
+    eq(attemptEvents.courseId, filters.courseId ?? DEFAULT_COURSE_ID),
     eq(attemptEvents.wasCorrect, false),
   ];
 
@@ -1067,8 +1069,8 @@ export async function createFocusAssignment(
     throw new DashboardError(400, firstIssue);
   }
 
-  const { topicType, topicId, note, dueDate } = parsed.data;
-  const resolved = resolveCurriculumTopic(topicType, topicId);
+  const { topicType, topicId, note, dueDate, courseId } = parsed.data;
+  const resolved = resolveCurriculumTopic(topicType, topicId, courseId);
   if (!resolved) {
     throw new DashboardError(
       400,
@@ -1089,6 +1091,7 @@ export async function createFocusAssignment(
     .insert(assignments)
     .values({
       studentId,
+      courseId,
       assignedByUserId: actor.userId,
       topicType,
       topicId,
@@ -1104,6 +1107,7 @@ export async function createFocusAssignment(
 
   return {
     id: row.id,
+    courseId,
     topicType: row.topicType,
     topicId: row.topicId,
     titleEn: resolved.titleEn,

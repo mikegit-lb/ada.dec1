@@ -8,6 +8,8 @@ import {
 } from '@/lib/auth/rbac';
 import { getCurrentActor } from '@/lib/auth/session';
 import { DashboardError, createFocusAssignment } from '@/lib/dashboard-service';
+import { assertStudentEnrolled } from '@/lib/courseware-service';
+import { DEFAULT_COURSE_ID } from '@/content/courses/registry';
 
 export async function POST(
   request: Request,
@@ -31,6 +33,9 @@ export async function POST(
     }
 
     await assertCanAccessStudent(db, adult, studentId);
+    const courseId = body && typeof body === 'object' && 'courseId' in body ? body.courseId : DEFAULT_COURSE_ID;
+    if (typeof courseId !== 'string' || !courseId.trim()) throw new AuthError(400, 'Valid course ID is required');
+    await assertStudentEnrolled(db, studentId, courseId);
     const assignment = await createFocusAssignment(db, adult, studentId, body);
 
     return NextResponse.json({ assignment }, { status: 201 });

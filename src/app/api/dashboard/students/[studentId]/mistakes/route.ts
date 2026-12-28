@@ -8,6 +8,8 @@ import {
 } from '@/lib/auth/rbac';
 import { getCurrentActor } from '@/lib/auth/session';
 import { DashboardError, getStudentMistakes } from '@/lib/dashboard-service';
+import { assertStudentEnrolled } from '@/lib/courseware-service';
+import { DEFAULT_COURSE_ID } from '@/content/courses/registry';
 
 export async function GET(
   request: Request,
@@ -26,6 +28,8 @@ export async function GET(
     await assertCanAccessStudent(db, adult, studentId);
 
     const url = new URL(request.url);
+    const courseId = url.searchParams.get('courseId') ?? DEFAULT_COURSE_ID;
+    await assertStudentEnrolled(db, studentId, courseId);
     const topicType = url.searchParams.get('topicType') ?? undefined;
     const topicId = url.searchParams.get('topicId') ?? undefined;
     const limitParam = url.searchParams.get('limit');
@@ -37,6 +41,7 @@ export async function GET(
       topicType,
       topicId,
       limit,
+      courseId,
     });
 
     return NextResponse.json(

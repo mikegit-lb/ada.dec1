@@ -2,7 +2,9 @@ import { NextResponse } from 'next/server';
 import { getDb } from '@/db';
 import { AuthError, requireStudent } from '@/lib/auth/rbac';
 import { getCurrentActor } from '@/lib/auth/session';
-import { recordVocabReviews } from '@/lib/progress-service';
+import { recordVocabReviews, recordVocabReviewsPayloadSchema } from '@/lib/progress-service';
+import { assertStudentEnrolled } from '@/lib/courseware-service';
+import { isCourseVocabularyWord } from '@/content/courses/registry';
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
@@ -17,7 +19,11 @@ export async function POST(request: Request): Promise<NextResponse> {
       return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
     }
 
-    const result = await recordVocabReviews(db, student.studentId, body);
+    const parsed = recordVocabReviewsPayloadSchema.safeParse(body);
+    if (!parsed.success) throw new AuthError(400, parsed.error.issues[0]?.message ?? 'Invalid vocab review payload');
+    await assertStudentEnrolled(db, student.studentId, parsed.data.courseId);
+    if (parsed.data.reviews.some(review => !isCourseVocabularyWord(parsed.data.courseId, review.wordId))) throw new AuthError(400, 'Unknown course vocabulary word');
+    const result = await recordVocabReviews(db, student.studentId, parsed.data);
     return NextResponse.json({ ok: true, ...result }, { status: 200 });
   } catch (err: unknown) {
     if (err instanceof AuthError) {

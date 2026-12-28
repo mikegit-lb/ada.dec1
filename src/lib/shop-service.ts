@@ -19,6 +19,7 @@ import {
   type ActiveAssignment,
 } from '@/lib/gamification';
 import { buildStudentSnapshotFromRows } from '@/lib/progress-service';
+import { DEFAULT_COURSE_ID } from '@/content/courses/registry';
 
 const roomConfigPatchSchema = z
   .object({
@@ -198,6 +199,7 @@ export async function getStudentToday(
   db: DbClient,
   studentId: string,
   now: Date = new Date(),
+  courseId: string = DEFAULT_COURSE_ID,
 ) {
   const studentRows = await db
     .select()
@@ -220,7 +222,7 @@ export async function getStudentToday(
           crowns: topicProgress.crowns,
         })
         .from(topicProgress)
-        .where(eq(topicProgress.studentId, studentId)),
+        .where(and(eq(topicProgress.studentId, studentId), eq(topicProgress.courseId, courseId))),
       db
         .select({
           wordId: vocabSrs.wordId,
@@ -228,7 +230,7 @@ export async function getStudentToday(
           nextReviewAt: vocabSrs.nextReviewAt,
         })
         .from(vocabSrs)
-        .where(eq(vocabSrs.studentId, studentId)),
+        .where(and(eq(vocabSrs.studentId, studentId), eq(vocabSrs.courseId, courseId))),
       db
         .select({
           id: speakingRecordings.id,
@@ -240,11 +242,11 @@ export async function getStudentToday(
           feedbackSeenByStudent: speakingRecordings.feedbackSeenByStudent,
         })
         .from(speakingRecordings)
-        .where(eq(speakingRecordings.studentId, studentId)),
+        .where(and(eq(speakingRecordings.studentId, studentId), eq(speakingRecordings.courseId, courseId))),
       db
         .select()
         .from(assignments)
-        .where(eq(assignments.studentId, studentId)),
+        .where(and(eq(assignments.studentId, studentId), eq(assignments.courseId, courseId))),
       db
         .select()
         .from(rewardMilestones)
@@ -258,7 +260,7 @@ export async function getStudentToday(
     topicProgressRows: topicRows,
     vocabSrsRows: vocabRows,
     speakingRecordingRows: recordingRows,
-  });
+  }, courseId);
 
   const dueVocabCount = vocabRows.filter(
     (row) => row.nextReviewAt.getTime() <= now.getTime(),

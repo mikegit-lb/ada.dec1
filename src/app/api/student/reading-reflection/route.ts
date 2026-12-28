@@ -2,11 +2,13 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getDb } from '@/db';
 import { readingReflections } from '@/db/schema';
-import { getReadingPassageById } from '@/content/reading';
+import { DEFAULT_COURSE_ID, getCoursePackage, resolveCourseTopic } from '@/content/courses/registry';
+import { assertStudentEnrolled } from '@/lib/courseware-service';
 import { AuthError, requireStudent } from '@/lib/auth/rbac';
 import { getCurrentActor } from '@/lib/auth/session';
 
 const reflectionSchema = z.object({
+  courseId: z.string().trim().min(1).max(128).default(DEFAULT_COURSE_ID),
   passageId: z.string().trim().min(1, 'passageId is required').max(120),
   responseText: z
     .string()
@@ -39,8 +41,9 @@ export async function POST(request: Request): Promise<NextResponse> {
       );
     }
 
-    const passage = getReadingPassageById(parsed.data.passageId);
-    if (!passage) {
+    await assertStudentEnrolled(db, student.studentId, parsed.data.courseId);
+    const passage = getCoursePackage(parsed.data.courseId)?.topics.reading.find(item => item.id === parsed.data.passageId);
+    if (!passage || !resolveCourseTopic(parsed.data.courseId, 'reading', passage.id)) {
       return NextResponse.json(
         { error: 'Unknown reading passageId' },
         { status: 400 },
@@ -51,6 +54,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       .insert(readingReflections)
       .values({
         studentId: student.studentId,
+        courseId: parsed.data.courseId,
         passageId: passage.id,
         responseText: parsed.data.responseText,
       })

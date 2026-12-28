@@ -8,9 +8,11 @@ import {
 } from '@/lib/auth/rbac';
 import { getCurrentActor } from '@/lib/auth/session';
 import { DashboardError, getStudentDashboardOverview } from '@/lib/dashboard-service';
+import { assertStudentEnrolled } from '@/lib/courseware-service';
+import { DEFAULT_COURSE_ID } from '@/content/courses/registry';
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ studentId: string }> },
 ): Promise<NextResponse> {
   try {
@@ -24,7 +26,9 @@ export async function GET(
     }
 
     await assertCanAccessStudent(db, adult, studentId);
-    const overview = await getStudentDashboardOverview(db, studentId);
+    const courseId = new URL(request.url).searchParams.get('courseId') ?? DEFAULT_COURSE_ID;
+    await assertStudentEnrolled(db, studentId, courseId);
+    const overview = await getStudentDashboardOverview(db, studentId, undefined, undefined, courseId);
 
     return NextResponse.json(overview, {
       status: 200,

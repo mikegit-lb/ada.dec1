@@ -8,6 +8,13 @@ import type { AuthActor } from '@/lib/auth/session';
 export type StudentCourseEnrollment = typeof studentCourseEnrollments.$inferSelect;
 type AdultActor = Extract<AuthActor, { kind: 'adult' }>;
 
+export async function assertStudentEnrolled(db: DbClient, studentId: string, courseId: string): Promise<void> {
+  if (!getCourseById(courseId)) throw new AuthError(404, 'Course not found');
+  const [row] = await db.select({ studentId: studentCourseEnrollments.studentId }).from(studentCourseEnrollments)
+    .where(and(eq(studentCourseEnrollments.studentId, studentId), eq(studentCourseEnrollments.courseId, courseId))).limit(1);
+  if (!row) throw new AuthError(403, 'Student is not enrolled in this course');
+}
+
 export async function listStudentCourses(db: DbClient, studentId: string): Promise<StudentCourseEnrollment[]> {
   const rows = await db.select().from(studentCourseEnrollments).where(eq(studentCourseEnrollments.studentId, studentId));
   return rows.filter(row => getCourseById(row.courseId));

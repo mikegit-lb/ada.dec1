@@ -5,6 +5,7 @@ import {
   MemoryOutboxStore,
   enqueueOutboxItem,
   flushOutbox,
+  createDefaultOutboxSender,
   useOfflineSync,
   type OutboxItem,
   type OutboxSender,
@@ -25,6 +26,15 @@ function makeItem(
 }
 
 describe('IndexedDB / Memory Wi-Fi outbox retry queue', () => {
+  it('retains the selected course when replaying a recording', async () => {
+    let sentForm: FormData | undefined;
+    const sender = createDefaultOutboxSender(async (_input, init) => {
+      sentForm = init?.body as FormData;
+      return { status: 201 } as Response;
+    });
+    await sender({ id: 'rec', kind: 'recording', createdAt: 0, attempts: 0, payload: { courseId: 'course-two', audio: new Blob(['audio'], { type: 'audio/webm' }), ladderId: 'l1', rungIndex: 1, promptText: 'Hello', durationMs: 1000 } });
+    expect(sentForm?.get('courseId')).toBe('course-two');
+  });
   it('removes only succeeded (2xx/409) items on partial failure and retries remaining item cleanly without duplicates', async () => {
     const store = new MemoryOutboxStore();
     await enqueueOutboxItem(makeItem('attempt-1', 'attempts', 100), store);

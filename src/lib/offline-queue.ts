@@ -233,6 +233,7 @@ export async function flushOutbox(
 }
 
 interface RecordingOutboxPayload {
+  courseId?: string;
   audio: Blob;
   ladderId: string;
   rungIndex: number;
@@ -248,6 +249,7 @@ function isRecordingOutboxPayload(payload: unknown): payload is RecordingOutboxP
   const candidate = payload as Record<string, unknown>;
   return (
     candidate.audio instanceof Blob &&
+    (candidate.courseId === undefined || typeof candidate.courseId === 'string') &&
     typeof candidate.ladderId === 'string' &&
     typeof candidate.rungIndex === 'number' &&
     typeof candidate.promptText === 'string' &&
@@ -264,6 +266,7 @@ export function createDefaultOutboxSender(
         return { status: 400 };
       }
       const formData = new FormData();
+      if (item.payload.courseId) formData.set('courseId', item.payload.courseId);
       formData.set('audio', item.payload.audio, 'recording.webm');
       formData.set('ladderId', item.payload.ladderId);
       formData.set('rungIndex', String(item.payload.rungIndex));

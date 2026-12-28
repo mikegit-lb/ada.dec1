@@ -3,7 +3,7 @@ import { PgDialect } from 'drizzle-orm/pg-core';
 import type { DbClient } from '@/db';
 import { studentCourseEnrollments, studentGuardians, users, students } from '@/db/schema';
 import { seedInitialAccounts } from '@/db/seed';
-import { enrollStudentInCourse, listStudentCourses } from '@/lib/courseware-service';
+import { assertStudentEnrolled, enrollStudentInCourse, listStudentCourses } from '@/lib/courseware-service';
 
 const adult = { kind: 'adult', userId: 'adult-1', role: 'parent', displayName: 'Parent', email: 'parent@example.com' } as const;
 const now = new Date('2026-12-29T12:00:00Z');
@@ -33,6 +33,11 @@ describe('course enrollment', () => {
   });
   it('rejects an unknown course ID', async () => {
     await expect(enrollStudentInCourse({} as DbClient, adult, 'student-1', 'unknown', now)).rejects.toMatchObject({ status: 404 });
+  });
+  it('rejects access to an unenrolled or unknown course', async () => {
+    const db = { select: () => ({ from: () => ({ where: () => ({ limit: async () => [] }) }) }) } as unknown as DbClient;
+    await expect(assertStudentEnrolled(db, 'student-1', 'luna-a1-a2')).rejects.toMatchObject({ status: 403 });
+    await expect(assertStudentEnrolled(db, 'student-1', 'unknown')).rejects.toMatchObject({ status: 404 });
   });
   it('enrolls a seeded student in the default course idempotently', async () => {
     const records: Record<string, unknown>[] = [];

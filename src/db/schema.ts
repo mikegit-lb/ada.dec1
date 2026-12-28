@@ -125,6 +125,7 @@ export const topicProgress = pgTable(
     studentId: uuid('student_id')
       .notNull()
       .references(() => students.id, { onDelete: 'cascade' }),
+    courseId: text('course_id').default('luna-a1-a2').notNull(),
     topicType: text('topic_type').notNull(),
     topicId: text('topic_id').notNull(),
     status: text('status', { enum: ['not_started', 'in_progress', 'completed'] })
@@ -136,7 +137,7 @@ export const topicProgress = pgTable(
     completedAt: timestamp('completed_at', { withTimezone: true }),
     updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
   },
-  (table) => [primaryKey({ columns: [table.studentId, table.topicType, table.topicId] })],
+  (table) => [primaryKey({ columns: [table.studentId, table.courseId, table.topicType, table.topicId] })],
 );
 
 // 8. attempt_events
@@ -147,6 +148,7 @@ export const attemptEvents = pgTable(
     studentId: uuid('student_id')
       .notNull()
       .references(() => students.id, { onDelete: 'cascade' }),
+    courseId: text('course_id').default('luna-a1-a2').notNull(),
     clientEventId: text('client_event_id').notNull(),
     topicType: text('topic_type').notNull(),
     topicId: text('topic_id').notNull(),
@@ -160,6 +162,7 @@ export const attemptEvents = pgTable(
   (table) => [
     uniqueIndex('attempt_events_student_client_event_idx').on(
       table.studentId,
+      table.courseId,
       table.clientEventId,
     ),
     index('attempt_events_student_answered_idx').on(table.studentId, table.answeredAt),
@@ -173,6 +176,7 @@ export const vocabSrs = pgTable(
     studentId: uuid('student_id')
       .notNull()
       .references(() => students.id, { onDelete: 'cascade' }),
+    courseId: text('course_id').default('luna-a1-a2').notNull(),
     wordId: text('word_id').notNull(),
     box: integer('box').default(1).notNull(),
     correctCount: integer('correct_count').default(0).notNull(),
@@ -180,7 +184,7 @@ export const vocabSrs = pgTable(
     nextReviewAt: timestamp('next_review_at', { withTimezone: true }).defaultNow().notNull(),
     lastReviewedAt: timestamp('last_reviewed_at', { withTimezone: true }),
   },
-  (table) => [primaryKey({ columns: [table.studentId, table.wordId] })],
+  (table) => [primaryKey({ columns: [table.studentId, table.courseId, table.wordId] })],
 );
 
 // 10. speaking_recordings
@@ -191,6 +195,7 @@ export const speakingRecordings = pgTable(
     studentId: uuid('student_id')
       .notNull()
       .references(() => students.id, { onDelete: 'cascade' }),
+    courseId: text('course_id').default('luna-a1-a2').notNull(),
     ladderId: text('ladder_id').notNull(),
     rungIndex: integer('rung_index').notNull(),
     promptText: text('prompt_text').notNull(),
@@ -233,6 +238,7 @@ export const readingReflections = pgTable(
     studentId: uuid('student_id')
       .notNull()
       .references(() => students.id, { onDelete: 'cascade' }),
+    courseId: text('course_id').default('luna-a1-a2').notNull(),
     passageId: text('passage_id').notNull(),
     responseText: text('response_text').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
@@ -262,6 +268,7 @@ export const assignments = pgTable(
     studentId: uuid('student_id')
       .notNull()
       .references(() => students.id, { onDelete: 'cascade' }),
+    courseId: text('course_id').default('luna-a1-a2').notNull(),
     assignedByUserId: uuid('assigned_by_user_id')
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),

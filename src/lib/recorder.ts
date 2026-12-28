@@ -306,6 +306,7 @@ export function useVoiceRecorder(
 
 export interface LocalRecordingDraft {
   id: string;
+  courseId?: string;
   ladderId: string;
   rungIndex: number;
   promptText: string;

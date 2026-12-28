@@ -1,3 +1,5 @@
+import type { GrammarUnit, VocabSet, VocabWord, ReadingPassage, SpeakingLadder, Storybook } from '@/content/types';
+
 export type CourseTopicType = 'grammar' | 'vocab' | 'reading' | 'speaking' | 'books';
 
 export interface CourseModule {
@@ -35,5 +37,13 @@ export interface CourseTopic {
 
 export interface CoursePackage {
   manifest: CourseManifest;
-  topics: Readonly<Record<CourseTopicType, readonly CourseTopic[]>>;
+  topics: {
+    grammar: readonly GrammarUnit[];
+    vocab: readonly VocabSet[];
+    reading: readonly ReadingPassage[];
+    speaking: readonly SpeakingLadder[];
+    books: readonly Storybook[];
+  };
+  vocabularyWords: readonly VocabWord[];
 }
+

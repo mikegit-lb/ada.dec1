@@ -19,13 +19,29 @@ for (const course of packages) {
 if (new Set(packages.map(item => item.manifest.id)).size !== packages.length) throw new Error('Duplicate course ID');
 
 export function listCourses(): readonly CourseManifest[] { return packages.map(item => item.manifest); }
+export function getCoursePackage(courseId: string): CoursePackage | undefined {
+  return packages.find(item => item.manifest.id === courseId);
+}
 export function getCourseById(courseId: string): CourseManifest | undefined {
   return packages.find(item => item.manifest.id === courseId)?.manifest;
+}
+export function isCourseVocabularyWord(courseId: string, wordId: string): boolean {
+  const course = packages.find(item => item.manifest.id === courseId);
+  const word = course?.vocabularyWords.find(item => item.id === wordId);
+  return !!word && !!course?.manifest.modules.some(module => module.topicType === 'vocab' && module.topicIds.includes(word.setId));
+}
+export function getCourseTopicAliases(courseId: string, topicType: CourseTopicType, topicId: string): readonly string[] {
+  const course = getCoursePackage(courseId);
+  if (!course || !Object.hasOwn(course.topics, topicType)) return [];
+  const topic = course.topics[topicType].find(item => item.id === topicId || ('slug' in item && item.slug === topicId));
+  if (!topic || !course.manifest.modules.some(module => module.topicType === topicType && module.topicIds.includes(topic.id))) return [];
+  return 'slug' in topic ? [topic.id, topic.slug] : [topic.id];
 }
 export function resolveCourseTopic(courseId: string, topicType: CourseTopicType, topicId: string): CourseTopicSummary | undefined {
   const course = packages.find(item => item.manifest.id === courseId);
   if (!course) return undefined;
-  const topic = course.topics[topicType]?.find(item => item.id === topicId || item.slug === topicId);
+  if (!Object.hasOwn(course.topics, topicType)) return undefined;
+  const topic = course.topics[topicType].find(item => item.id === topicId || ('slug' in item && item.slug === topicId));
   if (!topic || !course.manifest.modules.some(module => module.topicType === topicType && module.topicIds.includes(topic.id))) return undefined;
   return { courseId, topicType, topicId, titleEn: topic.titleEn, titleTr: topic.titleTr };
 }

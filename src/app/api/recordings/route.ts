@@ -1,8 +1,10 @@
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getDb } from '@/db';
 import { speakingRecordings } from '@/db/schema';
+import { DEFAULT_COURSE_ID, resolveCourseTopic } from '@/content/courses/registry';
+import { assertStudentEnrolled } from '@/lib/courseware-service';
 import {
   AudioUploadError,
   RECORDING_RETENTION_MS,
@@ -19,6 +21,7 @@ import {
 import { getCurrentActor } from '@/lib/auth/session';
 
 const uploadFieldsSchema = z.object({
+  courseId: z.string().trim().min(1).max(128).default(DEFAULT_COURSE_ID),
   ladderId: z.string().trim().min(1, 'ladderId is required').max(120),
   rungIndex: z.coerce.number().int().min(0).max(20),
   promptText: z.string().trim().min(1, 'promptText is required').max(500),
@@ -44,6 +47,8 @@ export async function GET(request: Request): Promise<NextResponse> {
     }
 
     await assertCanAccessStudent(db, actor, requestedStudentId);
+    const courseId = url.searchParams.get('courseId') ?? DEFAULT_COURSE_ID;
+    await assertStudentEnrolled(db, requestedStudentId, courseId);
 
     const storage = getAudioStorage(db);
     await purgeExpiredRecordings(db, storage).catch((err: unknown) => {
@@ -53,7 +58,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     const rows = await db
       .select()
       .from(speakingRecordings)
-      .where(eq(speakingRecordings.studentId, requestedStudentId))
+      .where(and(eq(speakingRecordings.studentId, requestedStudentId), eq(speakingRecordings.courseId, courseId)))
       .orderBy(desc(speakingRecordings.createdAt))
       .limit(100);
 
@@ -86,6 +91,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     }
 
     const parsedFields = uploadFieldsSchema.safeParse({
+      courseId: formData.get('courseId') ?? undefined,
       ladderId: formData.get('ladderId'),
       rungIndex: formData.get('rungIndex'),
       promptText: formData.get('promptText'),
@@ -98,6 +104,10 @@ export async function POST(request: Request): Promise<NextResponse> {
         { error: parsedFields.error.issues[0]?.message ?? 'Invalid recording metadata' },
         { status: 400 },
       );
+    }
+    await assertStudentEnrolled(db, student.studentId, parsedFields.data.courseId);
+    if (!resolveCourseTopic(parsedFields.data.courseId, 'speaking', parsedFields.data.ladderId)) {
+      throw new AuthError(400, 'Unknown course speaking topic');
     }
 
     const arrayBuffer = await audioEntry.arrayBuffer();
@@ -117,6 +127,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       .insert(speakingRecordings)
       .values({
         studentId: student.studentId,
+        courseId: parsedFields.data.courseId,
         ladderId: parsedFields.data.ladderId,
         rungIndex: parsedFields.data.rungIndex,
         promptText: parsedFields.data.promptText,

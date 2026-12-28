@@ -6,6 +6,7 @@ import {
   readingReflections,
   rewardMilestones,
   speakingRecordings,
+  studentCourseEnrollments,
   studentGuardians,
   students,
   topicProgress,
@@ -85,6 +86,7 @@ function createOverviewMockDb(tables: MockTables): {
       from: (table: unknown) => {
         if (table === students) return makeChain(tables.studentsRows);
         if (table === studentGuardians) return makeChain(tables.guardianRows);
+        if (table === studentCourseEnrollments) return makeChain(tables.guardianRows.map(row => ({ studentId: row.studentId, courseId: 'luna-a1-a2' })));
         if (table === topicProgress) return makeChain(tables.progressRows);
         if (table === vocabSrs) return makeChain(tables.srsRows);
         if (table === speakingRecordings) {

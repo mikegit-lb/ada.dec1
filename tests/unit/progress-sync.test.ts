@@ -20,6 +20,7 @@ import { POST as postVocabReview } from '@/app/api/student/vocab-review/route';
 import { GET as getProgress } from '@/app/api/student/progress/route';
 import * as sessionMod from '@/lib/auth/session';
 import * as dbMod from '@/db';
+import * as courseRegistry from '@/content/courses/registry';
 
 interface InMemoryState {
   student: {
@@ -128,7 +129,7 @@ function createInMemoryProgressDb(state: InMemoryState): DbClient {
                   clientEventId: string;
                 }> = [];
                 for (const r of rows) {
-                  const key = `${String(r.studentId)}:${String(r.clientEventId)}`;
+                  const key = `${String(r.studentId)}:${String(r.courseId)}:${String(r.clientEventId)}`;
                   if (!state.attemptEvents.has(key)) {
                     const entry = {
                       id: `ev-${state.attemptEvents.size + 1}`,
@@ -271,6 +272,21 @@ function makeBaseState(): InMemoryState {
 describe('idempotent progress sync & monotonic crowns (Phase 2 Review Focus #2)', () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it('deduplicates a replay within a course while allowing the same event ID in a second course', async () => {
+    const original = courseRegistry.getCoursePackage;
+    vi.spyOn(courseRegistry, 'getCoursePackage').mockImplementation(id => original(id === 'course-two' ? 'luna-a1-a2' : id));
+    const state = makeBaseState();
+    const db = createInMemoryProgressDb(state);
+    const event = { clientEventId: 'same-event', topicType: 'grammar', topicId: 'a1-u01-to-be', questionId: 'q1', promptText: 'Pick one', expectedAnswer: 'is', chosenAnswer: 'is', wasCorrect: true };
+    const first = await recordStudentAttempts(db, state.student.id, { courseId: 'luna-a1-a2', events: [event] });
+    const replay = await recordStudentAttempts(db, state.student.id, { courseId: 'luna-a1-a2', events: [event] });
+    const second = await recordStudentAttempts(db, state.student.id, { courseId: 'course-two', events: [event] });
+    expect(first.insertedCount).toBe(1);
+    expect(replay.duplicateCount).toBe(1);
+    expect(second.insertedCount).toBe(1);
+    expect(state.attemptEvents.size).toBe(2);
   });
 
   it('inserts 5 attempt events once and awards zero duplicate stars on identical clientEventId replay', async () => {
@@ -495,7 +511,7 @@ describe('idempotent progress sync & monotonic crowns (Phase 2 Review Focus #2)'
     expect(adultVocabRes.status).toBe(403);
 
     vi.spyOn(sessionMod, 'getCurrentActor').mockResolvedValueOnce(adultActor);
-    const adultProgressRes = await getProgress();
+    const adultProgressRes = await getProgress(new Request('http://localhost/api/student/progress'));
     expect(adultProgressRes.status).toBe(403);
   });
 
