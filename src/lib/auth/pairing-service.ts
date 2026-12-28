@@ -50,6 +50,70 @@ export const issuePairingSchema = z.object({
 
 export type RegisterAdultInput = z.infer<typeof registerAdultSchema>;
 export type LoginAdultInput = z.infer<typeof loginAdultSchema>;
+
+export interface AdultRegistrationResult {
+  user: { id: string; email: string; role: AdultRole; displayName: string };
+  rawToken: string;
+  expiresAt: Date;
+}
+
+const parentRegistrationSchema = registerAdultSchema.pick({
+  email: true, password: true, displayName: true,
+});
+const teacherRegistrationSchema = parentRegistrationSchema.extend({
+  inviteCode: z.string().trim().min(1),
+});
+
+async function createRoleAccount(
+  db: DbClient,
+  rawInput: unknown,
+  role: AdultRole,
+  now: Date,
+): Promise<AdultRegistrationResult> {
+  const parsed = (role === 'teacher' ? teacherRegistrationSchema : parentRegistrationSchema).safeParse(rawInput);
+  if (!parsed.success) {
+    throw new AuthError(400, parsed.error.issues[0]?.message ?? 'Invalid registration payload');
+  }
+  const { email, displayName, password } = parsed.data;
+  const normalizedEmail = email.toLowerCase();
+  const passwordHash = await hashSecret(password);
+
+  return db.transaction(async (tx) => {
+    let studentId: string | null = null;
+    if (role === 'teacher') {
+      const inviteCode = 'inviteCode' in parsed.data && typeof parsed.data.inviteCode === 'string'
+        ? parsed.data.inviteCode : '';
+      const [invite] = await tx.update(inviteCodes).set({ usedAt: now }).where(and(
+        eq(inviteCodes.code, inviteCode),
+        eq(inviteCodes.role, 'teacher'),
+        isNull(inviteCodes.usedAt),
+        gt(inviteCodes.expiresAt, now),
+      )).returning({ role: inviteCodes.role, studentId: inviteCodes.studentId });
+      if (!invite) throw new AuthError(403, 'Invalid, expired, or already used teacher invite');
+      studentId = invite.studentId;
+    }
+
+    const [user] = await tx.insert(users).values({
+      email: normalizedEmail, passwordHash, displayName, role,
+    }).onConflictDoNothing({ target: users.email }).returning({
+      id: users.id, email: users.email, role: users.role, displayName: users.displayName,
+    });
+    if (!user) throw new AuthError(409, 'An account with this email already exists');
+    if (studentId) {
+      await tx.insert(studentGuardians).values({ userId: user.id, studentId, relationship: user.role }).onConflictDoNothing();
+    }
+    const session = await createAdultSession(tx, user.id, now);
+    return { user, ...session };
+  });
+}
+
+export function registerParentAccount(db: DbClient, rawInput: unknown, now = new Date()): Promise<AdultRegistrationResult> {
+  return createRoleAccount(db, rawInput, 'parent', now);
+}
+
+export function registerTeacherFromInvite(db: DbClient, rawInput: unknown, now = new Date()): Promise<AdultRegistrationResult> {
+  return createRoleAccount(db, rawInput, 'teacher', now);
+}
 export interface StudentLoginInput {
   studentCode: string;
   pin: string;
