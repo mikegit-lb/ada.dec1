@@ -2,6 +2,12 @@
 
 A joyful, full-stack **CEFR A1 → A2 English learning web app** crafted for a 10-year-old Turkish learner (with multi-student support), paired with an authenticated **Neon Postgres Parent & Teacher Portal**.
 
+## Joining the app
+
+Open `/signup` to choose a path. Parents can create an account and then add their first student from the dashboard. Teachers need a single-use teacher invite, valid for seven days; a linked parent or teacher can generate one in the dashboard's Focus & Rewards tab. A parent or teacher creates student profiles and supplies a student code and four-digit PIN, or shares a pairing link that expires after 15 minutes. Students do not need email accounts.
+
+For initial setup, the existing `POST /api/auth/register` bootstrap path accepts `BOOTSTRAP_ADMIN_SECRET` only while there are no adult users. If you need that path, use it before public parent signup creates the first adult account. The existing invite-based registration API remains available.
+
 > Legacy static v2 A1 PWA is archived cleanly at git tag `v2-static-archive` and remains untouched on the `gh-pages` branch.
 
 ---

@@ -46,7 +46,9 @@ $env:SEED_STUDENT_PIN="1234"
 npm run db:seed
 ```
 
-> **Alternative bootstrap via UI/API:** If you skip `npm run db:seed`, set `BOOTSTRAP_ADMIN_SECRET` on Vercel and send a single `POST /api/auth/register` request with `{ email, password, displayName, role, bootstrapSecret }` while the `users` table is empty. Once the first adult exists, open registration is permanently closed and additional adults require a single-use invite code.
+> **Alternative bootstrap via API:** If you skip `npm run db:seed`, set `BOOTSTRAP_ADMIN_SECRET` on Vercel and send a single `POST /api/auth/register` request with `{ email, password, displayName, role, bootstrapSecret }` while the `users` table is empty. Use this before public parent signup creates the first adult; after that the legacy endpoint requires a single-use invite code.
+
+Parents can register at `/signup/parent` and add their first student in the dashboard. Teachers register at `/signup/teacher` with a seven-day, single-use teacher invite created for a linked student in Focus & Rewards. Students use `/signup/student` for instructions and sign in with their adult-provided code and PIN or an adult-generated 15-minute pairing link.
 
 ---
 
