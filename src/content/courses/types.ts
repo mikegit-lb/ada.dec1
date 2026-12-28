@@ -1,0 +1,39 @@
+export type CourseTopicType = 'grammar' | 'vocab' | 'reading' | 'speaking' | 'books';
+
+export interface CourseModule {
+  id: string;
+  topicType: CourseTopicType;
+  titleEn: string;
+  titleTr: string;
+  order: number;
+  topicIds: readonly string[];
+}
+
+export interface CourseManifest {
+  id: string;
+  version: number;
+  titleEn: string;
+  titleTr: string;
+  levels: readonly string[];
+  modules: readonly CourseModule[];
+}
+
+export interface CourseTopicSummary {
+  courseId: string;
+  topicType: CourseTopicType;
+  topicId: string;
+  titleEn: string;
+  titleTr: string;
+}
+
+export interface CourseTopic {
+  id: string;
+  slug?: string;
+  titleEn: string;
+  titleTr: string;
+}
+
+export interface CoursePackage {
+  manifest: CourseManifest;
+  topics: Readonly<Record<CourseTopicType, readonly CourseTopic[]>>;
+}
