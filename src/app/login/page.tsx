@@ -158,6 +158,7 @@ export default function AdultLoginPage() {
         </form>
 
         <div className="mt-6 border-t border-slate-200 pt-4 text-center text-xs text-slate-600">
+          <p className="mb-3">New here? <Link href="/signup" className="font-semibold text-indigo-700 underline">Choose a signup path</Link></p>
           Looking for the student play space?{' '}
           <Link
             href="/play-login"

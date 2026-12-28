@@ -4,6 +4,7 @@ import type { DashboardOverview } from '@/lib/dashboard-service';
 import { SpeakingReviewTab } from '@/components/dashboard/SpeakingReviewTab';
 import { FocusRewardsTab } from '@/components/dashboard/FocusRewardsTab';
 import { PrintableReport } from '@/components/dashboard/PrintableReport';
+import { DashboardClient } from '@/components/dashboard/DashboardClient';
 
 const mockRedirect = vi.fn((url: string) => {
   throw new Error(`NEXT_REDIRECT:${url}`);
@@ -184,6 +185,23 @@ describe('Phase 4 Task 4: Parent & Teacher Portal UI & Guard', () => {
   afterEach(() => {
     cleanup();
     vi.unstubAllGlobals();
+  });
+
+  it('creates the first student from an empty parent dashboard and shows the student code', async () => {
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url === '/api/dashboard/students' && init?.method === 'POST') return { ok: true, json: async () => ({ studentId: 'student-ada-1' }) };
+      if (url === '/api/dashboard/students') return { ok: true, json: async () => ({ students: [SAMPLE_OVERVIEW.student] }) };
+      if (url.endsWith('/overview')) return { ok: true, json: async () => SAMPLE_OVERVIEW };
+      if (url.endsWith('/mistakes')) return { ok: true, json: async () => ({ mistakes: [] }) };
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<DashboardClient adult={{ userId: 'parent-1', role: 'parent', displayName: 'Elif', email: 'elif@example.com' }} initialStudents={[]} initialOverview={null} initialMistakes={[]} />);
+    fireEvent.change(screen.getByPlaceholderText('e.g., Ada'), { target: { value: 'Ada' } });
+    fireEvent.change(screen.getByPlaceholderText('e.g., 2468'), { target: { value: '2468' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Create Student Profile' }));
+    await waitFor(() => expect(screen.getByRole('option', { name: /ADA-2026/ })).toBeTruthy());
+    expect(fetchMock).toHaveBeenCalledWith('/api/dashboard/students', expect.objectContaining({ method: 'POST', body: JSON.stringify({ displayName: 'Ada', pin: '2468' }) }));
   });
 
   it('redirects unauthenticated users to /login and student sessions to / (Review Focus #5)', async () => {

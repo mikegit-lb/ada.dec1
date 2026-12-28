@@ -239,6 +239,7 @@ export default function PlayLoginPage() {
         </form>
 
         <div className="mt-5 border-t-2 border-purple-100 pt-5 text-center">
+          <p className="mb-4 text-sm"><Link href="/signup" className="font-bold text-purple-700 underline">New here? See signup choices</Link></p>
           <Link
             href="/"
             className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border-2 border-amber-300 bg-amber-100 px-5 py-2.5 text-sm font-black text-amber-950 transition hover:bg-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
