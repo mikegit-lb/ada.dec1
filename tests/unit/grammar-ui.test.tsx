@@ -7,6 +7,7 @@ import { StudentPreferencesProvider } from '@/components/student/StudentPreferen
 import { StudentTopBar } from '@/components/student/StudentTopBar';
 import { GrammarUnitPlayer } from '@/components/grammar/GrammarUnitPlayer';
 import { GrammarMapBrowser } from '@/components/grammar/GrammarMapBrowser';
+import { CourseProvider } from '@/components/courses/CourseContext';
 
 afterEach(() => {
   cleanup();
@@ -19,6 +20,12 @@ afterEach(() => {
 const UNIT_1 = GRAMMAR_UNITS[0]!;
 
 describe('Grammar Lab UI (GrammarUnitPlayer & GrammarMapBrowser)', () => {
+  it('restores a signed-in student’s saved course crowns from the server', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ topicProgress: [{ topicType: 'grammar', topicId: UNIT_1.id, crowns: 2 }] }), { status: 200 })));
+    render(<StudentPreferencesProvider><CourseProvider courseId="luna-a1-a2" isDemo={false} studentId="student-one"><GrammarMapBrowser worlds={GRAMMAR_WORLDS} units={GRAMMAR_UNITS} /></CourseProvider></StudentPreferencesProvider>);
+    expect(await screen.findByLabelText('2 of 3 crowns')).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
   it('renders visual rule cards, toggles Turkish Trap Card with Yardım button, and plays example audio', () => {
     const speakSpy = vi
       .spyOn(voiceAssist, 'speakPhrase')

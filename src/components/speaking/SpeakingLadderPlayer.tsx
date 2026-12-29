@@ -19,6 +19,7 @@ import {
 import type { SpeakingLadder, SpeakingQuestionType, SpeakingRung } from '@/content/types';
 import { LunaMascot, type LunaMood } from '@/components/luna/LunaMascot';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
+import { courseHref, useCourse } from '@/components/courses/CourseContext';
 import {
   MAX_RECORDER_DURATION_MS,
   deleteLocalRecordingDraft,
@@ -166,6 +167,7 @@ export function SpeakingLadderPlayer({
   ladder,
   initialRecordings,
 }: SpeakingLadderPlayerProps) {
+  const { courseId, isDemo, studentId } = useCourse();
   const { speak, turkishHelp } = useStudentPreferences();
   const recorder = useVoiceRecorder({ maxDurationMs: MAX_RECORDER_DURATION_MS });
 
@@ -188,13 +190,13 @@ export function SpeakingLadderPlayer({
 
   // Load existing saved recordings from API when not explicitly provided
   useEffect(() => {
-    if (initialRecordings !== undefined) {
+    if (initialRecordings !== undefined || isDemo) {
       return;
     }
     let cancelled = false;
     async function fetchSaved() {
       try {
-        const res = await fetch('/api/recordings');
+        const res = await fetch(courseHref('/api/recordings', courseId), { headers: studentId ? { 'X-Luna-Student-Id': studentId } : {} });
         if (!res.ok) {
           return;
         }
@@ -222,7 +224,7 @@ export function SpeakingLadderPlayer({
     return () => {
       cancelled = true;
     };
-  }, [initialRecordings, ladder.id]);
+  }, [initialRecordings, ladder.id, courseId, isDemo, studentId]);
 
   // Clean up SpeechRecognition if component unmounts
   useEffect(() => {
@@ -350,12 +352,14 @@ export function SpeakingLadderPlayer({
     const blob = recorder.audioBlob;
     const mimeType = recorder.mimeType ?? (blob.type || 'audio/webm');
     const durationMs = Math.max(1, Math.min(recorder.durationMs || 1000, MAX_RECORDER_DURATION_MS));
-    const draftId = `draft-${ladder.id}-r${currentRung.rungIndex}-${Date.now()}`;
+    const draftId = `draft-${courseId}-${ladder.id}-r${currentRung.rungIndex}-${Date.now()}`;
     const trimmedTranscript = liveTranscript.trim() || undefined;
 
     try {
       await saveLocalRecordingDraft({
         id: draftId,
+        courseId,
+        studentId,
         ladderId: ladder.id,
         rungIndex: currentRung.rungIndex,
         promptText: currentRung.promptEn,
@@ -375,6 +379,7 @@ export function SpeakingLadderPlayer({
         ? new File([blob], `speaking-rung-${currentRung.rungIndex}.${ext}`, { type: mimeType })
         : blob;
     formData.set('audio', audioFile);
+    formData.set('courseId', courseId);
     formData.set('ladderId', ladder.id);
     formData.set('rungIndex', String(currentRung.rungIndex));
     formData.set('promptText', currentRung.promptEn);
@@ -384,8 +389,9 @@ export function SpeakingLadderPlayer({
     }
 
     try {
-      const response = await fetch('/api/recordings', {
+      const response = isDemo ? new Response(null, { status: 401 }) : await fetch('/api/recordings', {
         method: 'POST',
+        headers: studentId ? { 'X-Luna-Student-Id': studentId } : undefined,
         body: formData,
       });
 
@@ -474,8 +480,10 @@ export function SpeakingLadderPlayer({
       // 5xx -> enqueue in offline outbox
       await enqueueOutboxItem({
         id: draftId,
+        studentId,
         kind: 'recording',
         payload: {
+          courseId,
           audio: blob,
           ladderId: ladder.id,
           rungIndex: currentRung.rungIndex,
@@ -513,8 +521,10 @@ export function SpeakingLadderPlayer({
       try {
         await enqueueOutboxItem({
           id: draftId,
+          studentId,
           kind: 'recording',
           payload: {
+            courseId,
             audio: blob,
             ladderId: ladder.id,
             rungIndex: currentRung.rungIndex,
@@ -554,7 +564,7 @@ export function SpeakingLadderPlayer({
     } finally {
       setIsSaving(false);
     }
-  }, [currentRung.promptEn, currentRung.rungIndex, isSaving, ladder.id, liveTranscript, recorder]);
+  }, [currentRung.promptEn, currentRung.rungIndex, isSaving, ladder.id, liveTranscript, recorder, courseId, isDemo, studentId]);
 
   const lunaMood: LunaMood = useMemo(() => {
     if (statusMessage?.kind === 'celebrate' || statusMessage?.kind === 'demo') {

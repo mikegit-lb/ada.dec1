@@ -69,6 +69,11 @@ describe('Gamification Catalog', () => {
 });
 
 describe('Explorer Ranks', () => {
+  it('evaluates certificates against the selected course requirements', () => {
+    const snapshot = createEmptySnapshot({ grammarA1Completed: 1, vocabA1Mastered: 1, readingA1Completed: 1, speakingLaddersWithRecordings: 1 });
+    const thresholds = { a1: { grammarA1: 1, vocabA1: 1, readingA1: 1, speakingLadders: 1 }, a2: { grammarA2: 2, vocabTotal: 2, readingA2: 2, speakingLadders: 2 } };
+    expect(evaluateCertificates(snapshot, thresholds).a1.unlocked).toBe(true);
+  });
   it('maps XP deterministically across all 6 Explorer Ranks', () => {
     expect(getExplorerRank(-10).level).toBe(1);
     expect(getExplorerRank(0).level).toBe(1);

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { BookMarked, Flame, Shield, Sparkles, Sprout, Star, Volume2 } from 'lucide-react';
 import { useStudentPreferences } from './StudentPreferencesContext';
 import { SyncStatusPill } from './SyncStatusPill';
+import { courseHref, useCourse } from '@/components/courses/CourseContext';
 import type { SpeechRate } from '@/lib/voice-assist';
 
 export interface StudentTopBarProps {
@@ -23,7 +24,7 @@ function formatRateLabel(rate: SpeechRate): string {
 
 const PRIMARY_NAV = [
   { href: '/learn/grammar', label: 'Grammar' },
-  { href: '/learn/vocab', label: '500 Words' },
+  { href: '/learn/vocab', label: 'Vocabulary' },
   { href: '/learn/reading', label: 'Stories' },
   { href: '/learn/speaking', label: 'Speaking' },
   { href: '/learn/shop', label: 'Shop' },
@@ -34,8 +35,10 @@ export function StudentTopBar({
   stars = 0,
   streakDays = 0,
   streakFreezeAvailable = true,
-  isDemo = true,
+  isDemo: isDemoProp,
 }: StudentTopBarProps) {
+  const { courseId, isDemo: courseIsDemo, studentId } = useCourse();
+  const isDemo = isDemoProp ?? (studentId ? courseIsDemo : true);
   const { turkishHelp, toggleTurkishHelp, voice, toggleVoice, rate, cycleRate } =
     useStudentPreferences();
 
@@ -45,7 +48,7 @@ export function StudentTopBar({
         {/* Brand + Primary Skill Nav Links */}
         <div className="flex shrink-0 items-center gap-gutter-md">
           <Link
-            href="/"
+            href={courseId === 'luna-a1-a2' ? '/' : `/courses/${encodeURIComponent(courseId)}`}
             className="flex shrink-0 items-center gap-gutter-sm rounded-md focus-visible:outline-2 focus-visible:outline-light-primary"
           >
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-light-primary text-light-on-primary md:h-10 md:w-10">
@@ -63,7 +66,7 @@ export function StudentTopBar({
             {PRIMARY_NAV.map((item) => (
               <Link
                 key={item.href}
-                href={item.href}
+                href={courseHref(item.href, courseId)}
                 className="font-label text-label-lg text-light-on-surface-variant shrink-0 whitespace-nowrap transition-colors duration-120 hover:text-light-primary"
               >
                 {item.label}
@@ -74,19 +77,17 @@ export function StudentTopBar({
 
         {/* Gamification Counters, Resource Bank, Voice/Turkish Controls & Student Status */}
         <div className="flex flex-wrap items-center gap-gutter-xs sm:gap-gutter-sm">
+          <Link href="/courses" className="rounded-full border border-indigo-200 px-3 py-2 text-sm font-semibold text-indigo-800">My courses</Link>
           {/* Resource Bank (15 Storybooks) — always visible in header */}
           <Link
-            href="/learn/books"
+            href={courseHref('/learn/books', courseId)}
             className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-light-primary/35 bg-tint-reading px-3 py-1.5 font-label text-label-sm text-on-tint whitespace-nowrap transition-colors duration-120 hover:border-light-primary hover:bg-light-secondary-container focus-visible:outline-2 focus-visible:outline-light-primary"
           >
             <BookMarked className="h-4 w-4 text-light-primary" aria-hidden="true" />
             <span>Resource Bank</span>
-            <span className="rounded-full bg-light-surface px-1.5 py-0.5 font-mono text-mono-sm text-light-primary tabular-nums">
-              15
-            </span>
           </Link>
 
-          <SyncStatusPill />
+          {!isDemo && <SyncStatusPill />}
 
           {/* Stars Pill */}
           <div

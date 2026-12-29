@@ -193,6 +193,7 @@ describe('Phase 4 Task 4: Parent & Teacher Portal UI & Guard', () => {
     const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
       if (url === '/api/dashboard/students' && init?.method === 'POST') return { ok: true, json: async () => ({ studentId: 'student-ada-1' }) };
       if (url === '/api/dashboard/students') return { ok: true, json: async () => ({ students: [SAMPLE_OVERVIEW.student] }) };
+      if (url.endsWith('/courses')) return { ok: true, json: async () => ({ courses: [{ courseId: 'luna-a1-a2' }] }) };
       if (url.endsWith('/overview')) return { ok: true, json: async () => SAMPLE_OVERVIEW };
       if (url.endsWith('/mistakes')) return { ok: true, json: async () => ({ mistakes: [] }) };
       throw new Error(`Unexpected request: ${url}`);
@@ -204,6 +205,41 @@ describe('Phase 4 Task 4: Parent & Teacher Portal UI & Guard', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Create Student Profile' }));
     await waitFor(() => expect(screen.getByRole('option', { name: /ADA-2026/ })).toBeTruthy());
     expect(fetchMock).toHaveBeenCalledWith('/api/dashboard/students', expect.objectContaining({ method: 'POST', body: JSON.stringify({ displayName: 'Ada', pin: '2468' }) }));
+  });
+
+  it('filters the adult overview and assignments to the selected course', async () => {
+    const secondOverview = { ...SAMPLE_OVERVIEW, courseId: 'course-two', assignments: [] };
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/courses')) return { ok: true, json: async () => ({ courses: [{ courseId: 'luna-a1-a2' }, { courseId: 'course-two' }] }) };
+      if (url.includes('/overview')) return { ok: true, json: async () => url.includes('course-two') ? secondOverview : SAMPLE_OVERVIEW };
+      if (url.includes('/mistakes')) return { ok: true, json: async () => ({ mistakes: [] }) };
+      if (url.endsWith('/assignments') && init?.method === 'POST') return { ok: true, json: async () => ({}) };
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<DashboardClient adult={{ userId: 'parent-1', role: 'parent', displayName: 'Elif', email: 'elif@example.com' }} initialStudents={[{ ...SAMPLE_OVERVIEW.student, relationship: 'parent' }]} initialOverview={SAMPLE_OVERVIEW} initialMistakes={[]} availableCourses={[{ id: 'luna-a1-a2', titleEn: 'Luna A1–A2' }, { id: 'course-two', titleEn: 'Course Two' }]} />);
+    await screen.findByRole('option', { name: 'Course Two' });
+    fireEvent.change(screen.getByLabelText('Select course'), { target: { value: 'course-two' } });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/overview?courseId=course-two')));
+    fireEvent.click(await screen.findByRole('button', { name: 'Focus & Rewards' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Pin Focus Topic' }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/assignments'), expect.objectContaining({ body: expect.stringContaining('"courseId":"course-two"') })));
+  });
+
+  it('enrolls the selected student in a registered course', async () => {
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/courses') && init?.method === 'POST') return { ok: true, json: async () => ({ enrollment: { courseId: 'course-two' } }) };
+      if (url.endsWith('/courses')) return { ok: true, json: async () => ({ courses: [{ courseId: 'luna-a1-a2' }] }) };
+      if (url.includes('/overview')) return { ok: true, json: async () => ({ ...SAMPLE_OVERVIEW, courseId: 'course-two' }) };
+      if (url.includes('/mistakes')) return { ok: true, json: async () => ({ mistakes: [] }) };
+      throw new Error(`Unexpected request: ${url}`);
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    render(<DashboardClient adult={{ userId: 'parent-1', role: 'parent', displayName: 'Elif', email: 'elif@example.com' }} initialStudents={[{ ...SAMPLE_OVERVIEW.student, relationship: 'parent' }]} initialOverview={SAMPLE_OVERVIEW} initialMistakes={[]} availableCourses={[{ id: 'luna-a1-a2', titleEn: 'Luna A1–A2' }, { id: 'course-two', titleEn: 'Course Two' }]} />);
+    fireEvent.change(screen.getByLabelText('Course to add'), { target: { value: 'course-two' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Add course' }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/dashboard/students/student-ada-1/courses', expect.objectContaining({ method: 'POST', body: JSON.stringify({ courseId: 'course-two' }) })));
+    await waitFor(() => expect((screen.getByLabelText('Select course') as HTMLSelectElement).value).toBe('course-two'));
   });
 
   it('redirects unauthenticated users to /login and student sessions to / (Review Focus #5)', async () => {

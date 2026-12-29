@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import '@testing-library/jest-dom/vitest';
 import { SPEAKING_LADDERS } from '@/content/speaking';
 import { StudentPreferencesProvider } from '@/components/student/StudentPreferencesContext';
+import { CourseProvider } from '@/components/courses/CourseContext';
 import {
   SpeakingLadderPlayer,
   type SavedRecordingSummary,
@@ -90,6 +91,19 @@ afterEach(() => {
 });
 
 describe('SpeakingLadderPlayer UI', () => {
+  it('keeps demo recordings on the device without uploading', async () => {
+    mockRecorderState.state = 'recorded';
+    mockRecorderState.audioBlob = new Blob(['audio-bytes'], { type: 'audio/webm' });
+    mockRecorderState.audioUrl = 'blob:demo-clip';
+    mockRecorderState.durationMs = 4500;
+    mockRecorderState.mimeType = 'audio/webm';
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    render(<StudentPreferencesProvider><CourseProvider courseId="luna-a1-a2" isDemo={true}><SpeakingLadderPlayer ladder={hobbiesLadder} initialRecordings={[]} /></CourseProvider></StudentPreferencesProvider>);
+    fireEvent.click(screen.getByRole('button', { name: /Save & Earn Stars/i }));
+    expect(await screen.findByText(/unlocked in Demo Mode/i)).toBeInTheDocument();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(enqueueOutboxMock).not.toHaveBeenCalled();
+  });
   it('starts with Rung 1 unlocked and Rung 2 locked until saved or Free Practice enabled', () => {
     renderPlayer([]);
 

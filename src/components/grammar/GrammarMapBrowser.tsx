@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Clock, Crown, Sparkles, Star } from 'lucide-react';
 import type { CefrLevel, GrammarUnit, GrammarWorld } from '@/content/types';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
+import { courseHref, courseStorageKey, useCourse } from '@/components/courses/CourseContext';
 
 export const GRAMMAR_CROWNS_STORAGE_KEY = 'luna_grammar_crowns_v3';
 
@@ -15,12 +16,13 @@ export interface GrammarMapBrowserProps {
 
 export function GrammarMapBrowser({ worlds, units }: GrammarMapBrowserProps) {
   const { turkishHelp } = useStudentPreferences();
+  const { courseId, studentId, isDemo } = useCourse();
   const [levelFilter, setLevelFilter] = useState<'ALL' | CefrLevel>('ALL');
   const [crownsByUnit, setCrownsByUnit] = useState<Record<string, number>>({});
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(GRAMMAR_CROWNS_STORAGE_KEY);
+      const raw = window.localStorage.getItem(courseStorageKey(GRAMMAR_CROWNS_STORAGE_KEY, courseId, studentId));
       if (!raw) return;
       const parsed: unknown = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -29,7 +31,24 @@ export function GrammarMapBrowser({ worlds, units }: GrammarMapBrowserProps) {
     } catch {
       // Ignore localStorage unavailability.
     }
-  }, []);
+  }, [courseId, studentId]);
+
+  useEffect(() => {
+    if (isDemo || !studentId) return;
+    let active = true;
+    fetch(courseHref('/api/student/progress', courseId), { headers: { 'X-Luna-Student-Id': studentId } }).then(response => response.ok ? response.json() : null).then((data: { topicProgress?: Array<{ topicType: string; topicId: string; crowns: number }> } | null) => {
+      if (!active || !Array.isArray(data?.topicProgress)) return;
+      setCrownsByUnit(previous => {
+        const next = { ...previous };
+        for (const row of data.topicProgress ?? []) {
+          const unit = row.topicType === 'grammar' ? units.find(item => item.id === row.topicId || item.slug === row.topicId) : undefined;
+          if (unit && typeof row.crowns === 'number') next[unit.id] = Math.max(next[unit.id] ?? 0, row.crowns);
+        }
+        return next;
+      });
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [courseId, studentId, isDemo, units]);
 
   const unitsByWorld = useMemo(() => {
     const map = new Map<number, GrammarUnit[]>();
@@ -60,11 +79,11 @@ export function GrammarMapBrowser({ worlds, units }: GrammarMapBrowserProps) {
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-light-surface px-3 py-1 font-mono text-mono-sm text-light-primary uppercase">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Open 7-World Map · 40 Units</span>
+              <span>Open {worlds.length}-World Map · {units.length} Units</span>
             </p>
             {turkishHelp ? (
               <p className="mt-2 font-label text-label-lg text-on-tint">
-                Tüm 40 ünite açık! İstersen sırayla git, istersen merak ettiğin konuyu hemen aç.
+                Tüm {units.length} ünite açık! İstersen sırayla git, istersen merak ettiğin konuyu hemen aç.
               </p>
             ) : (
               <p className="mt-2 font-body text-body-md text-on-tint">
@@ -108,7 +127,7 @@ export function GrammarMapBrowser({ worlds, units }: GrammarMapBrowserProps) {
             </div>
 
             <Link
-              href={`/learn/grammar/${recommendedNext.slug}`}
+              href={courseHref(`/learn/grammar/${recommendedNext.slug}`, courseId)}
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-light-primary px-5 font-label text-label-lg text-light-on-primary transition hover:bg-light-primary-container"
             >
               <span>Start Quest</span>
@@ -137,10 +156,10 @@ export function GrammarMapBrowser({ worlds, units }: GrammarMapBrowserProps) {
               }`}
             >
               {lvl === 'ALL'
-                ? 'All Worlds (40)'
+                ? `All Worlds (${units.length})`
                 : lvl === 'A1'
-                  ? 'Level A1 · Worlds 1–4 (24)'
-                  : 'Level A2 · Worlds 5–7 (16)'}
+                  ? `Level A1 (${units.filter(unit => unit.level === 'A1').length})`
+                  : `Level A2 (${units.filter(unit => unit.level === 'A2').length})`}
             </button>
           ))}
         </div>
@@ -215,7 +234,7 @@ export function GrammarMapBrowser({ worlds, units }: GrammarMapBrowserProps) {
                   return (
                     <Link
                       key={unit.id}
-                      href={`/learn/grammar/${unit.slug}`}
+                      href={courseHref(`/learn/grammar/${unit.slug}`, courseId)}
                       className={`group flex flex-col justify-between rounded-2xl border-2 p-4 transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-600 ${
                         isRecommended
                           ? 'border-amber-400 bg-amber-50/70'

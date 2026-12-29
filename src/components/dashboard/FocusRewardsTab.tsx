@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import type { DashboardOverview } from '@/lib/dashboard-service';
+import { courseHref } from '@/lib/course-navigation';
 
 interface FocusRewardsTabProps {
   overview: DashboardOverview;
@@ -65,6 +66,7 @@ export function FocusRewardsTab({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          courseId: overview.courseId,
           topicType,
           topicId: selectedTopicId,
           note: assignmentNote || undefined,
@@ -225,10 +227,10 @@ export function FocusRewardsTab({
               }
               className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
             >
-              <option value="grammar">Grammar (40 units)</option>
-              <option value="vocab">Vocabulary (25 sets)</option>
-              <option value="reading">Reading (24 stories)</option>
-              <option value="speaking">Speaking (20 ladders)</option>
+              <option value="grammar">Grammar</option>
+              <option value="vocab">Vocabulary</option>
+              <option value="reading">Reading</option>
+              <option value="speaking">Speaking</option>
             </select>
 
             <select
@@ -441,7 +443,7 @@ export function FocusRewardsTab({
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <a
-              href={`/api/dashboard/students/${encodeURIComponent(studentId)}/export.csv`}
+              href={courseHref(`/api/dashboard/students/${encodeURIComponent(studentId)}/export.csv`, overview.courseId)}
               download
               className="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
             >

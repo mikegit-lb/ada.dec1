@@ -28,6 +28,8 @@ import {
 } from '@/content/types';
 import { stopSpeech } from '@/lib/voice-assist';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
+import { courseStorageKey, useCourse } from '@/components/courses/CourseContext';
+import { newLessonEventId, syncLessonAttempts } from '@/lib/lesson-sync';
 import { LunaMascot } from '@/components/luna/LunaMascot';
 import {
   ExerciseRunner,
@@ -105,17 +107,18 @@ function buildGlossaryRegex(glossary: readonly ReadingGlossaryEntry[]): RegExp |
   return new RegExp(`(${pattern})`, 'gi');
 }
 
-function saveEarnedCrownLocally(passageId: string, crowns: number): void {
+function saveEarnedCrownLocally(passageId: string, crowns: number, courseId: string, studentId?: string): void {
   if (typeof window === 'undefined') return;
   try {
-    const raw = window.localStorage.getItem(READING_CROWNS_STORAGE_KEY);
+    const key = courseStorageKey(READING_CROWNS_STORAGE_KEY, courseId, studentId);
+    const raw = window.localStorage.getItem(key);
     const parsed: Record<string, number> =
       raw && typeof JSON.parse(raw) === 'object'
         ? (JSON.parse(raw) as Record<string, number>)
         : {};
     const prev = parsed[passageId] ?? 0;
     parsed[passageId] = Math.max(prev, crowns);
-    window.localStorage.setItem(READING_CROWNS_STORAGE_KEY, JSON.stringify(parsed));
+    window.localStorage.setItem(key, JSON.stringify(parsed));
   } catch {
     // Ignore localStorage unavailability.
   }
@@ -126,6 +129,7 @@ export function ReadingPlayer({
   onQuizComplete,
   onReflectionSaved,
 }: ReadingPlayerProps) {
+  const { courseId, isDemo, studentId } = useCourse();
   const { turkishHelp, speak, rate } = useStudentPreferences();
 
   const [activeSentenceIndex, setActiveSentenceIndex] = useState<number | null>(
@@ -294,7 +298,17 @@ export function ReadingPlayer({
 
   const handleQuizComplete = (summary: ExerciseRunSummary) => {
     setQuizSummary(summary);
-    saveEarnedCrownLocally(passage.id, summary.crowns);
+    saveEarnedCrownLocally(passage.id, summary.crowns, courseId, studentId);
+    void syncLessonAttempts({
+      courseId,
+      events: summary.answers.map(answer => ({
+        clientEventId: newLessonEventId(), topicType: 'reading', topicId: passage.id,
+        questionId: answer.item.id, promptText: answer.item.promptEn,
+        expectedAnswer: answer.result.expectedDisplay, chosenAnswer: answer.result.chosenDisplay,
+        wasCorrect: answer.result.correct, answeredAt: new Date().toISOString(),
+      })),
+      topicCompletion: { topicType: 'reading', topicId: passage.id, score: summary.correctCount, total: summary.totalCount },
+    }, isDemo, fetch, studentId);
     onQuizComplete?.(summary);
   };
 
@@ -314,10 +328,11 @@ export function ReadingPlayer({
     setReflectionSaving(true);
 
     try {
-      const response = await fetch('/api/student/reading-reflection', {
+      const response = isDemo ? new Response(null, { status: 401 }) : await fetch('/api/student/reading-reflection', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...(studentId ? { 'X-Luna-Student-Id': studentId } : {}) },
         body: JSON.stringify({
+          courseId,
           passageId: passage.id,
           responseText: trimmed,
         }),

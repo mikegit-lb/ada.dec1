@@ -15,6 +15,7 @@ import {
   Trophy,
 } from 'lucide-react';
 import { StudentTopBar } from './StudentTopBar';
+import { courseHref, useCourse } from '@/components/courses/CourseContext';
 
 export type ActiveSkillSlug =
   | 'grammar'
@@ -48,35 +49,35 @@ const RAIL_SKILLS: readonly {
   {
     slug: 'grammar',
     href: '/learn/grammar',
-    label: 'Grammar Map (40)',
+    label: 'Grammar Map',
     tintClass: 'bg-tint-grammar',
     icon: 'grammar',
   },
   {
     slug: 'vocab',
     href: '/learn/vocab',
-    label: '500 Words Garden',
+    label: 'Word Garden',
     tintClass: 'bg-tint-vocabulary',
     icon: 'vocab',
   },
   {
     slug: 'books',
     href: '/learn/books',
-    label: 'Resource Bank (15 Books)',
+    label: 'Resource Bank',
     tintClass: 'bg-tint-reading',
     icon: 'books',
   },
   {
     slug: 'reading',
     href: '/learn/reading',
-    label: 'Story Library (24)',
+    label: 'Story Library',
     tintClass: 'bg-tint-reading',
     icon: 'reading',
   },
   {
     slug: 'speaking',
     href: '/learn/speaking',
-    label: 'Speaking Studio (20)',
+    label: 'Speaking Studio',
     tintClass: 'bg-tint-speaking',
     icon: 'speaking',
   },
@@ -145,6 +146,7 @@ export function SkillWorkspaceShell({
   sidebarExtra,
   children,
 }: SkillWorkspaceShellProps) {
+  const { courseId } = useCourse();
   return (
     <div className="flex min-h-screen flex-col">
       <StudentTopBar />
@@ -158,7 +160,7 @@ export function SkillWorkspaceShell({
           <div className="flex flex-col gap-gutter-sm rounded-lg border border-light-outline-variant bg-light-surface p-gutter-md">
             <div className="flex items-center justify-between pb-gutter-xs">
               <Link
-                href="/"
+                href={courseId === 'luna-a1-a2' ? '/' : `/courses/${encodeURIComponent(courseId)}`}
                 className="inline-flex items-center gap-1.5 rounded-full bg-light-surface-container px-3 py-1 font-label text-label-sm text-light-on-surface transition-colors hover:bg-light-surface-container-high"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -175,7 +177,7 @@ export function SkillWorkspaceShell({
                 return (
                   <Link
                     key={item.slug}
-                    href={item.href}
+                    href={courseHref(item.href, courseId)}
                     aria-current={isActive ? 'page' : undefined}
                     className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-2 transition-colors duration-120 ${
                       isActive
@@ -231,7 +233,7 @@ export function SkillWorkspaceShell({
                 {badgeText}
               </span>
               <Link
-                href="/"
+                href={courseId === 'luna-a1-a2' ? '/' : `/courses/${encodeURIComponent(courseId)}`}
                 className="inline-flex items-center gap-1 rounded-full bg-light-surface-container px-3 py-1 font-label text-label-sm text-light-on-surface lg:hidden"
               >
                 <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

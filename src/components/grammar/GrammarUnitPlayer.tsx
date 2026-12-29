@@ -13,6 +13,7 @@ import {
 import type { GrammarUnit } from '@/content/types';
 import { enqueueOutboxItem } from '@/lib/offline-queue';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
+import { courseStorageKey, useCourse } from '@/components/courses/CourseContext';
 import { LunaMascot } from '@/components/luna/LunaMascot';
 import {
   ExerciseRunner,
@@ -46,16 +47,17 @@ function makeClientEventId(): string {
   return `evt-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-function saveGrammarCrownLocally(unitId: string, crowns: number): void {
+function saveGrammarCrownLocally(unitId: string, crowns: number, courseId: string, studentId?: string): void {
   if (typeof window === 'undefined') return;
   try {
-    const raw = window.localStorage.getItem(GRAMMAR_CROWNS_STORAGE_KEY);
+    const key = courseStorageKey(GRAMMAR_CROWNS_STORAGE_KEY, courseId, studentId);
+    const raw = window.localStorage.getItem(key);
     const parsed: Record<string, number> =
       raw && typeof JSON.parse(raw) === 'object'
         ? (JSON.parse(raw) as Record<string, number>)
         : {};
     parsed[unitId] = Math.max(parsed[unitId] ?? 0, crowns);
-    window.localStorage.setItem(GRAMMAR_CROWNS_STORAGE_KEY, JSON.stringify(parsed));
+    window.localStorage.setItem(key, JSON.stringify(parsed));
   } catch {
     // Ignore localStorage unavailability.
   }
@@ -65,8 +67,13 @@ async function syncGrammarStageAttempts(
   unit: GrammarUnit,
   stage: 'guided' | 'mix' | 'boss',
   summary: ExerciseRunSummary,
+  courseId: string,
+  isDemo: boolean,
+  studentId?: string,
 ): Promise<'synced' | 'demo' | 'queued'> {
+  if (isDemo) return 'demo';
   const payload = {
+    courseId,
     events: summary.answers.map((ans) => ({
       clientEventId: makeClientEventId(),
       topicType: 'grammar' as const,
@@ -96,7 +103,7 @@ async function syncGrammarStageAttempts(
   try {
     const response = await fetch('/api/student/attempts', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...(studentId ? { 'X-Luna-Student-Id': studentId } : {}) },
       body: JSON.stringify(payload),
     });
 
@@ -111,6 +118,7 @@ async function syncGrammarStageAttempts(
     if (response.status >= 500) {
       await enqueueOutboxItem({
         id: makeClientEventId(),
+        studentId,
         kind: 'attempts',
         payload,
         createdAt: Date.now(),
@@ -123,6 +131,7 @@ async function syncGrammarStageAttempts(
   } catch {
     await enqueueOutboxItem({
       id: makeClientEventId(),
+      studentId,
       kind: 'attempts',
       payload,
       createdAt: Date.now(),
@@ -171,6 +180,7 @@ function buildMiniGameItems(unit: GrammarUnit): TopicMiniGameItem[] {
 }
 
 export function GrammarUnitPlayer({ unit }: GrammarUnitPlayerProps) {
+  const { courseId, isDemo, studentId } = useCourse();
   const { turkishHelp, speak } = useStudentPreferences();
   const [stage, setStage] = useState<GrammarStage>('learn');
   const [bossSummary, setBossSummary] = useState<ExerciseRunSummary | null>(null);
@@ -184,7 +194,7 @@ export function GrammarUnitPlayer({ unit }: GrammarUnitPlayerProps) {
     completedStage: 'guided' | 'mix' | 'boss',
     summary: ExerciseRunSummary,
   ) => {
-    const syncState = await syncGrammarStageAttempts(unit, completedStage, summary);
+    const syncState = await syncGrammarStageAttempts(unit, completedStage, summary, courseId, isDemo, studentId);
     if (syncState === 'queued') {
       setSyncNotice('Saved on your device — will sync when Wi-Fi returns!');
     } else if (syncState === 'synced') {
@@ -199,7 +209,7 @@ export function GrammarUnitPlayer({ unit }: GrammarUnitPlayerProps) {
       setStage('boss');
     } else {
       setBossSummary(summary);
-      saveGrammarCrownLocally(unit.id, summary.crowns);
+      saveGrammarCrownLocally(unit.id, summary.crowns, courseId, studentId);
     }
   };
 

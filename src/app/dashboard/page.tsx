@@ -7,6 +7,7 @@ import {
   listGuardianStudents,
 } from '@/lib/dashboard-service';
 import { DashboardClient } from '@/components/dashboard/DashboardClient';
+import { listCourses } from '@/content/courses/registry';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,6 +43,7 @@ export default async function DashboardPage() {
       initialStudents={studentsList}
       initialOverview={initialOverview}
       initialMistakes={initialMistakes}
+      availableCourses={listCourses().map(course => ({ id: course.id, titleEn: course.titleEn }))}
     />
   );
 }

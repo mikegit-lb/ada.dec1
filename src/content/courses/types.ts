@@ -1,4 +1,4 @@
-import type { GrammarUnit, VocabSet, VocabWord, ReadingPassage, SpeakingLadder, Storybook } from '@/content/types';
+import type { GrammarUnit, GrammarWorld, VocabSet, VocabWord, ReadingPassage, SpeakingLadder, Storybook } from '@/content/types';
 
 export type CourseTopicType = 'grammar' | 'vocab' | 'reading' | 'speaking' | 'books';
 
@@ -35,6 +35,11 @@ export interface CourseTopic {
   titleTr: string;
 }
 
+export interface CourseCertificateThresholds {
+  a1: { grammarA1: number; vocabA1: number; readingA1: number; speakingLadders: number };
+  a2: { grammarA2: number; vocabTotal: number; readingA2: number; speakingLadders: number };
+}
+
 export interface CoursePackage {
   manifest: CourseManifest;
   topics: {
@@ -45,5 +50,7 @@ export interface CoursePackage {
     books: readonly Storybook[];
   };
   vocabularyWords: readonly VocabWord[];
+  grammarWorlds: readonly GrammarWorld[];
+  certificateThresholds: CourseCertificateThresholds;
 }
 

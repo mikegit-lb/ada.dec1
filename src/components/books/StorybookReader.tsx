@@ -23,6 +23,7 @@ import type { Storybook, StorybookGlossaryWord } from '@/content/types';
 import { STORYBOOK_CATEGORY_META } from '@/content/storybooks';
 import { stopSpeech } from '@/lib/voice-assist';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
+import { courseHref, courseStorageKey, useCourse } from '@/components/courses/CourseContext';
 import { STORYBOOKS_READ_STORAGE_KEY } from './ResourceBankBrowser';
 import { StorybookAnimatedScene } from './StorybookAnimatedScene';
 
@@ -57,10 +58,11 @@ function buildKeyWordsRegex(
   return new RegExp(`(${pattern})`, 'gi');
 }
 
-function markStorybookReadLocally(bookId: string): void {
+function markStorybookReadLocally(bookId: string, courseId: string, studentId?: string): void {
   if (typeof window === 'undefined') return;
   try {
-    const raw = window.localStorage.getItem(STORYBOOKS_READ_STORAGE_KEY);
+    const key = courseStorageKey(STORYBOOKS_READ_STORAGE_KEY, courseId, studentId);
+    const raw = window.localStorage.getItem(key);
     const existing: string[] =
       raw && Array.isArray(JSON.parse(raw))
         ? (JSON.parse(raw) as unknown[]).filter(
@@ -70,7 +72,7 @@ function markStorybookReadLocally(bookId: string): void {
     if (!existing.includes(bookId)) {
       existing.push(bookId);
       window.localStorage.setItem(
-        STORYBOOKS_READ_STORAGE_KEY,
+        key,
         JSON.stringify(existing),
       );
     }
@@ -80,6 +82,7 @@ function markStorybookReadLocally(bookId: string): void {
 }
 
 export function StorybookReader({ book, nextBook }: StorybookReaderProps) {
+  const { courseId, studentId } = useCourse();
   const { turkishHelp, speak } = useStudentPreferences();
   const [pageIndex, setPageIndex] = useState(0);
   const [isFinished, setIsFinished] = useState(false);
@@ -131,7 +134,7 @@ export function StorybookReader({ book, nextBook }: StorybookReaderProps) {
     stopReading();
     setSelectedWord(null);
     setIsFinished(true);
-    markStorybookReadLocally(book.id);
+    markStorybookReadLocally(book.id, courseId, studentId);
   }, [book.id, stopReading]);
 
   useEffect(() => {
@@ -321,7 +324,7 @@ export function StorybookReader({ book, nextBook }: StorybookReaderProps) {
 
             {nextBook ? (
               <Link
-                href={`/learn/books/${nextBook.slug}`}
+                href={courseHref(`/learn/books/${nextBook.slug}`, courseId)}
                 className="inline-flex min-h-11 items-center gap-2 rounded-full bg-light-primary px-5 font-label text-label-lg text-light-on-primary transition-colors hover:bg-light-primary-container"
               >
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -331,7 +334,7 @@ export function StorybookReader({ book, nextBook }: StorybookReaderProps) {
             ) : null}
 
             <Link
-              href="/learn/books"
+              href={courseHref('/learn/books', courseId)}
               className="inline-flex min-h-11 items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface-container-low px-5 font-label text-label-lg text-light-on-surface hover:border-light-primary"
             >
               <BookOpen className="h-4 w-4" aria-hidden="true" />

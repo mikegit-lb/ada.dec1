@@ -133,7 +133,7 @@ describe('VocabGarden, ExerciseRunner & TopicMiniGame rendering', () => {
       </StudentPreferencesProvider>,
     );
 
-    expect(screen.getByText(/500-Word Garden/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: new RegExp(`${SAMPLE_WORDS.length}-Word Garden`, 'i') })).toBeInTheDocument();
     expect(screen.getByText('Pets & Fun')).toBeInTheDocument();
     const link = screen.getByRole('link', { name: /Pets & Fun/i });
     expect(link).toHaveAttribute('href', '/learn/vocab/set-pets');

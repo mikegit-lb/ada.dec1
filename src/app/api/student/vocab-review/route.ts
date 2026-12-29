@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getDb } from '@/db';
-import { AuthError, requireStudent } from '@/lib/auth/rbac';
+import { AuthError, assertOutboxOwner, requireStudent } from '@/lib/auth/rbac';
 import { getCurrentActor } from '@/lib/auth/session';
 import { recordVocabReviews, recordVocabReviewsPayloadSchema } from '@/lib/progress-service';
 import { assertStudentEnrolled } from '@/lib/courseware-service';
@@ -11,6 +11,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const db = getDb();
     const actor = await getCurrentActor(db);
     const student = requireStudent(actor);
+    assertOutboxOwner(request, student.studentId);
 
     let body: unknown;
     try {

@@ -15,7 +15,11 @@ export interface SyncStatusPillProps {
 
 export function SyncStatusPill({ store, sender, className = '' }: SyncStatusPillProps) {
   const { turkishHelp } = useStudentPreferences();
-  const { isOnline, pendingCount, isSyncing } = useOfflineSync({ store, sender });
+  const { isOnline, pendingCount, unattributedCount, isSyncing } = useOfflineSync({ store, sender });
+
+  if (unattributedCount > 0) {
+    return <span role="status" className={`rounded-full border border-amber-300 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-950 ${className}`} title="Some older offline activity could not be linked to a student and remains on this device.">Older offline activity needs help</span>;
+  }
 
   if (isSyncing) {
     return (

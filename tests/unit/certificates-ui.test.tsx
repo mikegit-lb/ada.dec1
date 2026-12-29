@@ -176,6 +176,12 @@ describe('MailboxModal', () => {
 });
 
 describe('SyncStatusPill', () => {
+  it('explains when older offline activity cannot be linked to a student', async () => {
+    const store = new MemoryOutboxStore();
+    await store.enqueue({ id: 'old', kind: 'attempts', payload: { events: [] }, createdAt: Date.now(), attempts: 0 });
+    renderWithPrefs(<SyncStatusPill store={store} />);
+    await waitFor(() => expect(screen.getByText(/older offline activity needs help/i)).toBeTruthy());
+  });
   it('shows Saved when online with empty outbox and Saving when Wi-Fi returns when items are queued', async () => {
     const emptyStore = new MemoryOutboxStore();
     const { unmount } = renderWithPrefs(<SyncStatusPill store={emptyStore} />);
@@ -188,6 +194,7 @@ describe('SyncStatusPill', () => {
     const queuedStore = new MemoryOutboxStore();
     await queuedStore.enqueue({
       id: 'evt-1',
+      studentId: 'student-one',
       kind: 'attempts',
       payload: { events: [] },
       createdAt: Date.now(),

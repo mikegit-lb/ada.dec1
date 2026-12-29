@@ -1,4 +1,4 @@
-import { GRAMMAR_UNITS } from '@/content/grammar';
+import { GRAMMAR_UNITS, GRAMMAR_WORLDS } from '@/content/grammar';
 import { VOCAB_SETS, VOCAB_WORDS } from '@/content/vocabulary';
 import { READING_PASSAGES } from '@/content/reading';
 import { SPEAKING_LADDERS } from '@/content/speaking';
@@ -33,4 +33,9 @@ export const LUNA_A1_A2: CoursePackage = {
   },
   topics,
   vocabularyWords: VOCAB_WORDS,
+  grammarWorlds: GRAMMAR_WORLDS,
+  certificateThresholds: {
+    a1: { grammarA1: 20, vocabA1: 200, readingA1: 8, speakingLadders: 6 },
+    a2: { grammarA2: 13, vocabTotal: 400, readingA2: 8, speakingLadders: 12 },
+  },
 };

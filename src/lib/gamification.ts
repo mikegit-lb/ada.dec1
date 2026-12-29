@@ -1,4 +1,5 @@
 import { EXPLORER_RANKS, STICKER_CATALOG } from '../content/gamification/catalog';
+import type { CourseCertificateThresholds } from '@/content/courses/types';
 import type {
   CefrLevel,
   ExplorerRank,
@@ -303,18 +304,19 @@ function computeRequirementsPercent(requirements: readonly CertificateRequiremen
 
 export function evaluateCertificates(
   snapshot: StudentProgressSnapshot,
+  thresholds: CourseCertificateThresholds = { a1: A1_CERTIFICATE_THRESHOLDS, a2: A2_CERTIFICATE_THRESHOLDS },
 ): CertificateEvaluation {
   const grammarA1 = clampNonNegative(snapshot.grammarA1Completed);
   const vocabA1 = clampNonNegative(snapshot.vocabA1Mastered);
   const readingA1 = clampNonNegative(snapshot.readingA1Completed);
   const speakingLadders = clampNonNegative(snapshot.speakingLaddersWithRecordings);
 
-  const a1GrammarRemaining = Math.max(0, A1_CERTIFICATE_THRESHOLDS.grammarA1 - grammarA1);
-  const a1VocabRemaining = Math.max(0, A1_CERTIFICATE_THRESHOLDS.vocabA1 - vocabA1);
-  const a1ReadingRemaining = Math.max(0, A1_CERTIFICATE_THRESHOLDS.readingA1 - readingA1);
+  const a1GrammarRemaining = Math.max(0, thresholds.a1.grammarA1 - grammarA1);
+  const a1VocabRemaining = Math.max(0, thresholds.a1.vocabA1 - vocabA1);
+  const a1ReadingRemaining = Math.max(0, thresholds.a1.readingA1 - readingA1);
   const a1SpeakingRemaining = Math.max(
     0,
-    A1_CERTIFICATE_THRESHOLDS.speakingLadders - speakingLadders,
+    thresholds.a1.speakingLadders - speakingLadders,
   );
 
   const a1Requirements: CertificateRequirement[] = [
@@ -323,7 +325,7 @@ export function evaluateCertificates(
       labelEn: 'A1 Grammar Units (≥1 Crown)',
       labelTr: 'A1 Dilbilgisi Üniteleri (≥1 Taç)',
       current: grammarA1,
-      target: A1_CERTIFICATE_THRESHOLDS.grammarA1,
+      target: thresholds.a1.grammarA1,
       remaining: a1GrammarRemaining,
       met: a1GrammarRemaining === 0,
     },
@@ -332,7 +334,7 @@ export function evaluateCertificates(
       labelEn: 'A1 Words Mastered (Box ≥3)',
       labelTr: 'Ustalaşılan A1 Kelimeler (Kutu ≥3)',
       current: vocabA1,
-      target: A1_CERTIFICATE_THRESHOLDS.vocabA1,
+      target: thresholds.a1.vocabA1,
       remaining: a1VocabRemaining,
       met: a1VocabRemaining === 0,
     },
@@ -341,7 +343,7 @@ export function evaluateCertificates(
       labelEn: 'A1 Reading Passages Completed',
       labelTr: 'Tamamlanan A1 Okuma Parçaları',
       current: readingA1,
-      target: A1_CERTIFICATE_THRESHOLDS.readingA1,
+      target: thresholds.a1.readingA1,
       remaining: a1ReadingRemaining,
       met: a1ReadingRemaining === 0,
     },
@@ -350,7 +352,7 @@ export function evaluateCertificates(
       labelEn: 'Speaking Ladders Recorded',
       labelTr: 'Kayıt Yapılan Konuşma Merdivenleri',
       current: speakingLadders,
-      target: A1_CERTIFICATE_THRESHOLDS.speakingLadders,
+      target: thresholds.a1.speakingLadders,
       remaining: a1SpeakingRemaining,
       met: a1SpeakingRemaining === 0,
     },
@@ -374,12 +376,12 @@ export function evaluateCertificates(
   const vocabTotal = clampNonNegative(snapshot.vocabTotalMastered);
   const readingA2 = clampNonNegative(snapshot.readingA2Completed);
 
-  const a2GrammarRemaining = Math.max(0, A2_CERTIFICATE_THRESHOLDS.grammarA2 - grammarA2);
-  const a2VocabRemaining = Math.max(0, A2_CERTIFICATE_THRESHOLDS.vocabTotal - vocabTotal);
-  const a2ReadingRemaining = Math.max(0, A2_CERTIFICATE_THRESHOLDS.readingA2 - readingA2);
+  const a2GrammarRemaining = Math.max(0, thresholds.a2.grammarA2 - grammarA2);
+  const a2VocabRemaining = Math.max(0, thresholds.a2.vocabTotal - vocabTotal);
+  const a2ReadingRemaining = Math.max(0, thresholds.a2.readingA2 - readingA2);
   const a2SpeakingRemaining = Math.max(
     0,
-    A2_CERTIFICATE_THRESHOLDS.speakingLadders - speakingLadders,
+    thresholds.a2.speakingLadders - speakingLadders,
   );
 
   const a2Requirements: CertificateRequirement[] = [
@@ -397,7 +399,7 @@ export function evaluateCertificates(
       labelEn: 'A2 Grammar Units (≥1 Crown)',
       labelTr: 'A2 Dilbilgisi Üniteleri (≥1 Taç)',
       current: grammarA2,
-      target: A2_CERTIFICATE_THRESHOLDS.grammarA2,
+      target: thresholds.a2.grammarA2,
       remaining: a2GrammarRemaining,
       met: a2GrammarRemaining === 0,
     },
@@ -406,7 +408,7 @@ export function evaluateCertificates(
       labelEn: 'Total Words Mastered (Box ≥3)',
       labelTr: 'Toplam Ustalaşılan Kelime (Kutu ≥3)',
       current: vocabTotal,
-      target: A2_CERTIFICATE_THRESHOLDS.vocabTotal,
+      target: thresholds.a2.vocabTotal,
       remaining: a2VocabRemaining,
       met: a2VocabRemaining === 0,
     },
@@ -415,7 +417,7 @@ export function evaluateCertificates(
       labelEn: 'A2 Reading Passages Completed',
       labelTr: 'Tamamlanan A2 Okuma Parçaları',
       current: readingA2,
-      target: A2_CERTIFICATE_THRESHOLDS.readingA2,
+      target: thresholds.a2.readingA2,
       remaining: a2ReadingRemaining,
       met: a2ReadingRemaining === 0,
     },
@@ -424,7 +426,7 @@ export function evaluateCertificates(
       labelEn: 'Speaking Ladders Recorded',
       labelTr: 'Kayıt Yapılan Konuşma Merdivenleri',
       current: speakingLadders,
-      target: A2_CERTIFICATE_THRESHOLDS.speakingLadders,
+      target: thresholds.a2.speakingLadders,
       remaining: a2SpeakingRemaining,
       met: a2SpeakingRemaining === 0,
     },
@@ -486,8 +488,9 @@ export function evaluateUnlockedStickers(
   snapshot: StudentProgressSnapshot,
   existingIds: ReadonlySet<string>,
   catalog: readonly StickerItem[] = STICKER_CATALOG,
+  thresholds?: CourseCertificateThresholds,
 ): string[] {
-  const certs = evaluateCertificates(snapshot);
+  const certs = evaluateCertificates(snapshot, thresholds);
   const newlyUnlocked: string[] = [];
 
   for (const sticker of catalog) {

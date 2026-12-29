@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { courseHref, useCourse } from '@/components/courses/CourseContext';
 import { ArrowRight, RefreshCw, Sparkles } from 'lucide-react';
 import type { VocabSet, VocabWord } from '@/content/types';
 import { computeGardenStats, type SrsRecord } from '@/lib/srs';
@@ -21,6 +22,7 @@ export function VocabGarden({
   dueCount = 0,
   onReviewDue,
 }: VocabGardenProps) {
+  const { courseId } = useCourse();
   const { turkishHelp } = useStudentPreferences();
   const stats = computeGardenStats(words, srsMap);
 
@@ -46,7 +48,7 @@ export function VocabGarden({
               <span>Leitner 5-Box Mastery</span>
             </p>
             <h1 className="mt-2 text-3xl font-black text-purple-950">
-              🌸 500-Word Garden
+              🌸 {words.length}-Word Garden
             </h1>
             {turkishHelp ? (
               <p className="mt-1 text-sm font-bold text-rose-800">
@@ -126,7 +128,7 @@ export function VocabGarden({
             return (
               <Link
                 key={set.id}
-                href={`/learn/vocab/${set.id}`}
+                href={courseHref(`/learn/vocab/${set.id}`, courseId)}
                 className="group flex flex-col justify-between rounded-3xl border-2 border-emerald-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
               >
                 <div>

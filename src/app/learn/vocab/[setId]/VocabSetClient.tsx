@@ -12,6 +12,7 @@ import {
 import { LunaMascot } from '@/components/luna/LunaMascot';
 import { StudentTopBar } from '@/components/student/StudentTopBar';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
+import { courseHref, useCourse } from '@/components/courses/CourseContext';
 import {
   VocabSessionPlayer,
   type VocabSessionSummary,
@@ -74,10 +75,11 @@ export function VocabSetClient({
   poolWords,
   isDueMode = false,
 }: VocabSetClientProps) {
+  const { courseId, isDemo, studentId } = useCourse();
   const { turkishHelp } = useStudentPreferences();
 
   const [header, setHeader] = useState<StudentVocabHeaderState>({
-    isDemo: true,
+    isDemo,
     stars: 0,
     streakDays: 0,
     streakFreezeAvailable: true,
@@ -103,7 +105,7 @@ export function VocabSetClient({
 
   useEffect(() => {
     let active = true;
-    void fetchStudentVocabProgress().then((loaded) => {
+    void fetchStudentVocabProgress(courseId, isDemo, studentId).then((loaded) => {
       if (!active) return;
       setHeader(loaded.header);
       setSrsMap(loaded.srsMap);
@@ -119,7 +121,7 @@ export function VocabSetClient({
     return () => {
       active = false;
     };
-  }, [poolWords]);
+  }, [poolWords, courseId, isDemo, studentId]);
 
   const miniGameItems = useMemo(
     () => buildMiniGameItems(sessionWords),
@@ -162,7 +164,7 @@ export function VocabSetClient({
     setMiniGameResult(null);
 
     if (header.isDemo) {
-      saveDemoSrsMap(updatedMap);
+      saveDemoSrsMap(updatedMap, courseId, studentId);
     }
 
     setHeader((prev) => ({
@@ -173,8 +175,10 @@ export function VocabSetClient({
     const outcome = await syncVocabReviewBatch({
       reviews,
       isDemo: header.isDemo,
+      courseId,
+      studentId,
       onDemoFallback: () => {
-        saveDemoSrsMap(updatedMap);
+        saveDemoSrsMap(updatedMap, courseId, studentId);
         setHeader((prev) => ({ ...prev, isDemo: true }));
       },
     });
@@ -207,7 +211,7 @@ export function VocabSetClient({
       <main className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
-            href="/learn/vocab"
+            href={courseHref('/learn/vocab', courseId)}
             className="inline-flex min-h-11 items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface px-4 font-label text-label-sm text-light-on-surface transition hover:border-light-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -268,7 +272,7 @@ export function VocabSetClient({
                       <span>Next 6 Words</span>
                     </button>
                     <Link
-                      href="/learn/vocab"
+                      href={courseHref('/learn/vocab', courseId)}
                       className="inline-flex min-h-12 items-center gap-2 rounded-2xl border-2 border-purple-200 bg-white px-6 text-sm font-black text-purple-950 transition hover:bg-purple-50"
                     >
                       <span>🌸 Back to 500-Word Garden</span>
@@ -333,7 +337,7 @@ export function VocabSetClient({
                   </button>
 
                   <Link
-                    href="/learn/vocab"
+                    href={courseHref('/learn/vocab', courseId)}
                     className="inline-flex min-h-12 items-center gap-2 rounded-2xl border-2 border-purple-200 bg-white px-5 text-sm font-black text-purple-950 transition hover:bg-purple-50"
                   >
                     <span>🌸 Garden Hub</span>

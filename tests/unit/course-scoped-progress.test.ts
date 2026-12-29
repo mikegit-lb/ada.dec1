@@ -62,6 +62,13 @@ describe('course-scoped activity', () => {
     const response = await postAttempts(new Request('http://localhost/api/student/attempts', { method: 'POST', body: JSON.stringify({ courseId: 'luna-a1-a2', events: [] }) }));
     expect(response.status).toBe(403);
   });
+  it('rejects queued writes owned by a different student session', async () => {
+    vi.spyOn(dbModule, 'getDb').mockReturnValue({} as DbClient);
+    vi.spyOn(sessionModule, 'getCurrentActor').mockResolvedValue({ kind: 'student', studentId: 'student-two', displayName: 'Ada', studentCode: 'ADA-1' });
+    const response = await postAttempts(new Request('http://localhost/api/student/attempts', { method: 'POST', headers: { 'X-Luna-Student-Id': 'student-one' }, body: JSON.stringify({ events: [] }) }));
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ error: expect.stringMatching(/different student/i) });
+  });
   it('rejects unauthenticated course writes', async () => {
     vi.spyOn(dbModule, 'getDb').mockReturnValue({} as DbClient);
     vi.spyOn(sessionModule, 'getCurrentActor').mockResolvedValue(null);

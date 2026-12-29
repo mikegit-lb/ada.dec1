@@ -4,7 +4,7 @@ import { getDb } from '@/db';
 import { readingReflections } from '@/db/schema';
 import { DEFAULT_COURSE_ID, getCoursePackage, resolveCourseTopic } from '@/content/courses/registry';
 import { assertStudentEnrolled } from '@/lib/courseware-service';
-import { AuthError, requireStudent } from '@/lib/auth/rbac';
+import { AuthError, assertOutboxOwner, requireStudent } from '@/lib/auth/rbac';
 import { getCurrentActor } from '@/lib/auth/session';
 
 const reflectionSchema = z.object({
@@ -22,6 +22,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const db = getDb();
     const actor = await getCurrentActor(db);
     const student = requireStudent(actor);
+    assertOutboxOwner(request, student.studentId);
 
     let body: unknown;
     try {

@@ -15,6 +15,7 @@ import {
 } from '@/lib/audio-storage';
 import {
   AuthError,
+  assertOutboxOwner,
   assertCanAccessStudent,
   requireStudent,
 } from '@/lib/auth/rbac';
@@ -36,6 +37,7 @@ export async function GET(request: Request): Promise<NextResponse> {
     if (!actor) {
       return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
     }
+    if (actor.kind === 'student') assertOutboxOwner(request, actor.studentId);
 
     const url = new URL(request.url);
     const requestedStudentId =
@@ -77,6 +79,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     const db = getDb();
     const actor = await getCurrentActor(db);
     const student = requireStudent(actor);
+    assertOutboxOwner(request, student.studentId);
 
     let formData: FormData;
     try {

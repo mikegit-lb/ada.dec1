@@ -32,8 +32,21 @@ describe('IndexedDB / Memory Wi-Fi outbox retry queue', () => {
       sentForm = init?.body as FormData;
       return { status: 201 } as Response;
     });
-    await sender({ id: 'rec', kind: 'recording', createdAt: 0, attempts: 0, payload: { courseId: 'course-two', audio: new Blob(['audio'], { type: 'audio/webm' }), ladderId: 'l1', rungIndex: 1, promptText: 'Hello', durationMs: 1000 } });
+    await sender({ id: 'rec', studentId: 'student-one', kind: 'recording', createdAt: 0, attempts: 0, payload: { courseId: 'course-two', audio: new Blob(['audio'], { type: 'audio/webm' }), ladderId: 'l1', rungIndex: 1, promptText: 'Hello', durationMs: 1000 } });
     expect(sentForm?.get('courseId')).toBe('course-two');
+  });
+  it('never sends old queued activity whose student is unknown', async () => {
+    const fetcher = vi.fn();
+    const sender = createDefaultOutboxSender(fetcher);
+    const result = await sender(makeItem('legacy', 'attempts', 0));
+    expect(result.status).toBe(403);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+  it('attaches the owning student to queued retries', async () => {
+    const fetcher = vi.fn().mockResolvedValue({ status: 200 });
+    const sender = createDefaultOutboxSender(fetcher);
+    await sender({ ...makeItem('owned', 'attempts', 0), studentId: 'student-one' });
+    expect(fetcher).toHaveBeenCalledWith('/api/student/attempts', expect.objectContaining({ headers: expect.objectContaining({ 'X-Luna-Student-Id': 'student-one' }) }));
   });
   it('removes only succeeded (2xx/409) items on partial failure and retries remaining item cleanly without duplicates', async () => {
     const store = new MemoryOutboxStore();

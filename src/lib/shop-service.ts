@@ -19,7 +19,7 @@ import {
   type ActiveAssignment,
 } from '@/lib/gamification';
 import { buildStudentSnapshotFromRows } from '@/lib/progress-service';
-import { DEFAULT_COURSE_ID } from '@/content/courses/registry';
+import { DEFAULT_COURSE_ID, getCoursePackage } from '@/content/courses/registry';
 
 const roomConfigPatchSchema = z
   .object({
@@ -304,7 +304,7 @@ export async function getStudentToday(
     xp: student.xp,
     dueVocabCount,
     rank: getExplorerRankProgress(student.xp),
-    certificates: evaluateCertificates(snapshot),
+    certificates: evaluateCertificates(snapshot, getCoursePackage(courseId)?.certificateThresholds),
   };
 }
 

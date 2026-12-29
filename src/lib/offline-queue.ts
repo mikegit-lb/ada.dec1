@@ -6,6 +6,7 @@ export type OutboxItemKind = 'attempts' | 'vocab_review' | 'recording';
 
 export interface OutboxItem {
   id: string;
+  studentId?: string;
   kind: OutboxItemKind;
   payload: unknown;
   createdAt: number;
@@ -261,6 +262,8 @@ export function createDefaultOutboxSender(
   fetchImpl: typeof fetch = fetch,
 ): OutboxSender {
   return async (item: OutboxItem): Promise<OutboxSendResult> => {
+    // Older queued items cannot be safely attributed on a shared device.
+    if (!item.studentId) return { status: 403 };
     if (item.kind === 'recording') {
       if (!isRecordingOutboxPayload(item.payload)) {
         return { status: 400 };
@@ -277,6 +280,7 @@ export function createDefaultOutboxSender(
       }
       const res = await fetchImpl('/api/recordings', {
         method: 'POST',
+        headers: { 'X-Luna-Student-Id': item.studentId },
         body: formData,
       });
       return { status: res.status };
@@ -289,7 +293,7 @@ export function createDefaultOutboxSender(
 
     const res = await fetchImpl(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', 'X-Luna-Student-Id': item.studentId },
       body: JSON.stringify(item.payload),
     });
     return { status: res.status };
@@ -304,6 +308,7 @@ export interface UseOfflineSyncOptions {
 export interface UseOfflineSyncResult {
   isOnline: boolean;
   pendingCount: number;
+  unattributedCount: number;
   isSyncing: boolean;
   flushNow: () => Promise<FlushOutboxResult>;
   enqueueAndFlush: (item: OutboxItem) => Promise<FlushOutboxResult>;
@@ -320,6 +325,7 @@ export function useOfflineSync(
     typeof navigator === 'undefined' ? true : navigator.onLine,
   );
   const [pendingCount, setPendingCount] = useState<number>(0);
+  const [unattributedCount, setUnattributedCount] = useState<number>(0);
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
 
   useEffect(() => {
@@ -334,6 +340,7 @@ export function useOfflineSync(
   const refreshCount = useCallback(async () => {
     const rows = await storeRef.current.list();
     setPendingCount(rows.length);
+    setUnattributedCount(rows.filter(item => !item.studentId).length);
   }, []);
 
   const flushNow = useCallback(async (): Promise<FlushOutboxResult> => {
@@ -345,13 +352,13 @@ export function useOfflineSync(
     setIsSyncing(true);
     try {
       const result = await flushOutbox(senderRef.current, storeRef.current);
-      setPendingCount(result.remaining);
+      await refreshCount();
       return result;
     } finally {
       inFlightRef.current = false;
       setIsSyncing(false);
     }
-  }, []);
+  }, [refreshCount]);
 
   const enqueueAndFlush = useCallback(
     async (item: OutboxItem): Promise<FlushOutboxResult> => {
@@ -402,6 +409,7 @@ export function useOfflineSync(
   return {
     isOnline,
     pendingCount,
+    unattributedCount,
     isSyncing,
     flushNow,
     enqueueAndFlush,

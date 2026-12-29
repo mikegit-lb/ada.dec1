@@ -849,7 +849,7 @@ export async function getStudentDashboardOverview(
     xp: student.xp,
   };
 
-  const certificates = evaluateCertificates(progressSnapshot);
+  const certificates = evaluateCertificates(progressSnapshot, course.certificateThresholds);
 
   // Weekly activity estimate: ~0.5 min per exercise attempt + recording durations in last 7 days
   const weeklyRecordingMinutes = recordingRows
@@ -907,7 +907,7 @@ export async function getStudentDashboardOverview(
     streakDays: student.streakDays,
     weeklyActivityMinutes,
     unreviewedRecordingsCount,
-    grammarWorlds: GRAMMAR_WORLDS,
+    grammarWorlds: course.grammarWorlds.filter(world => grammarUnits.some(unit => unit.world === world.world)),
     grammarGrid,
     vocabSets,
     trickyWords,

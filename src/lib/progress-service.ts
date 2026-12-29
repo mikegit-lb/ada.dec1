@@ -556,7 +556,7 @@ export async function recordStudentAttempts(
         speakingRecordingRows: allRecordings,
       }, courseId);
 
-      newlyUnlockedStickers = evaluateUnlockedStickers(snapshot, existingStickerIds);
+      newlyUnlockedStickers = evaluateUnlockedStickers(snapshot, existingStickerIds, undefined, getCoursePackage(courseId)?.certificateThresholds);
       if (newlyUnlockedStickers.length > 0) {
         await tx
           .insert(studentUnlocks)
@@ -806,7 +806,7 @@ export async function recordVocabReviews(
         speakingRecordingRows: allRecordings,
       }, courseId);
 
-      newlyUnlockedStickers = evaluateUnlockedStickers(snapshot, existingStickerIds);
+      newlyUnlockedStickers = evaluateUnlockedStickers(snapshot, existingStickerIds, undefined, getCoursePackage(courseId)?.certificateThresholds);
       if (newlyUnlockedStickers.length > 0) {
         await tx
           .insert(studentUnlocks)
@@ -916,7 +916,7 @@ export async function getStudentProgressSummary(
     vocabSrs: vocabRows,
     unlockedStickers,
     unlockedShopItems,
-    certificates: evaluateCertificates(snapshot),
+    certificates: evaluateCertificates(snapshot, getCoursePackage(courseId)?.certificateThresholds),
     rank: getExplorerRankProgress(student.xp),
   };
 }

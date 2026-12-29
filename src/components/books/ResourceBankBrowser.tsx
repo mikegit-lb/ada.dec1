@@ -19,6 +19,7 @@ import {
 } from '@/content/types';
 import { STORYBOOK_CATEGORY_META } from '@/content/storybooks';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
+import { courseHref, courseStorageKey, useCourse } from '@/components/courses/CourseContext';
 
 export const STORYBOOKS_READ_STORAGE_KEY = 'luna_storybooks_read_v3';
 
@@ -26,10 +27,10 @@ export interface ResourceBankBrowserProps {
   books: readonly Storybook[];
 }
 
-function readCompletedBookIds(): string[] {
+function readCompletedBookIds(courseId: string, studentId?: string): string[] {
   if (typeof window === 'undefined') return [];
   try {
-    const raw = window.localStorage.getItem(STORYBOOKS_READ_STORAGE_KEY);
+    const raw = window.localStorage.getItem(courseStorageKey(STORYBOOKS_READ_STORAGE_KEY, courseId, studentId));
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
@@ -40,6 +41,7 @@ function readCompletedBookIds(): string[] {
 }
 
 export function ResourceBankBrowser({ books }: ResourceBankBrowserProps) {
+  const { courseId, studentId } = useCourse();
   const { turkishHelp } = useStudentPreferences();
   const [selectedLevel, setSelectedLevel] = useState<'ALL' | CefrLevel>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<
@@ -49,8 +51,8 @@ export function ResourceBankBrowser({ books }: ResourceBankBrowserProps) {
   const [completedIds, setCompletedIds] = useState<string[]>([]);
 
   useEffect(() => {
-    setCompletedIds(readCompletedBookIds());
-  }, []);
+    setCompletedIds(readCompletedBookIds(courseId, studentId));
+  }, [courseId, studentId]);
 
   const completedSet = useMemo(() => new Set(completedIds), [completedIds]);
 
@@ -289,7 +291,7 @@ export function ResourceBankBrowser({ books }: ResourceBankBrowserProps) {
                   {/* Book Footer CTA */}
                   <footer className="flex items-center justify-between border-t border-light-outline-variant px-gutter-md py-gutter-sm">
                     <Link
-                      href={`/learn/books/${book.slug}`}
+                      href={courseHref(`/learn/books/${book.slug}`, courseId)}
                       className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-light-primary px-4 py-1.5 font-label text-label-sm text-light-on-primary transition-colors hover:bg-light-primary-container"
                     >
                       <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -324,7 +326,7 @@ export function ResourceBankBrowser({ books }: ResourceBankBrowserProps) {
             }}
             className="cursor-pointer rounded-full bg-light-primary px-gutter-lg py-gutter-sm font-label text-label-lg text-light-on-primary"
           >
-            Show all 15 storybooks
+            Show all {books.length} storybooks
           </button>
         </div>
       )}

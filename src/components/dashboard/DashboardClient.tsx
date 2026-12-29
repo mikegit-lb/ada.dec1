@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type {
   DashboardOverview,
@@ -15,6 +15,7 @@ import { PrintableReport } from './PrintableReport';
 import { ReadingReflectionsTab } from './ReadingReflectionsTab';
 import { SpeakingReviewTab } from './SpeakingReviewTab';
 import { VocabTrackerTab } from './VocabTrackerTab';
+import { courseHref, DEFAULT_COURSE_ID } from '@/lib/course-navigation';
 
 type DashboardTabId = 'overview' | 'grammar' | 'vocab' | 'speaking' | 'reading' | 'focus';
 
@@ -28,12 +29,13 @@ interface DashboardClientProps {
   initialStudents: StudentSummary[];
   initialOverview: DashboardOverview | null;
   initialMistakes: MistakeEntry[];
+  availableCourses?: readonly { id: string; titleEn: string }[];
 }
 
 const TABS: ReadonlyArray<{ id: DashboardTabId; label: string }> = [
   { id: 'overview', label: 'Overview' },
   { id: 'grammar', label: 'Grammar & Mistakes' },
-  { id: 'vocab', label: '500 Words' },
+  { id: 'vocab', label: 'Vocabulary' },
   { id: 'speaking', label: 'Speaking Review' },
   { id: 'reading', label: 'Reading & Writing' },
   { id: 'focus', label: 'Focus & Rewards' },
@@ -44,6 +46,7 @@ export function DashboardClient({
   initialStudents,
   initialOverview,
   initialMistakes,
+  availableCourses = [{ id: DEFAULT_COURSE_ID, titleEn: 'Luna’s English Adventure A1–A2' }],
 }: DashboardClientProps) {
   const router = useRouter();
   const [studentsList, setStudentsList] = useState<StudentSummary[]>(initialStudents);
@@ -54,35 +57,87 @@ export function DashboardClient({
   const [mistakes, setMistakes] = useState<MistakeEntry[]>(initialMistakes);
   const [activeTab, setActiveTab] = useState<DashboardTabId>('overview');
   const [loading, setLoading] = useState(false);
+  const [selectedCourseId, setSelectedCourseId] = useState(initialOverview?.courseId ?? DEFAULT_COURSE_ID);
+  const [enrolledIds, setEnrolledIds] = useState<string[]>([initialOverview?.courseId ?? DEFAULT_COURSE_ID]);
+  const [courseToAdd, setCourseToAdd] = useState('');
+  const [courseError, setCourseError] = useState<string | null>(null);
+  const requestVersion = useRef(0);
+  const enrollmentVersion = useRef(0);
+  const studentIdRef = useRef(selectedStudentId);
 
   // First-time student creation when guardian has 0 students
   const [firstName, setFirstName] = useState('');
   const [firstPin, setFirstPin] = useState('');
   const [firstErr, setFirstErr] = useState<string | null>(null);
 
-  const loadStudentData = useCallback(async (studentId: string) => {
+  const loadStudentData = useCallback(async (studentId: string, courseId: string) => {
+    const version = ++requestVersion.current;
     setLoading(true);
+    setCourseError(null);
     try {
       const [overviewRes, mistakesRes] = await Promise.all([
-        fetch(`/api/dashboard/students/${encodeURIComponent(studentId)}/overview`),
-        fetch(`/api/dashboard/students/${encodeURIComponent(studentId)}/mistakes`),
+        fetch(courseHref(`/api/dashboard/students/${encodeURIComponent(studentId)}/overview`, courseId)),
+        fetch(courseHref(`/api/dashboard/students/${encodeURIComponent(studentId)}/mistakes`, courseId)),
       ]);
-      if (overviewRes.ok) {
-        const nextOverview = (await overviewRes.json()) as DashboardOverview;
-        setOverview(nextOverview);
-      }
-      if (mistakesRes.ok) {
-        const data = (await mistakesRes.json()) as { mistakes: MistakeEntry[] };
-        setMistakes(data.mistakes);
+      if (!overviewRes.ok || !mistakesRes.ok) throw new Error('Could not load course progress');
+      const [nextOverview, data] = await Promise.all([
+        overviewRes.json() as Promise<DashboardOverview>,
+        mistakesRes.json() as Promise<{ mistakes: MistakeEntry[] }>,
+      ]);
+      if (version !== requestVersion.current) return;
+      setOverview(nextOverview);
+      setMistakes(data.mistakes);
+    } catch {
+      if (version === requestVersion.current) {
+        setOverview(null);
+        setMistakes([]);
+        setCourseError('Unable to load progress for this course.');
       }
     } finally {
-      setLoading(false);
+      if (version === requestVersion.current) setLoading(false);
     }
   }, []);
 
+  useEffect(() => {
+    if (!selectedStudentId) return;
+    let active = true;
+    const version = ++enrollmentVersion.current;
+    fetch(`/api/dashboard/students/${encodeURIComponent(selectedStudentId)}/courses`)
+      .then(async response => response.ok ? response.json() : null)
+      .then((data: { courses?: Array<{ courseId: string }> } | null) => {
+        if (active && version === enrollmentVersion.current && data?.courses) setEnrolledIds(data.courses.map(course => course.courseId));
+      }).catch(() => { if (active) setCourseError('Unable to load course enrollments.'); });
+    return () => { active = false; };
+  }, [selectedStudentId]);
+
   const handleSelectStudent = async (nextId: string) => {
+    studentIdRef.current = nextId;
     setSelectedStudentId(nextId);
-    await loadStudentData(nextId);
+    setSelectedCourseId(DEFAULT_COURSE_ID);
+    setEnrolledIds([DEFAULT_COURSE_ID]);
+    await loadStudentData(nextId, DEFAULT_COURSE_ID);
+  };
+
+  const handleSelectCourse = async (courseId: string) => {
+    setSelectedCourseId(courseId);
+    await loadStudentData(selectedStudentId, courseId);
+  };
+
+  const handleEnroll = async () => {
+    if (!selectedStudentId || !courseToAdd) return;
+    const targetStudentId = selectedStudentId;
+    setCourseError(null);
+    try {
+      const res = await fetch(`/api/dashboard/students/${encodeURIComponent(targetStudentId)}/courses`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ courseId: courseToAdd }),
+      });
+      if (studentIdRef.current !== targetStudentId) return;
+      if (!res.ok) { setCourseError('Unable to add this course.'); return; }
+      enrollmentVersion.current += 1;
+      setEnrolledIds(previous => [...new Set([...previous, courseToAdd])]);
+      setCourseToAdd('');
+      await handleSelectCourse(courseToAdd);
+    } catch { setCourseError('Unable to add this course.'); }
   };
 
   const handleRefreshMistakes = async (filters: {
@@ -93,6 +148,7 @@ export function DashboardClient({
     const params = new URLSearchParams();
     if (filters.topicType) params.set('topicType', filters.topicType);
     if (filters.topicId) params.set('topicId', filters.topicId);
+    params.set('courseId', selectedCourseId);
     const res = await fetch(
       `/api/dashboard/students/${encodeURIComponent(selectedStudentId)}/mistakes?${params.toString()}`,
     );
@@ -108,8 +164,11 @@ export function DashboardClient({
       const data = (await listRes.json()) as { students: StudentSummary[] };
       setStudentsList(data.students);
     }
+    studentIdRef.current = newStudentId;
     setSelectedStudentId(newStudentId);
-    await loadStudentData(newStudentId);
+    setSelectedCourseId(DEFAULT_COURSE_ID);
+    setEnrolledIds([DEFAULT_COURSE_ID]);
+    await loadStudentData(newStudentId, DEFAULT_COURSE_ID);
   };
 
   const handleFirstStudentSubmit = async (e: React.FormEvent) => {
@@ -171,6 +230,11 @@ export function DashboardClient({
                 </select>
               </label>
             )}
+            {studentsList.length > 0 && <label className="flex items-center gap-2 text-xs font-medium text-slate-600">Course:
+              <select aria-label="Select course" value={selectedCourseId} onChange={e => void handleSelectCourse(e.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm">
+                {availableCourses.filter(course => enrolledIds.includes(course.id)).map(course => <option key={course.id} value={course.id}>{course.titleEn}</option>)}
+              </select>
+            </label>}
 
             <button
               type="button"
@@ -216,7 +280,16 @@ export function DashboardClient({
 
       {/* Main Content */}
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 print:hidden">
-        {!overview ? (
+        {studentsList.length > 0 && availableCourses.some(course => !enrolledIds.includes(course.id)) && <div className="mb-4 flex flex-wrap gap-2 rounded-xl border bg-white p-3">
+          <select aria-label="Course to add" value={courseToAdd} onChange={event => setCourseToAdd(event.target.value)} className="rounded border px-2 py-1"><option value="">Choose a course</option>{availableCourses.filter(course => !enrolledIds.includes(course.id)).map(course => <option key={course.id} value={course.id}>{course.titleEn}</option>)}</select>
+          <button type="button" disabled={!courseToAdd} onClick={() => void handleEnroll()} className="rounded bg-indigo-700 px-3 py-1 font-semibold text-white disabled:opacity-50">Add course</button>
+        </div>}
+        {courseError && <p role="alert" className="mb-4 text-rose-700">{courseError}</p>}
+        {loading ? (
+          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Loading student progress...</div>
+        ) : !overview && studentsList.length > 0 ? (
+          <p className="rounded-xl border bg-white p-6 text-slate-700">Choose an enrolled course to see student progress.</p>
+        ) : !overview ? (
           <section className="mx-auto max-w-md rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
             <h2 className="text-lg font-bold text-slate-900">Create Your First Student Profile</h2>
             <p className="mt-1 text-sm text-slate-600">
@@ -260,10 +333,6 @@ export function DashboardClient({
               </button>
             </form>
           </section>
-        ) : loading ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-            Loading student progress...
-          </div>
         ) : (
           <>
             {activeTab === 'overview' && (
@@ -281,14 +350,14 @@ export function DashboardClient({
               <SpeakingReviewTab
                 studentId={overview.student.id}
                 recordings={overview.recordings}
-                onRefresh={() => loadStudentData(overview.student.id)}
+                onRefresh={() => loadStudentData(overview.student.id, selectedCourseId)}
               />
             )}
             {activeTab === 'reading' && <ReadingReflectionsTab overview={overview} />}
             {activeTab === 'focus' && (
               <FocusRewardsTab
                 overview={overview}
-                onRefresh={() => loadStudentData(overview.student.id)}
+                onRefresh={() => loadStudentData(overview.student.id, selectedCourseId)}
                 onStudentCreated={handleStudentCreated}
               />
             )}

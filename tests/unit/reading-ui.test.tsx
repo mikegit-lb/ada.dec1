@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom/vitest';
+import { CourseProvider } from '@/components/courses/CourseContext';
 import * as voiceAssist from '@/lib/voice-assist';
 import { StudentPreferencesProvider } from '@/components/student/StudentPreferencesContext';
 import { ReadingPlayer } from '@/components/reading/ReadingPlayer';
@@ -17,6 +18,15 @@ afterEach(() => {
 const FIRST_PASSAGE = READING_PASSAGES[0]!;
 
 describe('ReadingPlayer: glossary popover, sentence-synced audio & reflection form', () => {
+  it('keeps a demo reflection local without making a write request', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    render(<StudentPreferencesProvider><CourseProvider courseId="luna-a1-a2" isDemo={true}><ReadingPlayer passage={FIRST_PASSAGE} /></CourseProvider></StudentPreferencesProvider>);
+    fireEvent.change(screen.getByLabelText(/your reflection/i), { target: { value: 'A lovely story' } });
+    fireEvent.click(screen.getByRole('button', { name: /save my reflection/i }));
+    expect(await screen.findByText(/saved in demo mode/i)).toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
   it('opens an inline Turkish glossary popover when clicking a highlighted word without navigating away', () => {
     render(
       <StudentPreferencesProvider>
@@ -104,6 +114,7 @@ describe('ReadingPlayer: glossary popover, sentence-synced audio & reflection fo
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            courseId: 'luna-a1-a2',
             passageId: FIRST_PASSAGE.id,
             responseText: 'I love kittens too!',
           }),

@@ -11,6 +11,7 @@ import {
   type ReadingTheme,
 } from '@/content/types';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
+import { courseHref, courseStorageKey, useCourse } from '@/components/courses/CourseContext';
 import {
   READING_CROWNS_STORAGE_KEY,
   READING_THEME_META,
@@ -22,6 +23,7 @@ export interface ReadingLibraryBrowserProps {
 
 export function ReadingLibraryBrowser({ passages }: ReadingLibraryBrowserProps) {
   const { turkishHelp } = useStudentPreferences();
+  const { courseId, studentId, isDemo } = useCourse();
   const [levelFilter, setLevelFilter] = useState<'ALL' | CefrLevel>('ALL');
   const [themeFilter, setThemeFilter] = useState<'ALL' | ReadingTheme>('ALL');
   const [crownsByPassage, setCrownsByPassage] = useState<Record<string, number>>(
@@ -30,7 +32,7 @@ export function ReadingLibraryBrowser({ passages }: ReadingLibraryBrowserProps) 
 
   useEffect(() => {
     try {
-      const raw = window.localStorage.getItem(READING_CROWNS_STORAGE_KEY);
+      const raw = window.localStorage.getItem(courseStorageKey(READING_CROWNS_STORAGE_KEY, courseId, studentId));
       if (!raw) return;
       const parsed: unknown = JSON.parse(raw);
       if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
@@ -39,7 +41,24 @@ export function ReadingLibraryBrowser({ passages }: ReadingLibraryBrowserProps) 
     } catch {
       // Ignore localStorage unavailability.
     }
-  }, []);
+  }, [courseId, studentId]);
+
+  useEffect(() => {
+    if (isDemo || !studentId) return;
+    let active = true;
+    fetch(courseHref('/api/student/progress', courseId), { headers: { 'X-Luna-Student-Id': studentId } }).then(response => response.ok ? response.json() : null).then((data: { topicProgress?: Array<{ topicType: string; topicId: string; crowns: number }> } | null) => {
+      if (!active || !Array.isArray(data?.topicProgress)) return;
+      setCrownsByPassage(previous => {
+        const next = { ...previous };
+        for (const row of data.topicProgress ?? []) {
+          const passage = row.topicType === 'reading' ? passages.find(item => item.id === row.topicId || item.slug === row.topicId) : undefined;
+          if (passage && typeof row.crowns === 'number') next[passage.id] = Math.max(next[passage.id] ?? 0, row.crowns);
+        }
+        return next;
+      });
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [courseId, studentId, isDemo, passages]);
 
   const filtered = useMemo(() => {
     return passages.filter((p) => {
@@ -59,7 +78,7 @@ export function ReadingLibraryBrowser({ passages }: ReadingLibraryBrowserProps) 
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-light-surface px-3 py-1 font-mono text-mono-sm text-light-primary uppercase">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>24 Open Stories · A1 &amp; A2</span>
+              <span>{passages.length} Open Stories · A1 &amp; A2</span>
             </p>
             {turkishHelp ? (
               <p className="mt-2 font-label text-label-lg text-on-tint">
@@ -149,7 +168,7 @@ export function ReadingLibraryBrowser({ passages }: ReadingLibraryBrowserProps) 
             return (
               <Link
                 key={passage.id}
-                href={`/learn/reading/${passage.slug}`}
+                href={courseHref(`/learn/reading/${passage.slug}`, courseId)}
                 className="group flex flex-col justify-between rounded-3xl border-2 border-sky-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-400 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-600"
               >
                 <div>

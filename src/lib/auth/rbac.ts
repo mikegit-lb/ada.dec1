@@ -78,6 +78,11 @@ export function requireStudent(
   return actor;
 }
 
+export function assertOutboxOwner(request: Request, studentId: string): void {
+  const owner = request.headers.get('X-Luna-Student-Id');
+  if (owner && owner !== studentId) throw new AuthError(403, 'Queued activity belongs to a different student');
+}
+
 export async function assertCanAccessStudent(
   db: DbClient,
   actor: AuthActor,

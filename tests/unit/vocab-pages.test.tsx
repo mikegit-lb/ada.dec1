@@ -18,7 +18,12 @@ vi.mock('next/navigation', () => ({
   },
 }));
 
-import VocabGardenPage from '@/app/learn/vocab/page';
+vi.mock('@/lib/learner-course', async () => {
+  const { getCoursePackage } = await import('@/content/courses/registry');
+  return { getCourseForPage: async () => ({ course: getCoursePackage('luna-a1-a2')!, isDemo: false }) };
+});
+
+import VocabGardenPage from '@/app/learn/vocab/VocabGardenClient';
 import VocabSetPage, { generateStaticParams } from '@/app/learn/vocab/[setId]/page';
 import { syncVocabReviewBatch } from '@/app/learn/vocab/vocab-progress-client';
 
@@ -190,6 +195,7 @@ describe('500-Word Garden & Vocab Session Pages', () => {
 
     const outcome = await syncVocabReviewBatch({
       isDemo: false,
+      studentId: 'student-one',
       reviews: [
         {
           clientEventId: 'evt-1',
@@ -205,7 +211,7 @@ describe('500-Word Garden & Vocab Session Pages', () => {
       '/api/student/vocab-review',
       expect.objectContaining({
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Luna-Student-Id': 'student-one' },
       }),
     );
 
@@ -219,6 +225,7 @@ describe('500-Word Garden & Vocab Session Pages', () => {
 
     const demoOutcome = await syncVocabReviewBatch({
       isDemo: false,
+      studentId: 'student-one',
       onDemoFallback,
       reviews: [
         {
@@ -230,7 +237,7 @@ describe('500-Word Garden & Vocab Session Pages', () => {
       ],
     });
 
-    expect(demoOutcome).toBe('demo');
-    expect(onDemoFallback).toHaveBeenCalledTimes(1);
+    expect(demoOutcome).toBe('queued');
+    expect(onDemoFallback).not.toHaveBeenCalled();
   });
 });

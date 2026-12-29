@@ -1,10 +1,13 @@
 'use client';
 
+import { courseHref, courseStorageKey, DEFAULT_COURSE_ID } from '@/components/courses/CourseContext';
+
 import {
   enqueueOutboxItem,
+  createDefaultOutboxSender,
   flushOutbox,
+  getDefaultOutboxStore,
   type OutboxItem,
-  type OutboxSendResult,
 } from '@/lib/offline-queue';
 import type { LeitnerBox, SrsRecord } from '@/lib/srs';
 
@@ -95,14 +98,14 @@ function parseSrsRecord(raw: unknown): SrsRecord | null {
   };
 }
 
-export function loadDemoSrsMap(): Map<string, SrsRecord> {
+export function loadDemoSrsMap(courseId = DEFAULT_COURSE_ID, studentId?: string): Map<string, SrsRecord> {
   const map = new Map<string, SrsRecord>();
   if (typeof window === 'undefined' || !window.localStorage) {
     return map;
   }
 
   try {
-    const raw = window.localStorage.getItem(DEMO_SRS_STORAGE_KEY);
+    const raw = window.localStorage.getItem(courseStorageKey(DEMO_SRS_STORAGE_KEY, courseId, studentId));
     if (!raw) {
       return map;
     }
@@ -123,7 +126,7 @@ export function loadDemoSrsMap(): Map<string, SrsRecord> {
   return map;
 }
 
-export function saveDemoSrsMap(srsMap: ReadonlyMap<string, SrsRecord>): void {
+export function saveDemoSrsMap(srsMap: ReadonlyMap<string, SrsRecord>, courseId = DEFAULT_COURSE_ID, studentId?: string): void {
   if (typeof window === 'undefined' || !window.localStorage) {
     return;
   }
@@ -136,7 +139,7 @@ export function saveDemoSrsMap(srsMap: ReadonlyMap<string, SrsRecord>): void {
     lastReviewedAt: r.lastReviewedAt.toISOString(),
   }));
   try {
-    window.localStorage.setItem(DEMO_SRS_STORAGE_KEY, JSON.stringify(serialized));
+    window.localStorage.setItem(courseStorageKey(DEMO_SRS_STORAGE_KEY, courseId, studentId), JSON.stringify(serialized));
   } catch {
     // Ignore storage quota / private-browsing errors gracefully
   }
@@ -183,27 +186,30 @@ function readStringField(
   return undefined;
 }
 
-export async function fetchStudentVocabProgress(): Promise<LoadedVocabProgress> {
+export async function fetchStudentVocabProgress(courseId = DEFAULT_COURSE_ID, knownDemo?: boolean, studentId?: string): Promise<LoadedVocabProgress> {
   const fallback: LoadedVocabProgress = {
     header: {
-      isDemo: true,
+      isDemo: knownDemo ?? true,
       stars: 0,
       streakDays: 0,
       streakFreezeAvailable: true,
     },
-    srsMap: loadDemoSrsMap(),
+    srsMap: loadDemoSrsMap(courseId, studentId),
   };
 
-  if (typeof fetch !== 'function') {
+  if (knownDemo || typeof fetch !== 'function') {
     return fallback;
   }
 
   try {
-    const res = await fetch('/api/student/progress', {
+    const res = await fetch(courseHref('/api/student/progress', courseId), {
       method: 'GET',
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', ...(studentId ? { 'X-Luna-Student-Id': studentId } : {}) },
     });
 
+    if (res.status === 401) {
+      return { ...fallback, header: { ...fallback.header, isDemo: true } };
+    }
     if (!res.ok) {
       return fallback;
     }
@@ -252,6 +258,8 @@ export type VocabSyncOutcome = 'synced' | 'queued' | 'demo';
 export async function syncVocabReviewBatch(params: {
   reviews: readonly VocabReviewSubmissionItem[];
   isDemo: boolean;
+  courseId?: string;
+  studentId?: string;
   onDemoFallback?: () => void;
 }): Promise<VocabSyncOutcome> {
   if (params.reviews.length === 0) {
@@ -264,8 +272,9 @@ export async function syncVocabReviewBatch(params: {
 
   const outboxItem: OutboxItem = {
     id: generateClientEventId(),
+    studentId: params.studentId,
     kind: 'vocab_review',
-    payload: { reviews: params.reviews },
+    payload: { courseId: params.courseId ?? DEFAULT_COURSE_ID, reviews: params.reviews },
     createdAt: Date.now(),
     attempts: 0,
   };
@@ -276,35 +285,7 @@ export async function syncVocabReviewBatch(params: {
     return 'queued';
   }
 
-  let hitUnauthorized = false;
-
-  const sender = async (item: OutboxItem): Promise<OutboxSendResult> => {
-    const endpoint =
-      item.kind === 'vocab_review'
-        ? '/api/student/vocab-review'
-        : '/api/student/attempts';
-
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(item.payload),
-    });
-
-    if (res.status === 401 || res.status === 403) {
-      hitUnauthorized = true;
-      params.onDemoFallback?.();
-      // Remove from outbox cleanly so Demo Mode never loops retrying 401
-      return { status: 200 };
-    }
-
-    return { status: res.status };
-  };
-
-  const result = await flushOutbox(sender);
-
-  if (hitUnauthorized) {
-    return 'demo';
-  }
-
-  return result.remaining === 0 ? 'synced' : 'queued';
+  const store = getDefaultOutboxStore();
+  await flushOutbox(createDefaultOutboxSender(), store);
+  return (await store.list()).some(item => item.id === outboxItem.id) ? 'queued' : 'synced';
 }
