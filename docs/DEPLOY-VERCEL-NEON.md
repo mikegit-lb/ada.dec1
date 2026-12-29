@@ -32,7 +32,7 @@ From your local repository root (with `.env.local` configured or env vars export
 $env:DATABASE_URL="postgresql://neondb_owner:<password>@<host>/neondb?sslmode=require"
 $env:DATABASE_DRIVER="neon"
 
-# 1. Apply the 15-table Drizzle SQL schema migration
+# 1. Apply the Drizzle SQL migrations, including courseware backfills
 npx drizzle-kit migrate
 
 # 2. Seed initial Teacher/Parent + Student (Ada) accounts idempotently
@@ -49,6 +49,10 @@ npm run db:seed
 > **Alternative bootstrap via API:** If you skip `npm run db:seed`, set `BOOTSTRAP_ADMIN_SECRET` on Vercel and send a single `POST /api/auth/register` request with `{ email, password, displayName, role, bootstrapSecret }` while the `users` table is empty. Use this before public parent signup creates the first adult; after that the legacy endpoint requires a single-use invite code.
 
 Parents can register at `/signup/parent` and add their first student in the dashboard. Teachers register at `/signup/teacher` with a seven-day, single-use teacher invite created for a linked student in Focus & Rewards. Students use `/signup/student` for instructions and sign in with their adult-provided code and PIN or an adult-generated 15-minute pairing link.
+
+Apply migrations before deploying the course-aware app. The enrollment migration assigns existing students to `luna-a1-a2`; the activity migration assigns existing course records to that course and changes their uniqueness keys. Student-wide stars, XP, unlocks, and reward milestones remain shared. New students receive the default enrollment. Existing `/learn` links still select the default course, and `/courses` lists a learner's enrollments.
+
+Old offline queue entries without a recorded student ID remain on the originating device and do not replay automatically. New entries carry student and course IDs and are checked against the active student session before replay. Course manifests are source-controlled; their version is metadata, and activity resolves the currently registered version for its course ID.
 
 ---
 

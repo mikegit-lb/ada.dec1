@@ -26,7 +26,7 @@ For initial setup, the existing `POST /api/auth/register` bootstrap path accepts
 ## Tech Stack
 
 - **Framework:** Next.js 15 (App Router), React 19, TypeScript (`strict: true`), Tailwind CSS v4
-- **Database:** Neon Serverless Postgres (`@neondatabase/serverless` + local `pg` support) + Drizzle ORM (15 tables)
+- **Database:** Neon Serverless Postgres (`@neondatabase/serverless` + local `pg` support) + Drizzle ORM
 - **Validation & Testing:** Zod, Vitest, `@testing-library/react`, strict curriculum validator CLI (`npm run validate:content`)
 
 ---
@@ -51,6 +51,15 @@ npm run dev
 Open:
 - Student App (Demo Mode or Student Code + 4-digit PIN): `http://localhost:3000` (`/play-login`)
 - Parent & Teacher Portal: `http://localhost:3000/login` → `/dashboard`
+- Course selection: `http://localhost:3000/courses`
+
+## Course packages and enrollment
+
+The initial package, `luna-a1-a2` version 1, lives in `src/content/courses/luna-a1-a2/manifest.ts`. To add a course, create a `CoursePackage` under `src/content/courses/` with its own typed lesson catalogs, vocabulary words, grammar worlds, certificate thresholds, localized manifest, ordered modules, and stable topic IDs. Register the package in `src/content/courses/registry.ts`. The registry rejects duplicate course/module IDs and missing or duplicate module topic references. Run `npm test -- tests/unit/courseware-registry.test.ts` and validate the course data against the schemas in `src/content/types.ts`; the existing `npm run validate:content` command validates the Luna catalogs.
+
+Manifest versions are descriptive metadata in this release: enrollments and activity refer to a course ID and use its currently registered version. Existing students and their course activity are backfilled to `luna-a1-a2` by the migrations; newly created and seeded students receive that enrollment too. Parents and teachers can add registered courses to linked students from the dashboard. Learners see enrolled courses under `/courses`, while old `/learn` links default to the initial package. Stars, XP, unlocks, and reward milestones remain student-wide.
+
+New offline queue entries carry the student and course identity. Older queued items without a student identity remain on the device and are not replayed automatically, because their owner cannot be determined safely. The sync indicator flags these items. Existing server-stored progress is preserved by the migrations.
 
 ---
 
