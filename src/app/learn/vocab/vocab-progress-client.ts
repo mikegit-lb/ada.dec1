@@ -253,7 +253,7 @@ export function generateClientEventId(): string {
   return `vocab-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-export type VocabSyncOutcome = 'synced' | 'queued' | 'demo';
+export type VocabSyncOutcome = 'synced' | 'queued' | 'demo' | 'error';
 
 export async function syncVocabReviewBatch(params: {
   reviews: readonly VocabReviewSubmissionItem[];
@@ -279,13 +279,18 @@ export async function syncVocabReviewBatch(params: {
     attempts: 0,
   };
 
-  await enqueueOutboxItem(outboxItem);
+  try {
+    await enqueueOutboxItem(outboxItem);
 
   if (typeof navigator !== 'undefined' && navigator.onLine === false) {
     return 'queued';
   }
 
   const store = getDefaultOutboxStore();
-  await flushOutbox(createDefaultOutboxSender(), store);
-  return (await store.list()).some(item => item.id === outboxItem.id) ? 'queued' : 'synced';
+  let outcome: VocabSyncOutcome = 'queued';
+  await flushOutbox(createDefaultOutboxSender(), store, (item, result) => {
+    if (item.id === outboxItem.id) outcome = result === 'quarantined' ? 'error' : result;
+  });
+  return outcome;
+  } catch { return 'error'; }
 }

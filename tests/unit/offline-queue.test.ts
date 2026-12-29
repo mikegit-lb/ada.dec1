@@ -6,6 +6,7 @@ import {
   enqueueOutboxItem,
   flushOutbox,
   createDefaultOutboxSender,
+  attributeLegacyOutboxItem,
   useOfflineSync,
   type OutboxItem,
   type OutboxSender,
@@ -34,6 +35,14 @@ describe('IndexedDB / Memory Wi-Fi outbox retry queue', () => {
     });
     await sender({ id: 'rec', studentId: 'student-one', kind: 'recording', createdAt: 0, attempts: 0, payload: { courseId: 'course-two', audio: new Blob(['audio'], { type: 'audio/webm' }), ladderId: 'l1', rungIndex: 1, promptText: 'Hello', durationMs: 1000 } });
     expect(sentForm?.get('courseId')).toBe('course-two');
+    expect(sentForm?.get('clientRecordingId')).toBe('rec');
+  });
+  it('reports the outcome of each item without confusing a rejection for a save', async () => {
+    const store = new MemoryOutboxStore();
+    await store.enqueue(makeItem('bad', 'vocab_review', 0));
+    const outcomes: string[] = [];
+    await flushOutbox(async () => ({ status: 400 }), store, (item, outcome) => outcomes.push(`${item.id}:${outcome}`));
+    expect(outcomes).toEqual(['bad:quarantined']);
   });
   it('never sends old queued activity whose student is unknown', async () => {
     const fetcher = vi.fn();
@@ -41,6 +50,23 @@ describe('IndexedDB / Memory Wi-Fi outbox retry queue', () => {
     const result = await sender(makeItem('legacy', 'attempts', 0));
     expect(result.status).toBe(403);
     expect(fetcher).not.toHaveBeenCalled();
+  });
+  it('only attributes the selected legacy item and never changes an already owned item', async () => {
+    const store = new MemoryOutboxStore();
+    await store.enqueue(makeItem('legacy-1', 'attempts', 1));
+    await store.enqueue(makeItem('legacy-2', 'attempts', 2));
+    await attributeLegacyOutboxItem(store, 'legacy-1', 'student-one');
+    expect((await store.list()).map(item => item.studentId)).toEqual(['student-one', undefined]);
+    await expect(attributeLegacyOutboxItem(store, 'legacy-1', 'student-two')).rejects.toThrow();
+  });
+  it('does not allow two students to claim the same legacy item concurrently', async () => {
+    const store = new MemoryOutboxStore();
+    await store.enqueue(makeItem('legacy', 'attempts', 1));
+    const claims = await Promise.allSettled([
+      attributeLegacyOutboxItem(store, 'legacy', 'student-one'),
+      attributeLegacyOutboxItem(store, 'legacy', 'student-two'),
+    ]);
+    expect(claims.filter(claim => claim.status === 'fulfilled')).toHaveLength(1);
   });
   it('attaches the owning student to queued retries', async () => {
     const fetcher = vi.fn().mockResolvedValue({ status: 200 });

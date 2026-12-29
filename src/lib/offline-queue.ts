@@ -31,6 +31,7 @@ export interface OutboxStore {
   update(item: OutboxItem): Promise<void>;
   remove(id: string): Promise<void>;
   quarantine?(item: OutboxItem, reason: string): Promise<void>;
+  attributeIfUnowned?(id: string, studentId: string): Promise<boolean>;
 }
 
 export interface FlushOutboxResult {
@@ -42,6 +43,13 @@ export interface FlushOutboxResult {
 export class MemoryOutboxStore implements OutboxStore {
   private readonly items = new Map<string, OutboxItem>();
   readonly quarantined: QuarantinedOutboxEntry[] = [];
+
+  async attributeIfUnowned(id: string, studentId: string): Promise<boolean> {
+    const item = this.items.get(id);
+    if (!item || item.studentId) return false;
+    this.items.set(id, { ...item, studentId });
+    return true;
+  }
 
   async enqueue(item: OutboxItem): Promise<void> {
     this.items.set(item.id, { ...item });
@@ -92,6 +100,25 @@ export class IndexedDbOutboxStore implements OutboxStore {
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error ?? new Error('Failed to open outbox IndexedDB'));
     });
+  }
+
+  async attributeIfUnowned(id: string, studentId: string): Promise<boolean> {
+    const db = await this.openDb();
+    try {
+      return await new Promise<boolean>((resolve, reject) => {
+        const tx = db.transaction(OUTBOX_STORE_NAME, 'readwrite');
+        const objectStore = tx.objectStore(OUTBOX_STORE_NAME);
+        let changed = false;
+        const request = objectStore.get(id);
+        request.onsuccess = () => {
+          const item = request.result as OutboxItem | undefined;
+          if (item && !item.studentId) { objectStore.put({ ...item, studentId }); changed = true; }
+        };
+        tx.oncomplete = () => resolve(changed);
+        tx.onerror = () => reject(tx.error ?? new Error('Failed to attribute outbox item'));
+        tx.onabort = () => reject(tx.error ?? new Error('Failed to attribute outbox item'));
+      });
+    } finally { db.close(); }
   }
 
   async enqueue(item: OutboxItem): Promise<void> {
@@ -182,9 +209,16 @@ export async function enqueueOutboxItem(
   await (store ?? getDefaultOutboxStore()).enqueue(item);
 }
 
+/** Assign only an explicitly selected, unidentified item after the user verifies its owner. */
+export async function attributeLegacyOutboxItem(store: OutboxStore, itemId: string, studentId: string): Promise<void> {
+  if (!studentId) throw new Error('A signed-in student is required');
+  if (!store.attributeIfUnowned || !await store.attributeIfUnowned(itemId, studentId)) throw new Error('This activity is no longer available for attribution');
+}
+
 export async function flushOutbox(
   sender: OutboxSender,
   store?: OutboxStore,
+  onOutcome?: (item: OutboxItem, outcome: 'synced' | 'quarantined' | 'queued') => void,
 ): Promise<FlushOutboxResult> {
   const activeStore = store ?? getDefaultOutboxStore();
   const items = await activeStore.list();
@@ -204,6 +238,7 @@ export async function flushOutbox(
     if ((status >= 200 && status < 300) || status === 409) {
       await activeStore.remove(item.id);
       flushed += 1;
+      onOutcome?.(item, 'synced');
       continue;
     }
 
@@ -216,13 +251,16 @@ export async function flushOutbox(
       }
       await activeStore.remove(item.id);
       quarantined += 1;
+      onOutcome?.(item, 'quarantined');
       continue;
     }
 
+    if (status === 403 && !item.studentId) continue;
     await activeStore.update({
       ...item,
       attempts: item.attempts + 1,
     });
+    onOutcome?.(item, 'queued');
   }
 
   const remainingItems = await activeStore.list();
@@ -269,6 +307,7 @@ export function createDefaultOutboxSender(
         return { status: 400 };
       }
       const formData = new FormData();
+      formData.set('clientRecordingId', item.id);
       if (item.payload.courseId) formData.set('courseId', item.payload.courseId);
       formData.set('audio', item.payload.audio, 'recording.webm');
       formData.set('ladderId', item.payload.ladderId);

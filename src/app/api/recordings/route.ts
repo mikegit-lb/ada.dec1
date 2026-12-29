@@ -23,6 +23,7 @@ import { getCurrentActor } from '@/lib/auth/session';
 
 const uploadFieldsSchema = z.object({
   courseId: z.string().trim().min(1).max(128).default(DEFAULT_COURSE_ID),
+  clientRecordingId: z.string().trim().min(1).max(240).optional(),
   ladderId: z.string().trim().min(1, 'ladderId is required').max(120),
   rungIndex: z.coerce.number().int().min(0).max(20),
   promptText: z.string().trim().min(1, 'promptText is required').max(500),
@@ -95,6 +96,7 @@ export async function POST(request: Request): Promise<NextResponse> {
 
     const parsedFields = uploadFieldsSchema.safeParse({
       courseId: formData.get('courseId') ?? undefined,
+      clientRecordingId: formData.get('clientRecordingId') ?? undefined,
       ladderId: formData.get('ladderId'),
       rungIndex: formData.get('rungIndex'),
       promptText: formData.get('promptText'),
@@ -131,6 +133,7 @@ export async function POST(request: Request): Promise<NextResponse> {
       .values({
         studentId: student.studentId,
         courseId: parsedFields.data.courseId,
+        clientRecordingId: parsedFields.data.clientRecordingId ?? null,
         ladderId: parsedFields.data.ladderId,
         rungIndex: parsedFields.data.rungIndex,
         promptText: parsedFields.data.promptText,
@@ -140,15 +143,24 @@ export async function POST(request: Request): Promise<NextResponse> {
         transcriptPreview: parsedFields.data.transcriptPreview ?? null,
         expiresAt,
       })
+      .onConflictDoNothing({ target: [speakingRecordings.studentId, speakingRecordings.courseId, speakingRecordings.clientRecordingId] })
       .returning();
 
-    const recording = insertedRows[0];
+    const recording = insertedRows[0] ?? (parsedFields.data.clientRecordingId ? (await db.select().from(speakingRecordings).where(and(
+      eq(speakingRecordings.studentId, student.studentId),
+      eq(speakingRecordings.courseId, parsedFields.data.courseId),
+      eq(speakingRecordings.clientRecordingId, parsedFields.data.clientRecordingId),
+    )).limit(1))[0] : undefined);
     if (!recording) {
       return NextResponse.json({ error: 'Failed to create recording record' }, { status: 500 });
     }
 
+    if (!insertedRows[0] && (recording.ladderId !== parsedFields.data.ladderId || recording.rungIndex !== parsedFields.data.rungIndex || recording.promptText !== parsedFields.data.promptText || recording.durationMs !== parsedFields.data.durationMs || recording.mimeType !== normalizedMime || recording.sizeBytes !== bytes.length)) {
+      return NextResponse.json({ error: 'Recording identifier already used for different content' }, { status: 400 });
+    }
+
     const storage = getAudioStorage(db);
-    await storage.put(recording.id, bytes);
+    if (!recording.audioDeletedAt && recording.expiresAt > now) await storage.put(recording.id, bytes);
 
     await purgeExpiredRecordings(db, storage, now).catch((err: unknown) => {
       console.error('Opportunistic recording cleanup failed:', err);

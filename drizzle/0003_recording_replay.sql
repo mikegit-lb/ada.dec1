@@ -1,0 +1,2 @@
+ALTER TABLE "speaking_recordings" ADD COLUMN "client_recording_id" text;--> statement-breakpoint
+CREATE UNIQUE INDEX "speaking_recordings_client_id_idx" ON "speaking_recordings" USING btree ("student_id","course_id","client_recording_id");

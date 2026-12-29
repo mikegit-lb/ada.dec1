@@ -97,6 +97,7 @@ export function VocabSetClient({
   const [completedSummary, setCompletedSummary] =
     useState<VocabSessionSummary | null>(null);
   const [syncOutcome, setSyncOutcome] = useState<VocabSyncOutcome | null>(null);
+  const [lastReviews, setLastReviews] = useState<VocabReviewSubmissionItem[]>([]);
   const [showMiniGame, setShowMiniGame] = useState(false);
   const [miniGameResult, setMiniGameResult] =
     useState<TopicMiniGameResult | null>(null);
@@ -172,6 +173,7 @@ export function VocabSetClient({
       stars: prev.stars + summary.starsEarned,
     }));
 
+    setLastReviews(reviews);
     const outcome = await syncVocabReviewBatch({
       reviews,
       isDemo: header.isDemo,
@@ -313,8 +315,13 @@ export function VocabSetClient({
                       ? '☁️ Saved to your Garden'
                       : syncOutcome === 'queued'
                         ? '📡 Queued — will sync when Wi-Fi returns'
-                        : '✨ Saved in Demo Mode'}
+                        : syncOutcome === 'error' ? '⚠️ Could not save. Please retry.'
+                        : syncOutcome === 'demo' ? '✨ Saved in Demo Mode' : 'Saving…'}
                   </span>
+                  {syncOutcome === 'error' ? <button type="button" onClick={() => {
+                    setSyncOutcome(null);
+                    void syncVocabReviewBatch({ reviews: lastReviews, isDemo: header.isDemo, courseId, studentId }).then(setSyncOutcome);
+                  }}>Retry saving</button> : null}
                 </div>
 
                 <div className="mt-6 flex flex-wrap items-center justify-center gap-3">

@@ -380,6 +380,7 @@ export function SpeakingLadderPlayer({
         : blob;
     formData.set('audio', audioFile);
     formData.set('courseId', courseId);
+    formData.set('clientRecordingId', draftId);
     formData.set('ladderId', ladder.id);
     formData.set('rungIndex', String(currentRung.rungIndex));
     formData.set('promptText', currentRung.promptEn);

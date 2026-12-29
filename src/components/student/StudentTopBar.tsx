@@ -87,7 +87,7 @@ export function StudentTopBar({
             <span>Resource Bank</span>
           </Link>
 
-          {!isDemo && <SyncStatusPill />}
+          {!isDemo && <SyncStatusPill studentName={studentName} />}
 
           {/* Stars Pill */}
           <div

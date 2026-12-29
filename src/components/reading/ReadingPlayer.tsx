@@ -30,6 +30,7 @@ import { stopSpeech } from '@/lib/voice-assist';
 import { useStudentPreferences } from '@/components/student/StudentPreferencesContext';
 import { courseStorageKey, useCourse } from '@/components/courses/CourseContext';
 import { newLessonEventId, syncLessonAttempts } from '@/lib/lesson-sync';
+import type { RecordAttemptsPayload } from '@/lib/progress-service';
 import { LunaMascot } from '@/components/luna/LunaMascot';
 import {
   ExerciseRunner,
@@ -139,6 +140,8 @@ export function ReadingPlayer({
   const [selectedGlossary, setSelectedGlossary] =
     useState<ReadingGlossaryEntry | null>(null);
   const [quizSummary, setQuizSummary] = useState<ExerciseRunSummary | null>(null);
+  const [quizSave, setQuizSave] = useState<'saving' | 'synced' | 'queued' | 'demo' | 'error'>('saving');
+  const quizPayload = useRef<RecordAttemptsPayload | null>(null);
 
   // Reflection state
   const [reflectionText, setReflectionText] = useState('');
@@ -296,10 +299,15 @@ export function ReadingPlayer({
     });
   };
 
+  const saveQuiz = async (payload: RecordAttemptsPayload) => {
+    setQuizSave('saving');
+    setQuizSave(await syncLessonAttempts(payload, isDemo, fetch, studentId));
+  };
+
   const handleQuizComplete = (summary: ExerciseRunSummary) => {
     setQuizSummary(summary);
     saveEarnedCrownLocally(passage.id, summary.crowns, courseId, studentId);
-    void syncLessonAttempts({
+    const payload: RecordAttemptsPayload = {
       courseId,
       events: summary.answers.map(answer => ({
         clientEventId: newLessonEventId(), topicType: 'reading', topicId: passage.id,
@@ -308,7 +316,9 @@ export function ReadingPlayer({
         wasCorrect: answer.result.correct, answeredAt: new Date().toISOString(),
       })),
       topicCompletion: { topicType: 'reading', topicId: passage.id, score: summary.correctCount, total: summary.totalCount },
-    }, isDemo, fetch, studentId);
+    };
+    quizPayload.current = payload;
+    void saveQuiz(payload);
     onQuizComplete?.(summary);
   };
 
@@ -549,6 +559,8 @@ export function ReadingPlayer({
               {quizSummary.crowns} {quizSummary.crowns === 1 ? 'Crown' : 'Crowns'} 👑 · +
               {quizSummary.stars} ⭐
             </p>
+            <p role="status">{quizSave === 'error' ? 'Quiz progress could not be saved.' : quizSave === 'synced' ? 'Quiz progress saved.' : quizSave === 'queued' ? 'Quiz progress queued for sync.' : quizSave === 'demo' ? 'Quiz progress saved on this device.' : 'Saving quiz progress…'}</p>
+            {quizSave === 'error' && quizPayload.current ? <button type="button" onClick={() => { if (quizPayload.current) void saveQuiz(quizPayload.current); }}>Retry saving</button> : null}
             <button
               type="button"
               onClick={() => setQuizSummary(null)}

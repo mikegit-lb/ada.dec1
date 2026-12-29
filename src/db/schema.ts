@@ -196,6 +196,7 @@ export const speakingRecordings = pgTable(
       .notNull()
       .references(() => students.id, { onDelete: 'cascade' }),
     courseId: text('course_id').default('luna-a1-a2').notNull(),
+    clientRecordingId: text('client_recording_id'),
     ladderId: text('ladder_id').notNull(),
     rungIndex: integer('rung_index').notNull(),
     promptText: text('prompt_text').notNull(),
@@ -218,6 +219,7 @@ export const speakingRecordings = pgTable(
   (table) => [
     index('speaking_recordings_student_created_idx').on(table.studentId, table.createdAt),
     index('speaking_recordings_expires_at_idx').on(table.expiresAt),
+    uniqueIndex('speaking_recordings_client_id_idx').on(table.studentId, table.courseId, table.clientRecordingId),
   ],
 );
 

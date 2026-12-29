@@ -52,7 +52,7 @@ Parents can register at `/signup/parent` and add their first student in the dash
 
 Apply migrations before deploying the course-aware app. The enrollment migration assigns existing students to `luna-a1-a2`; the activity migration assigns existing course records to that course and changes their uniqueness keys. Student-wide stars, XP, unlocks, and reward milestones remain shared. New students receive the default enrollment. Existing `/learn` links still select the default course, and `/courses` lists a learner's enrollments.
 
-Old offline queue entries without a recorded student ID remain on the originating device and do not replay automatically. New entries carry student and course IDs and are checked against the active student session before replay. Course manifests are source-controlled; their version is metadata, and activity resolves the currently registered version for its course ID.
+Old offline queue entries without a recorded student ID remain on the originating device and do not replay automatically. A signed-in learner's sync indicator lets an adult inspect and individually attribute recognizable items to that learner. New entries carry student and course IDs and are checked against the active student session before replay. The recording replay migration adds a per-student, per-course upload identifier; recordings created before this change cannot be deduplicated against an earlier upload whose response was lost. Course manifests are source-controlled; their version is metadata, and activity resolves the currently registered version for its course ID.
 
 ---
 

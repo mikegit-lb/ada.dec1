@@ -59,7 +59,7 @@ The initial package, `luna-a1-a2` version 1, lives in `src/content/courses/luna-
 
 Manifest versions are descriptive metadata in this release: enrollments and activity refer to a course ID and use its currently registered version. Existing students and their course activity are backfilled to `luna-a1-a2` by the migrations; newly created and seeded students receive that enrollment too. Parents and teachers can add registered courses to linked students from the dashboard. Learners see enrolled courses under `/courses`, while old `/learn` links default to the initial package. Stars, XP, unlocks, and reward milestones remain student-wide.
 
-New offline queue entries carry the student and course identity. Older queued items without a student identity remain on the device and are not replayed automatically, because their owner cannot be determined safely. The sync indicator flags these items. Existing server-stored progress is preserved by the migrations.
+New offline queue entries carry the student and course identity. Older queued items without a student identity remain on the device and are not replayed automatically, because their owner cannot be determined safely. In a signed-in lesson, an adult can use the sync indicator to review and individually attribute recognizable items to that student. Do not attribute an item if its owner is uncertain. Existing server-stored progress is preserved by the migrations.
 
 ---
 

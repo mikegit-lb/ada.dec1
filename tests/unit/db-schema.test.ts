@@ -157,6 +157,7 @@ describe('Drizzle Postgres schema', () => {
       'id',
       'student_id',
       'course_id',
+      'client_recording_id',
       'ladder_id',
       'rung_index',
       'prompt_text',
